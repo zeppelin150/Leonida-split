@@ -12,13 +12,13 @@ It has to sit inside the world box the height map covers (x −13,000 to 7,000, 
 
 ![Expansion target: Leonida with the Bahamas, a Jacksonville-style city and the Springs](expansion-target.png)
 
-The long-term target adds three regions: **the Bahamas**, **Jacksonville** and **the Springs**. Still to settle: which parts of this map are new land and which already exist in GTA VI (Port Gellhorn is already in the game), and whether everything fits inside the world box below.
+The long-term target adds three regions: **the Bahamas**, and a northern landmass holding **Jacksonville** and **the Springs**, joined to Leonida by an isthmus rather than blended along the coast. Still to settle: which parts of this map are new land and which already exist in GTA VI (Port Gellhorn is already in the game), and whether everything fits inside the world box below.
 
 Build order, easiest first, because each one proves tooling the next needs:
 
 1. **The Bahamas.** An island chain: no blending into Rockstar's terrain, no joining the road graph, reached by boat and plane. New work is the sea: shallow reef water, seabed collision, diving, boat paths. Resorts, marinas and small towns can reuse the Keys' assets. Offshore banks suit the hacking missions.
-2. **The Springs.** Mostly nature, so mostly instanced vegetation and little population. The first place we stitch new terrain to Rockstar's, join new roads to the global graph, and find out how VI handles inland water.
-3. **Jacksonville.** A full city: dense buildings and LOD chains, interiors, traffic, highways joined to the mainland, pedestrian navmesh at scale, a river with bridges. Done last, on tooling proven by the first two.
+2. **The Springs.** On a new northern landmass that is built as its own island and joined to Leonida by a narrow **isthmus**, so the only blending is at that one neck of land. Mostly nature: instanced vegetation and little population. New here: the isthmus join (terrain, a road or two into the global graph, navmesh across the seam) and inland water.
+3. **Jacksonville.** On the same northern landmass. A full city: dense buildings and LOD chains, interiors, traffic, pedestrian navmesh at scale, a river with bridges. Its highways reach the mainland only through the isthmus. Done last, on tooling proven by the first two.
 
 The deciding question is the world box: the height map covers a fixed 20 × 20 km area, and if that can't grow the Bahamas and a northern extension have to be compressed to fit. It is the first launch-day test for this plan.
 
