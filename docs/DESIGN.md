@@ -122,7 +122,11 @@ Every weapon has to live somewhere on the body. Gear items provide:
 - **Storage**: backpacks and duffels hold long guns and supplies, but nothing can be drawn from a bag, and digging an item out adds time.
 - **Covers**: a jacket raises the concealment of whatever it covers.
 
-Only weapons in mounts exist in the game's weapon wheel. A weapon you pick up goes to the fastest free mount that fits, then into a bag, or gets left behind if there's no room. Picking a weapon puts your hands empty for the draw time first, and arm injuries and pain stretch it. A plate carrier is the only source of armour, and it tops up at home. Cops who can see an exposed gun for three seconds give you a wanted level. Holstered weapons that aren't under a jacket show on the body.
+Only weapons in mounts exist in the game's weapon wheel. A weapon you pick up goes to the fastest free mount that fits, then into a bag, or gets left behind if there's no room. Picking a weapon puts your hands empty for the draw time first, and arm injuries and pain stretch it. A plate carrier is the only source of armour, and it tops up at home. Holstered weapons that aren't under a jacket show on the body.
+
+### Enemy awareness
+
+Leonida is open-carry, so carrying a visible gun never draws police attention. What it changes is how enemies read you. Mission groups can spawn unaware (`aware = false`): they stand around until they make you. Every unaware enemy with line of sight builds suspicion. Unarmed or concealed, it builds slowly, so you can walk right up. A gun on your hip or in your hand gets you made in a second or two. Firing within earshot, or hurting any of them, alerts the whole group at once. A suspicion bar shows at the top of the screen while it's building.
 
 Gear is bought at surplus stores, put on at home, and stored per character. Weapons still come from the game's gun stores.
 

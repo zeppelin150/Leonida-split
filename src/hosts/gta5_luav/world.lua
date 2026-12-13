@@ -152,16 +152,20 @@ end
 
 local LOS_TRACE = 17
 
-function world.cops_seeing_player(radius)
+function world.sees_player(ped, range)
   local me = PLAYER.PLAYER_PED_ID()
-  local count = 0
-  for _, ped in ipairs(world.peds_near(ENTITY.GET_ENTITY_COORDS(me, true), radius)) do
-    local kind = PED_KIND_BY_TYPE[PED.GET_PED_TYPE(ped)]
-    if kind and not ENTITY.IS_ENTITY_DEAD(ped, false) and ENTITY.HAS_ENTITY_CLEAR_LOS_TO_ENTITY(ped, me, LOS_TRACE) then
-      count = count + 1
-    end
+  local a, b = ENTITY.GET_ENTITY_COORDS(ped, true), ENTITY.GET_ENTITY_COORDS(me, true)
+  local dx, dy, dz = a.x - b.x, a.y - b.y, a.z - b.z
+  if dx * dx + dy * dy + dz * dz > range * range then
+    return false
   end
-  return count
+  return ENTITY.HAS_ENTITY_CLEAR_LOS_TO_ENTITY(ped, me, LOS_TRACE)
+end
+
+-- Unaware enemies stand around until they make the player.
+function world.guard(ped)
+  TASK.TASK_START_SCENARIO_IN_PLACE(ped, "WORLD_HUMAN_GUARD_STAND", 0, true)
+  PED.SET_PED_KEEP_TASK(ped, true)
 end
 
 function world.ped_kind(ped)

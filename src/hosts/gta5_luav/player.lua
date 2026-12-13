@@ -32,6 +32,10 @@ function player.in_online_session()
   return NETWORK.NETWORK_IS_SESSION_STARTED()
 end
 
+function player.is_shooting()
+  return PED.IS_PED_SHOOTING(PLAYER.PLAYER_PED_ID())
+end
+
 function player.teleport(pos)
   PED.SET_PED_COORDS_KEEP_VEHICLE(PLAYER.PLAYER_PED_ID(), pos.x, pos.y, pos.z)
 end

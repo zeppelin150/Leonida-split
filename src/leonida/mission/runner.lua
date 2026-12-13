@@ -108,6 +108,9 @@ end
 
 function runner:end_mission(state, now)
   self:finish_stage()
+  if self.env.awareness then
+    self.env.awareness:clear()
+  end
   self.state = state
   self.result_until = now + RESULT_SHOW_MS
   self.hud = nil

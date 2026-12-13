@@ -75,23 +75,69 @@ function T.bleeding_out_kills_then_hospital_bills(t)
   t.ok(#app.body:body().data.wounds > 0, "still wounded")
 end
 
-function T.cop_notices_exposed_gun(t)
-  local app, h = boot()
-  app:swap_character() -- jason: hip holster, no jacket
-  h.pick_up("WEAPON_PISTOL", 30)
-  frame(app, h, 600)
-  h.cops_seeing = 1
-  for _ = 1, 10 do frame(app, h, 500) end
-  t.eq(h.wanted, 1)
+local function start_dock_job(app, h)
+  app:offer_branch()
+  app.menu:activate()
+  app:swap_character() -- jason
+  local m = app.missions.jason_01_dock_work
+  app.launcher:start(m, h.t)
+  h.pos = m.stages[1].objective.pos
+  frame(app, h)
+  return app.runner.spawner.groups.crew
 end
 
-function T.concealed_gun_is_ignored(t)
-  local app, h = boot() -- lucia: jacket over shoulder holster
+local function attacking(h, peds)
+  local n = 0
+  for _, ped in ipairs(peds) do
+    if h.attackers[ped] then n = n + 1 end
+  end
+  return n
+end
+
+function T.unaware_crew_waits(t)
+  local app, h = boot()
+  local crew = start_dock_job(app, h)
+  t.eq(#crew, 5)
+  t.eq(attacking(h, crew), 0, "loitering, not fighting")
+  t.ok(h.guarding[crew[1]])
+end
+
+function T.exposed_gun_gets_you_made_fast(t)
+  local app, h = boot()
+  local crew = start_dock_job(app, h)
+  h.pick_up("WEAPON_PISTOL", 30) -- jason's hip holster, no jacket
+  frame(app, h, 600)
+  h.all_seen = true
+  local seconds = 0
+  while attacking(h, crew) == 0 and seconds < 60 do
+    frame(app, h, 500)
+    seconds = seconds + 0.5
+  end
+  t.ok(attacking(h, crew) == 5, "whole crew turns")
+  t.ok(seconds <= 3, "made in " .. seconds .. "s")
+  t.eq(h.wanted, 0, "open carry: no wanted level")
+end
+
+function T.concealed_gun_buys_time(t)
+  local app, h = boot()
+  local crew = start_dock_job(app, h)
+  local lo = app.gear:loadout()
+  lo:add_gear("jacket")
+  lo:equip("jacket")
   h.pick_up("WEAPON_PISTOL", 30)
   frame(app, h, 600)
-  h.cops_seeing = 1
+  h.seen[crew[1]] = true -- one of them is looking
   for _ = 1, 10 do frame(app, h, 500) end
-  t.eq(h.wanted, 0)
+  t.eq(attacking(h, crew), 0, "still unaware after 5s")
+  t.ok(app.awareness:suspicion() > 0, "but getting suspicious")
+end
+
+function T.gunfire_alerts_everyone(t)
+  local app, h = boot()
+  local crew = start_dock_job(app, h)
+  h.shooting = true
+  frame(app, h)
+  t.eq(attacking(h, crew), 5)
 end
 
 function T.armor_only_from_plate_carrier(t)

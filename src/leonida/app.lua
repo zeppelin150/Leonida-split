@@ -12,6 +12,7 @@ local build_mod = require("leonida.deck.build")
 local shop_mod = require("leonida.deck.shop")
 local workbench_mod = require("leonida.deck.workbench")
 local director_mod = require("leonida.combat.director")
+local awareness_mod = require("leonida.combat.awareness")
 local console_mod = require("leonida.terminal.console")
 local menu_mod = require("leonida.ui.menu")
 local dev_menu = require("leonida.ui.dev_menu")
@@ -30,7 +31,7 @@ app.__index = app
 
 app.VERSION = "0.1.0"
 
-local SETTINGS_DEFAULTS = { difficulty = 1.0, harden_ambient = false, character = "lucia", police_notice = true }
+local SETTINGS_DEFAULTS = { difficulty = 1.0, harden_ambient = false, character = "lucia" }
 
 local function merge_stores(content)
   local out = {}
@@ -72,6 +73,7 @@ end
 
 local function build_systems(self, host, content)
   self.director = director_mod.new(host, self.settings)
+  self.awareness = awareness_mod.new(host, self.events)
   self.console = console_mod.new(host)
   self.menu = menu_mod.new(host)
   local missions, errors = definition.load_all(content.missions)
@@ -81,7 +83,7 @@ local function build_systems(self, host, content)
   self.missions = missions
   self.env = {
     host = host, events = self.events, wallet = self.wallet, flags = self.flags,
-    director = self.director, console = self.console, deck = self.deck,
+    director = self.director, console = self.console, deck = self.deck, awareness = self.awareness,
     content = content, session = self.session, on_change = self.on_change,
   }
   self.runner = runner_mod.new(self.env, self.store:section("missions"))
@@ -105,6 +107,7 @@ local function wire_interactions(self)
   self.events:on("mission:passed", refresh)
   self.events:on("mission:failed", refresh)
   self.events:on("story:split", refresh)
+  self.events:on("awareness:alerted", function() self.host.ui.notify("They've made you.") end)
 end
 
 function app.new(host, content)
@@ -232,7 +235,20 @@ function app:tick_ui(now)
   elseif not self.console.visible then
     self.interact:tick()
     body_menu.draw_hud(self)
+    self:draw_suspicion()
   end
+end
+
+-- Fills while unaware enemies are watching you; a full bar means a fight.
+function app:draw_suspicion()
+  local level = self.awareness:suspicion()
+  if level <= 0.02 then
+    return
+  end
+  local ui = self.host.ui
+  ui.text(0.5, 0.06, "SUSPICION", { scale = 0.3, align = "center", color = { 255, 200, 120, 255 } })
+  ui.rect(0.45, 0.09, 0.1, 0.006, { 40, 30, 10, 200 })
+  ui.rect(0.45, 0.09, 0.1 * math.min(level, 1), 0.006, { 255, 170, 40, 255 })
 end
 
 function app:tick_survival(now)
@@ -241,6 +257,9 @@ function app:tick_survival(now)
   self.body:tick(now, minutes, self.clock:now(), self.gear:loadout():move_rate())
   self.gear.draw_mult = self.body.fx and self.body.fx.draw_mult or 1
   self.gear:tick(now)
+  local dt = self.last_frame and (now - self.last_frame) / 1000 or 0
+  self.last_frame = now
+  self.awareness:tick(math.min(dt, 1), self.gear:exposure())
 end
 
 function app:tick()

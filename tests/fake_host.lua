@@ -9,7 +9,7 @@ function fake.new()
     pos = { x = 0, y = 0, z = 0 }, dead = false, wanted = 0, online = false,
     applied = {}, attackers = {}, minute = 0, damage = {}, fx = nil, health = 200,
     stumbles = 0, weapons = {}, current = "WEAPON_UNARMED", shown = {}, armor_value = 0,
-    cops_seeing = 0, equips = {},
+    seen = {}, all_seen = false, guarding = {}, shooting = false, equips = {},
   }
 
   h.time = {
@@ -27,6 +27,7 @@ function fake.new()
     clear_wanted = function() h.wanted = 0 end,
     in_online_session = function() return h.online end,
     teleport = function(p) h.pos = p end,
+    is_shooting = function() return h.shooting end,
     damage_events = function()
       local out = h.damage
       h.damage = {}
@@ -93,7 +94,8 @@ function fake.new()
       return out
     end,
     ped_kind = function(e) return h.entities[e] and h.entities[e].ped_kind or "civilian" end,
-    cops_seeing_player = function() return h.cops_seeing end,
+    sees_player = function(e) return h.seen[e] == true or h.all_seen end,
+    guard = function(e) h.guarding[e] = true end,
   }
 
   h.combat = { apply = function(ped, profile) h.applied[ped] = profile end }

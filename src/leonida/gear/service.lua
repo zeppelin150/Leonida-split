@@ -1,6 +1,6 @@
 -- In-game side of gear: keeps the character's real weapons in line with
 -- what their gear can hold, adds draw time, shows holstered weapons, and
--- lets cops notice exposed guns.
+-- reports how exposed they are for enemy awareness.
 local loadout_mod = require("leonida.gear.loadout")
 local util = require("leonida.core.util")
 
@@ -9,9 +9,6 @@ service.__index = service
 
 local SYNC_MS = 500
 local HOME_RADIUS = 30
-local NOTICE_EXPOSURE = 0.6
-local NOTICE_MS = 3000
-local NOTICE_RANGE = 30
 local UNARMED = "WEAPON_UNARMED"
 
 local function weapon_names(content)
@@ -26,7 +23,7 @@ end
 function service.new(env)
   return setmetatable({
     env = env, host = env.host, cache = {}, next_sync = 0, last_weapon = UNARMED,
-    drawing = nil, noticed_ms = 0, draw_mult = 1, candidates = weapon_names(env.content),
+    drawing = nil, draw_mult = 1, candidates = weapon_names(env.content),
   }, service)
 end
 
@@ -150,30 +147,18 @@ function service:tick(now)
   if now < self.next_sync then
     return
   end
-  local dt = SYNC_MS
   self.next_sync = now + SYNC_MS
   local at_home = self:at_home()
   self:sync_weapons()
   self:sync_armor(at_home)
   self.host.player.show_gear(self:loadout():drawable(), self.last_weapon)
-  self:watch_police(dt)
 end
 
-function service:watch_police(dt)
-  if not self.env.settings.police_notice then
-    return
-  end
-  local exposure = self:loadout():exposure(self.last_weapon ~= UNARMED and self.last_weapon or nil)
-  if exposure >= NOTICE_EXPOSURE and self.host.world.cops_seeing_player(NOTICE_RANGE) > 0 then
-    self.noticed_ms = self.noticed_ms + dt
-  else
-    self.noticed_ms = math.max(0, self.noticed_ms - dt)
-  end
-  if self.noticed_ms >= NOTICE_MS and self.host.player.wanted_level() == 0 then
-    self.host.player.set_wanted(1)
-    self.host.ui.notify("A cop clocked your weapon.")
-    self.noticed_ms = 0
-  end
+-- How visible the character's weapons are right now, 0-1. Enemies use
+-- this to make you; the law doesn't care (Leonida is open carry).
+function service:exposure()
+  local in_hand = self.last_weapon ~= UNARMED and self.last_weapon or nil
+  return self:loadout():exposure(in_hand)
 end
 
 return service

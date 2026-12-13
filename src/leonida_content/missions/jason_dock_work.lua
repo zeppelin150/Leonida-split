@@ -14,8 +14,10 @@ return {
     { objective = { type = "goto", pos = yard, radius = 15, label = "Get to the container yard on Elysian Island" } },
     {
       spawns = {
+        -- The crew is loitering. Walk in with your gun hidden and you can
+        -- get close; show it and they open up.
         { group = "crew", model = "g_m_y_mexgoon_01", weapon = "WEAPON_SMG", tier = "crew",
-          count = 5, area = { pos = yard, radius = 18 } },
+          count = 5, area = { pos = yard, radius = 18 }, aware = false },
       },
       objective = { type = "eliminate", groups = { "crew" }, label = "Take out the crew" },
     },

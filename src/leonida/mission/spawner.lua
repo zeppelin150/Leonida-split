@@ -44,10 +44,15 @@ function spawner:arm_ped(ped, group)
   if group.tier then
     self.env.director:apply(ped, group.tier)
   end
-  if group.hostile ~= false then
-    world.attack_player(ped)
-    self.blips[#self.blips + 1] = world.add_blip_entity(ped, { sprite = "enemy", colour = "red" })
+  if group.hostile == false then
+    return
   end
+  if group.aware == false then
+    world.guard(ped)
+  else
+    world.attack_player(ped)
+  end
+  self.blips[#self.blips + 1] = world.add_blip_entity(ped, { sprite = "enemy", colour = "red" })
 end
 
 function spawner:spawn_ped(group, i)
@@ -76,6 +81,9 @@ function spawner:spawn_group(group, vars)
   local fn = group.kind == "vehicle" and self.spawn_vehicle or self.spawn_ped
   for i = 1, group.count or 1 do
     fn(self, group, i)
+  end
+  if group.aware == false and self.env.awareness then
+    self.env.awareness:watch(group.group, self.groups[group.group] or {})
   end
   return true
 end

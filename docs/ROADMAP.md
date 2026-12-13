@@ -13,7 +13,8 @@
 
 ## Milestone 1b: gear and body
 
-- [x] Holsters, slings, rigs, bags, pockets; draw time; concealment; police notice; armour only from a plate carrier
+- [x] Holsters, slings, rigs, bags, pockets; draw time; concealment; armour only from a plate carrier
+- [x] Enemy awareness: unaware groups make you faster when your gun is visible (open carry, no police reaction)
 - [x] Blood volume, bleeding, wounds by type and part, armour turning bullets into blunt trauma
 - [x] Game-time healing, infection and sepsis, fractures, pain with adrenaline, scars
 - [x] Treatment items and timed treatment, hospital after going down, debuffs and status HUD

@@ -44,7 +44,7 @@ The core calls these and nothing else. Positions are `{ x, y, z }` tables; handl
 | `peds_near(pos, radius)` | list of ped handles, excluding the player |
 | `ped_kind(ped)` | `"player"`, `"cop"`, `"swat"`, `"army"`, `"hostile"` or `"civilian"` |
 
-`cops_seeing_player(radius)` also belongs in `host.world`: the number of police with line of sight to the player.
+`host.world` also needs `sees_player(ped, range)` (line of sight within range) and `guard(ped)` (stand around unaware), and `host.player` needs `is_shooting()`.
 
 ### `host.combat`
 `apply(ped, profile)` maps the fields in `leonida/combat/profiles.lua` (accuracy, health, armor, ability, movement, shoot_rate, see_range, pattern, flags) onto the game's ped functions.
