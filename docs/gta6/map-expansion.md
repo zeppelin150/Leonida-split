@@ -12,7 +12,19 @@ It has to sit inside the world box the height map covers (x −13,000 to 7,000, 
 
 ![Expansion target: Leonida with the Bahamas, a Jacksonville-style city and the Springs](expansion-target.png)
 
-The long-term target adds three regions: **the Bahamas**, and a northern landmass holding **Jacksonville** and **the Springs**, joined to Leonida by an isthmus rather than blended along the coast. Still to settle: which parts of this map are new land and which already exist in GTA VI (Port Gellhorn is already in the game), and whether everything fits inside the world box below.
+The long-term target adds three regions: **the Bahamas**, and a northern landmass holding **Jacksonville** and **the Springs**, joined to Leonida by an isthmus rather than blended along the coast.
+
+For comparison, the current Leonida (a reference map; the back and search buttons are from the phone screenshot it was taken from):
+
+![Reference: Leonida as it is today](leonida-reference.png)
+
+Set side by side, the new land in the target is:
+
+- **The north**: everything above Lummox County, which is the northern edge today. Half Moon Bay, the Springs, Southern Ridge and the city in the north-east, which is Jacksonville. The target image labels that city Port Gellhorn, but Port Gellhorn is already a GTA VI place name, so the city needs its own name to avoid a clash. The target draws the north as continuous land; we build it as its own landmass joined by an isthmus.
+- **The Bahamas**: the island chain south-east of Vice Dale County.
+- **A long key chain** along the southern edge of the target, below the existing Keys. Not yet decided whether it is in scope.
+
+Still to settle: whether everything fits inside the world box below.
 
 Build order, easiest first, because each one proves tooling the next needs:
 
