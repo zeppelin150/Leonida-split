@@ -9,6 +9,8 @@ What the public GTA VI research community has worked out about the game, boiled 
 | [harness.md](harness.md) | Hypothetical build for visible holsters and harnesses: evidence, attach-point and prop routes, mount map, open questions |
 | [assets.md](assets.md) | Game assets the mod can reuse: holsters, medical dressings, arm sling, Adrenaline and Zombix, weapon families |
 | [story.md](story.md) | Chapters, the chapter-four mission run, and how the branch should hook in |
+| [map-formats.md](map-formats.md) | How the world is stored: placements, LOD, streaming grids, map groups, interiors, collision, navmesh, road graph, height map, content manifests; what blocks building |
+| [map-expansion.md](map-expansion.md) | Plan for adding an island: art pipeline, the overlay layers, navmesh compiler, phases, PC launch-day tests, open questions |
 
 ## Where this comes from
 
@@ -20,6 +22,7 @@ All of it was researched against the **console builds** (Xbox Series 1.0.2.1 and
 | [gta6-hash-database](https://github.com/NotHGM/gta6-hash-database) (`data/save`) | MIT | Story mission names, item ids (Adrenaline, Zombix, garments) |
 | [awesome-gta6-reverse-engineering](https://github.com/Ahmet-Dedeler/awesome-gta6-reverse-engineering) | CC0 | Map of the tooling scene |
 | Guides (GTABase, VGC, meowdb and others) | n/a | Chapter structure and mission order |
+| [GTA6-Asset-Info](https://github.com/zhangheng815323856/GTA6-Asset-Info), [0x52504639](https://github.com/SentinelInteractive/0x52504639), [leonidaforge/research](https://github.com/leonidaforge/research), [rpf9-research](https://github.com/JoshRob297/rpf9-research) | GPL-3.0 / MIT | World and map formats (documentation only); commits pinned in map-formats.md |
 
 > GTA VI NativeDB from [ScriptHook VI](https://github.com/modpapi/scripthook-vi), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tables in host-natives.md are a filtered selection of it.
 

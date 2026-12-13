@@ -1,0 +1,108 @@
+# Adding an area to Leonida
+
+How we would add new land to GTA VI, what stands in the way, and the order to work in. The formats themselves are in [map-formats.md](map-formats.md). This is a research plan that will run for months; update it as answers come in.
+
+## What we're building
+
+An island off the coast, populated with the game's own props, buildings and NPC types, plus new models from our generation pipeline where nothing in the game fits. An island beats pushing the map edge outward: the ocean and water rendering already exist, nothing has to be blended into Rockstar's terrain, and the only place our data has to join theirs is wherever we connect it (a bridge, a ferry route, a runway). Version one has no bridge.
+
+It has to sit inside the world box the height map covers (x −13,000 to 7,000, y −9,000 to 11,000) unless we learn that box can move. It would be its own map group, switched on by the story branch.
+
+## Ground rules
+
+- Building waits for the PC release and works only from our own install. The Xbox research in map-formats.md is a set of leads, not something we build from.
+- We don't break the archive encryption. If the PC loader refuses unencrypted add-on content, we stop and look at the legal side before going any further.
+- Rockstar's September 2026 guidelines forbid combining "maps, locations, characters, storylines, in-game assets" from one Rockstar title into another, so nothing comes from GTA V, RDR2 or IV. Reusing VI's own assets inside VI is fine. The guidelines quoted publicly don't ban new map areas built from our own assets. The mod stays private either way.
+
+## Art is not the bottleneck
+
+Our pipeline generates models with Hyper3D Rodin and pushes them into Blender. Rodin Gen-2 defaults to a quad-dominant mesh at medium density with PBR materials; it takes a polygon budget and exports GLB, FBX or OBJ, and Gen-2.5 adds a low-poly topology mode. What it hands over is a good source model, not a game asset. A "game-ready" stage in Blender has to add:
+
+- **A LOD chain**: decimated versions down to a very simple distant one, with the HD → LOD → SLOD naming the engine expects.
+- **Collision**: simplified bounds with the right surface ids, separate from the render mesh.
+- **Material conversion**: Rodin's albedo, normal, roughness and metal maps converted to RAGE shader slots. Known for GTA V; unknown for VI until PC.
+- **Vertex colours**: GTA uses them for shading and tint. A GTA V converter, PropConverter-V, does this and is a model to copy.
+- **Archetype and placement data**: bounding box, LOD distance, flags, and the placements with their LOD parent links.
+- **A consistent look**: texture density, wear and palette matched to Rockstar's, using in-game screenshots as Rodin references. An island built from generated models drifts from Rockstar's look unless the whole set is guided this way.
+
+Terrain is the one piece Rodin won't make. Florida is flat; real elevation data for the Keys brought into Blender is a reasonable start.
+
+Build this stage against GTA V first and export through Sollumz, which reads and writes drawables, collision, map data and archetype definitions and handles LOD hierarchies across map files. When VI has a Blender exporter, only the last step changes, the same way the script host swaps.
+
+## The overlays are the real work
+
+A building only works in the game when the layers the engine runs on agree with it. The engine code (pathfinding, physics, traffic, the bird's flight) stays Rockstar's and acts on whatever data it loads, so the job is producing that data correctly. Some of its meaning can only be learned by watching the game run.
+
+| Layer | What it does in the game | Known | To find out |
+|---|---|---|---|
+| Render geometry and LOD | What you see, near and far | Placements, LOD links, archetypes | How the engine fills gaps near the camera; bundle names |
+| Collision | Standing, bullets, cars, footsteps, grip | Bounds layout, surface ids | Material flag bytes, one geometry pointer |
+| Navmesh | Where NPCs walk and how they route | Tile layout, polygons, some flags | Edge records, links across tile borders, most flags, `CHVT` |
+| Road graph | Traffic, lanes, speeds, junctions | Nodes, links, most flags | A few flags; how to join new roads to the global graph safely |
+| Height map | Unknown: perhaps flying AI, water, distant terrain | Layout | What reads it and which of the two copies |
+| Ambient life | Pedestrians, animals, birds, scenarios | Little | Nearly all of it |
+| Audio zones, water, lighting | Sound, sea, sky and light pollution | Nothing yet | All of it. In GTA V, maps placed far from Los Santos had wrong skies because there was no light pollution there |
+
+Navmesh links across tile borders matter most. A navmesh that is right inside every tile but doesn't join its neighbours leaves NPCs frozen at tile edges.
+
+## How we fill the gaps
+
+1. **Read the formats.** The community specs, kept current in map-formats.md.
+2. **Change one thing and watch.** On the PC build, flip one navmesh flag on one polygon and see whether peds avoid it; remove one cross-tile link and see where they stop. Cheap, trustworthy, and how most of GTA V's formats were worked out.
+3. **Targeted disassembly.** For what testing can't show, read only the engine functions that load and use navmesh tiles, collision and the height map, with Ghidra on the PC executable from our own install. A few hundred functions, not the whole game. It runs on a local machine; a full Ghidra analysis is too heavy for a cloud workspace.
+
+## Generating navmesh
+
+Rockstar builds navmeshes offline with internal tools, so we need our own generator. GTA V's community never had a good one: CodeWalker's navmesh editing stayed marked work-in-progress, and the author of a later navmesh exporter wrote that there had never been a proper way to export them. Most custom GTA V maps have no walking NPCs for that reason.
+
+The plan is a navmesh compiler: collision geometry from Blender → Recast (the standard open-source navmesh generator, which outputs walkable convex polygons, the same shape RAGE uses) → RAGE 128 m tiles with flags, edges and cross-tile links. Build and prove it on GTA V, where the format is fully known and Enhanced can be tested today. If peds walk a test island in V, the hardest piece of the VI pipeline is proven, and the port is mostly the unknowns in the table above.
+
+## What GTA V tells us to expect
+
+- **Tooling comes late.** CodeWalker, the editor GTA V map mods depend on, started in early 2017, about two years after GTA V reached PC. The OpenIV team's Liberty City port had been in the works since GTA V launched.
+- **Engine limits bite.** French Riviera V's Enhanced build can't load the whole map without crashing, possibly from ray-tracing limits; its Legacy build makes the traffic-path fix optional because it crashes in places. VI is a heavier, ray-traced engine, so expect tighter limits.
+- **Empty maps are the norm.** A fan-made GTA 6 map in GTA V reused V's assets and had no traffic or pedestrians. Populating an area is the hard part.
+- **Streaming custom content works.** MapLoaderAuto streams MapEditor XML maps by player location, so script-placed content is a usable fallback for small areas before full map tooling exists.
+
+## Phases
+
+| Phase | What | Needs |
+|---|---|---|
+| 0, now | Neutral island description in the repo (terrain, districts, placements, roads, NPC zones, interiors); game-ready Blender stage; navmesh compiler; GTA V exporter and a test island on Enhanced | Nothing from VI |
+| 1, PC launch | Run the launch-day tests below; confirm formats on PC against map-formats.md | PC release |
+| 2 | Script-placed dressing and reused interiors inside Leonida (the homes, clinics, hacking targets) | A script hook |
+| 3 | GTA VI writers for placements, archetypes, interiors and collision; small new interiors | Phase 1 answers |
+| 4 | The island: terrain, navmesh, roads, height map, ambient life | Navmesh and road-graph answers |
+
+## PC launch-day tests
+
+1. **Unencrypted add-on archive.** Build the smallest possible archive with one placed object, register it through a content manifest, and see if it loads. If it does, the encryption question is closed. If not, try the loose-file override route that VISE used on console.
+2. **Format check.** Pick ten placements, one interior, one collision bound, one navmesh tile and a stretch of road graph, and compare them field by field with map-formats.md.
+3. **Map group switch.** Disable an existing map group from script and confirm the area disappears, then re-enable it. That is the mechanism the island would use.
+4. **Height map.** Edit a sample under open sea and see what, if anything, changes (water, flying AI, distant terrain).
+5. **Limits.** Count pools and streaming budgets where they can be read, before we start stacking new objects.
+
+## Open questions
+
+- Does the PC loader accept unencrypted add-on archives or loose files?
+- Is the world box fixed, and what happens to content outside the height map?
+- How are navmesh edges and cross-tile links stored?
+- What do `CHVT` resources hold?
+- Which height-map copy does the game use, for what?
+- How are ambient life and birds placed: scenario points, zones, or something new in VI?
+- Can a new road join the global graph without rebuilding the whole thing?
+
+## Sources
+
+- Rodin Gen-2 settings: https://runware.ai/docs/models/hyper3d-rodin-gen-2/guides/topology-and-polygon-budget
+- Rodin Gen-2.5: https://80.lv/partners/hyper3d
+- Sollumz: https://github.com/Sollumz/Sollumz and https://docs.sollumz.org/
+- PropConverter-V: https://github.com/LN-Development/PropConverter-V
+- CodeWalker: https://github.com/dexyfex/CodeWalker and https://www.gta5-mods.com/tools/codewalker-gtav-interactive-3d-map
+- Navmesh exporter note: https://www.gta5-mods.com/tools/navmesh-to-openformats-exporter
+- French Riviera V: https://www.gta5-mods.com/maps/french-riviera-v
+- MapLoaderAuto: https://www.gta5-mods.com/scripts/maploader-pro
+- Liberty City and OpenIV: https://www.tweaktown.com/news/55700/liberty-city-coming-gta-thanks-new-mod/index.html
+- Fan GTA 6 map in GTA V: https://gamesradar.com/games/grand-theft-auto/sick-of-waiting-for-gta-6-one-modder-has-put-its-map-into-gta-5-and-you-can-try-it-out-right-now
+- Rockstar's mod guidelines: https://www.gamesradar.com/games/grand-theft-auto/ahead-of-gta-6-rockstar-releases-modding-guidelines-that-axe-new-missions-maps-ports-and-more-respect-our-games/
+- Format research: see the sources table in map-formats.md

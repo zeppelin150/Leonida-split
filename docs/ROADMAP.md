@@ -50,3 +50,14 @@ Starts when GTA VI is on PC with a working script hook. See `src/hosts/gta6/READ
 
 - [x] Harness design and a drafted host module (`docs/gta6/harness.md`)
 - [ ] Probe attach points, test holster garments and draw clips on the PC build
+- [x] Map format research and island plan (`docs/gta6/map-formats.md`, `docs/gta6/map-expansion.md`)
+- [ ] Run the map launch-day tests on the PC build (`docs/gta6/map-expansion.md`)
+
+## Milestone 5: new area (island)
+
+Research and GTA V groundwork can start now; the GTA VI work follows the phases in `docs/gta6/map-expansion.md`.
+
+- [ ] Neutral island description format in the repo
+- [ ] Game-ready Blender stage after the Rodin pipeline (LODs, collision, materials, vertex colours, archetypes)
+- [ ] Navmesh compiler: collision → Recast → RAGE tiles, proven on GTA V
+- [ ] GTA V exporter and a test island on Enhanced with walking peds and traffic
