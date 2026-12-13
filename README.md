@@ -47,7 +47,7 @@ The starter deck will get traced on the vault. That's intended: upgrade the CPU,
 ## Development
 
 ```
-lua5.1 tests/run.lua                      # headless tests (also: luajit tests/run.lua)
+lua5.1 tests/run.lua                      # headless tests (also: luajit, lua5.4)
 python3 tools/check_standards.py          # 500 lines/file, complexity < 10, portability, LuaV native names
 python3 tools/package.py && (cd dist/gta5 && luajit ../../tests/smoke_gta5.lua)
 ```
@@ -66,3 +66,5 @@ All GTA V coordinates are approximate. Stand where something should go, press F8
 - `docs/RESEARCH.md`: toolchain findings and sources
 - `docs/ROADMAP.md`: what's done and what's next
 - `src/hosts/gta6/README.md`: what the GTA VI port needs
+- `docs/gta6/`: research notes on GTA VI's engine, natives, assets and story
+- `CLAUDE.md`: project notes for AI coding sessions

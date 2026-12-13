@@ -25,7 +25,7 @@ cmds.STATUS = {
   usage = "STATUS", help = "deck stats, trace and battery",
   run = function(s)
     local st = s.stats
-    s:print(string.format("cpu power %d   ram %d procs   crypto lvl %d   stealth %d%%",
+    s:print(string.format("cpu power %.1f   ram %d procs   crypto lvl %d   stealth %d%%",
       st.power, st.processes, st.crypto, math.floor(st.stealth * 100)))
     s:print(string.format("trace %d%%   battery %ds   node %s",
       math.floor(s.trace), math.floor(s.battery), s.current or "none"))

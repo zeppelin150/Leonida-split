@@ -80,6 +80,19 @@ def check_portability(errors):
                 errors.append(f"{f.relative_to(ROOT)}:{line}: {why}")
 
 
+TRAILING_REQUIRE = re.compile(r"\n[ \t]*require\([^\n]*\)[ \t]*,?[ \t]*\n[ \t]*\}")
+
+
+def check_trailing_require(errors):
+    """Lua 5.4+ require returns two values; a trailing call in a table
+    constructor adds a junk entry. Parenthesise it: (require(...))."""
+    for f in lua_files(CORE_DIRS):
+        code = strip_comments_and_strings(f.read_text())
+        for m in TRAILING_REQUIRE.finditer(code):
+            line = code[: m.start()].count("\n") + 2
+            errors.append(f"{f.relative_to(ROOT)}:{line}: trailing require in table constructor")
+
+
 def check_natives(errors):
     known = set((ROOT / "tools" / "luav_natives.txt").read_text().split())
     for f in lua_files([GTA5_HOST]):
@@ -94,6 +107,7 @@ def main():
     check_lengths(errors)
     check_complexity(errors)
     check_portability(errors)
+    check_trailing_require(errors)
     check_natives(errors)
     for e in errors:
         print(e)

@@ -43,6 +43,8 @@ The core only talks to the game through one table, the **host**. Every game call
 
 The leading GTA VI framework that has appeared so far scripts in Luau, a superset of Lua 5.1. On GTA V, LuaV runs Lua 5.1 code through LuaJIT. Writing the core in the shared subset of Lua 5.1 and Luau means the same files can run on both. `tools/check_portability.py` enforces that subset (no `goto`, `//`, `continue`, `ffi`, `io`, `os`, `loadstring`, `setfenv` in the core).
 
+The core is tested on Lua 5.1, LuaJIT and Lua 5.4. ScriptHook VI, the most complete GTA VI loader so far, runs Lua 5.5, so the core should run there with only a new host (see `docs/gta6/engine.md`).
+
 The risk is LuaV itself: it is young, and its author has only tested it on GTA V Legacy. If it turns out to be unreliable on Enhanced, the fallback is a small C# host on Script Hook V .NET Enhanced that embeds a Lua interpreter and exposes the same host table. The core would not change.
 
 ### The host contract

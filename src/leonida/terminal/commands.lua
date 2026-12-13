@@ -6,7 +6,9 @@ local GROUPS = {
   require("leonida.terminal.cmd.system"),
   require("leonida.terminal.cmd.net"),
   require("leonida.terminal.cmd.node"),
-  require("leonida.terminal.cmd.ops"),
+  -- Parenthesised: in Lua 5.4+ require returns a second value that a
+  -- trailing call would add to the table.
+  (require("leonida.terminal.cmd.ops")),
 }
 
 local registry = {}

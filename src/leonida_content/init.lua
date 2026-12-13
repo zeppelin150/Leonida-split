@@ -2,7 +2,7 @@
 return {
   missions = {
     require("leonida_content.missions.jason_dock_work"),
-    require("leonida_content.missions.lucia_night_deposit"),
+    (require("leonida_content.missions.lucia_night_deposit")),
   },
   targets = {
     bank_goh = require("leonida_content.targets.bank_goh"),
