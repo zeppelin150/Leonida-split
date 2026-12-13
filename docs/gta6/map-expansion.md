@@ -8,6 +8,20 @@ An island off the coast, populated with the game's own props, buildings and NPC 
 
 It has to sit inside the world box the height map covers (x −13,000 to 7,000, y −9,000 to 11,000) unless we learn that box can move. It would be its own map group, switched on by the story branch.
 
+## Target
+
+![Expansion target: Leonida with the Bahamas, a Jacksonville-style city and the Springs](expansion-target.png)
+
+The long-term target adds three regions: **the Bahamas**, **Jacksonville** and **the Springs**. Still to settle: which parts of this map are new land and which already exist in GTA VI (Port Gellhorn is already in the game), and whether everything fits inside the world box below.
+
+Build order, easiest first, because each one proves tooling the next needs:
+
+1. **The Bahamas.** An island chain: no blending into Rockstar's terrain, no joining the road graph, reached by boat and plane. New work is the sea: shallow reef water, seabed collision, diving, boat paths. Resorts, marinas and small towns can reuse the Keys' assets. Offshore banks suit the hacking missions.
+2. **The Springs.** Mostly nature, so mostly instanced vegetation and little population. The first place we stitch new terrain to Rockstar's, join new roads to the global graph, and find out how VI handles inland water.
+3. **Jacksonville.** A full city: dense buildings and LOD chains, interiors, traffic, highways joined to the mainland, pedestrian navmesh at scale, a river with bridges. Done last, on tooling proven by the first two.
+
+The deciding question is the world box: the height map covers a fixed 20 × 20 km area, and if that can't grow the Bahamas and a northern extension have to be compressed to fit. It is the first launch-day test for this plan.
+
 ## Ground rules
 
 - Building waits for the PC release and works only from our own install. The Xbox research in map-formats.md is a set of leads, not something we build from.
@@ -80,7 +94,8 @@ The plan is a navmesh compiler: collision geometry from Blender → Recast (the 
 2. **Format check.** Pick ten placements, one interior, one collision bound, one navmesh tile and a stretch of road graph, and compare them field by field with map-formats.md.
 3. **Map group switch.** Disable an existing map group from script and confirm the area disappears, then re-enable it. That is the mechanism the island would use.
 4. **Height map.** Edit a sample under open sea and see what, if anything, changes (water, flying AI, distant terrain).
-5. **Limits.** Count pools and streaming budgets where they can be read, before we start stacking new objects.
+5. **World box.** Find where Leonida's coastline sits inside the height map's box, then place one object and one navmesh tile just outside it and see whether they load, collide and get walked on. This decides whether the target map fits as drawn.
+6. **Limits.** Count pools and streaming budgets where they can be read, before we start stacking new objects.
 
 ## Open questions
 
