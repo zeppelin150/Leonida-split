@@ -13,6 +13,8 @@ local ANCHORS = {
   chest = { bone = 24818, pos = { 0.05, 0.18, 0.08 }, rot = { 0, 0, 180 } },
   back = { bone = 24818, pos = { 0.08, -0.18, 0.0 }, rot = { 0, 145, 0 } },
   belt_left = { bone = 11816, pos = { -0.05, 0.0, -0.20 }, rot = { -90, 0, -90 } },
+  thigh = { bone = 51826, pos = { 0.0, 0.08, -0.12 }, rot = { 0, 90, 90 } },
+  appendix = { bone = 11816, pos = { 0.12, 0.10, 0.02 }, rot = { -90, 0, 0 } },
 }
 
 local props = {}

@@ -2,8 +2,8 @@
 -- weapons and gear around. Stash access only at home.
 local gear_menu = {}
 
-local SLOT_ORDER = { "outer", "under_left", "chest", "armor", "belt_right", "belt_left", "belt_back",
-  "sling", "back", "carry", "legs", "ankle" }
+local SLOT_ORDER = { "outer", "under_left", "chest", "armor", "belt_front", "belt_right", "belt_left",
+  "belt_back", "thigh", "sling", "back", "carry", "legs", "ankle" }
 
 local function where_label(lo, rec)
   if rec.where == "mount" then

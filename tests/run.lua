@@ -13,6 +13,7 @@ local suites = {
   "test_gear",
   "test_body",
   "test_survival",
+  "test_gta6_harness",
 }
 
 local t = { passed = 0, failed = 0 }

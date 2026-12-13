@@ -49,7 +49,7 @@ Each function the core calls (see `src/hosts/gta6/README.md`), with the GTA VI n
 | `equip_weapon` | `WEAPON.SET_CURRENT_PED_WEAPON(ped, hash, equipNow, attachPoint, b, b, command)` | corroborated |
 | holstered state | `WEAPON._IS_PED_CURRENT_WEAPON_HOLSTERED(ped)` | guide |
 | `set_weapons` | inventory-based: `_REMOVE_WEAPON_FROM_PED_BY_GUID`, `INVENTORY.*` (`_INVENTORY_GET_INVENTORY_ID_FROM_PED`, `_INVENTORY_EQUIP_ITEM_WITH_GUID`, `_INVENTORY_GET_INVENTORY_ITEM_EQUIPPED_IN_SLOT`); `GIVE_WEAPON_TO_PED` not named yet | guide |
-| `show_gear` | holster garments through inventory slots, and the weapon `attachPoint` on `SET_CURRENT_PED_WEAPON` (see assets.md) | to research |
+| `show_gear` | holster garments through inventory slots, and weapon attach points made visible (see harness.md and `src/hosts/gta6/harness.lua`) | designed, untested |
 | `show_dressings` | `medicaldressing_*` garments (assets.md) through the same inventory slots | to research |
 | adrenaline_active | the Adrenaline item is `consumable_pocket_bullshark_001`; an active-effect check isn't named yet | gap |
 

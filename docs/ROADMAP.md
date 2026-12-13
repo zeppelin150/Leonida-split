@@ -47,3 +47,6 @@
 ## Milestone 4: GTA VI
 
 Starts when GTA VI is on PC with a working script hook. See `src/hosts/gta6/README.md`.
+
+- [x] Harness design and a drafted host module (`docs/gta6/harness.md`)
+- [ ] Probe attach points, test holster garments and draw clips on the PC build

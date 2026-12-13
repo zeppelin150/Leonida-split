@@ -6,6 +6,7 @@ What the public GTA VI research community has worked out about the game, boiled 
 |---|---|
 | [engine.md](engine.md) | How GTA VI's scripts and engine work: the C# script VM, statics instead of globals, flow flags, the RDR2-style inventory and attribute systems |
 | [host-natives.md](host-natives.md) | Every host function this mod needs, mapped to the GTA VI native that should implement it, with how sure the name is |
+| [harness.md](harness.md) | Hypothetical build for visible holsters and harnesses: evidence, attach-point and prop routes, mount map, open questions |
 | [assets.md](assets.md) | Game assets the mod can reuse: holsters, medical dressings, arm sling, Adrenaline and Zombix, weapon families |
 | [story.md](story.md) | Chapters, the chapter-four mission run, and how the branch should hook in |
 

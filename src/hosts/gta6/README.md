@@ -14,6 +14,10 @@ features = { detection = true, focus = true, adrenaline = true }
 - `focus`: apply the body's `focus` debuff as a cap on the game's Focus bar.
 - `adrenaline`: implement `player.adrenaline_active()` so the game's Adrenaline item masks wound pain.
 
+## Harness
+
+`harness.lua` is a drafted `show_gear` for GTA VI: holster garments plus visible weapon attach points, with a bone-attached prop as the fallback. It needs a small runtime adapter of natives, listed at the top of the file. See `docs/gta6/harness.md`.
+
 ## What a host must provide
 
 The core calls these and nothing else. Positions are `{ x, y, z }` tables; handles are whatever the game uses (integers in RAGE).

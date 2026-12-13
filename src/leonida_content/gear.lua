@@ -43,6 +43,14 @@ gear.items = {
     name = "Shoulder holster", slot = "under_left", price = 240,
     mounts = { { classes = { "sidearm", "compact" }, draw = 0.6, conceal = 0.5, visual = "shoulder" } },
   },
+  thigh_holster = {
+    name = "Thigh holster", slot = "thigh", price = 210,
+    mounts = { { classes = { "sidearm", "compact" }, draw = 0.45, conceal = 0.2, visual = "thigh" } },
+  },
+  appendix_holster = {
+    name = "Appendix holster (inside the waistband)", slot = "belt_front", price = 90,
+    mounts = { { classes = { "compact", "sidearm" }, draw = 0.4, conceal = 0.75, visual = "appendix" } },
+  },
   ankle_holster = {
     name = "Ankle holster", slot = "ankle", price = 160,
     mounts = { { classes = { "compact" }, draw = 1.1, conceal = 0.95, visual = "ankle" } },
@@ -65,7 +73,7 @@ gear.items = {
   duffel = { name = "Duffel bag", slot = "carry", price = 200, storage = 32, access = 4.0, conceal = 1.0, move_rate = 0.92 },
   jacket = {
     name = "Loose jacket", slot = "outer", price = 180, pockets = 2,
-    covers = { "under_left", "belt_right", "belt_left", "belt_back" },
+    covers = { "under_left", "belt_right", "belt_left", "belt_back", "belt_front" },
   },
   cargo_pants = { name = "Cargo pants", slot = "legs", price = 110, pockets = 4 },
   plate_carrier = {

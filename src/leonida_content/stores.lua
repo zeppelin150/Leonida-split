@@ -5,7 +5,8 @@ return {
   outfitter_vespucci = {
     name = "Army surplus (Vespucci)",
     pos = { x = -1112.0, y = -1690.0, z = 4.4 },
-    gear = { "hip_holster", "shoulder_holster", "ankle_holster", "knife_sheath", "rifle_sling",
+    gear = { "hip_holster", "shoulder_holster", "thigh_holster", "appendix_holster", "ankle_holster",
+      "knife_sheath", "rifle_sling",
       "chest_rig", "backpack", "duffel", "jacket", "cargo_pants", "med_pouch" },
   },
   fence_armor = {
