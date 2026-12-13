@@ -71,12 +71,22 @@ end
 
 -- Bleeding (real seconds) --------------------------------------------------
 
+-- Game time, set by the body service each frame; the syringe's hold
+-- runs on it.
+function body:set_time(now)
+  self.now = now
+end
+
+function body:syringe_holding(w)
+  return w.hemostatic_until ~= nil and (self.now or 0) < w.hemostatic_until
+end
+
 function body:wound_bleed(w)
-  if w.sutured or w.hemostatic or w.tourniquet_at then
+  if w.sutured or self:syringe_holding(w) then
     return 0
   end
-  if w.bandaged_at then
-    return w.bleed * 0.15
+  if w.hemostatic_until then
+    return w.bleed * self.med.REOPEN_SHARE
   end
   return w.bleed
 end

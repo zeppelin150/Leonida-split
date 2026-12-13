@@ -20,6 +20,11 @@ player.set_weapons = arsenal.set_weapons
 player.current_weapon = arsenal.current_weapon
 player.equip_weapon = arsenal.equip_weapon
 player.show_gear = arsenal.show_gear
+-- GTA V has no bandage pieces to put on the player; GTA VI will reuse
+-- Jason's bandage assets per body part here.
+player.show_dressings = function() end
+-- GTA V has no Adrenaline item.
+player.adrenaline_active = function() return false end
 
 -- Undo anything the mod left on the character or screen.
 local function cleanup()
@@ -33,6 +38,9 @@ end
 
 return {
   name = "gta5_luav",
+  -- GTA V lacks GTA VI's stealth detection, Focus bar and Adrenaline,
+  -- so the mod provides its own versions here.
+  features = { detection = false, focus = false, adrenaline = false },
   time = require("hosts.gta5_luav.time"),
   player = player,
   world = require("hosts.gta5_luav.world"),

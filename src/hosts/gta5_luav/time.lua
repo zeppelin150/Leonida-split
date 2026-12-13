@@ -9,4 +9,9 @@ return {
   clock_minute = function()
     return CLOCK.GET_CLOCK_MINUTES()
   end,
+  -- Moves the game clock on (a clinic visit).
+  skip = function(minutes)
+    local h = math.floor(minutes / 60)
+    CLOCK.ADD_TO_CLOCK_TIME(h, minutes - h * 60, 0)
+  end,
 }

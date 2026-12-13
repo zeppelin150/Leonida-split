@@ -103,12 +103,40 @@ function service:tick(real_ms, minutes, game_now, gear_rate)
   if #events > 0 then
     self:on_damage(events, real_ms, game_now)
   end
+  -- The game's own Adrenaline item also masks pain while it lasts.
+  if self.host.player.adrenaline_active and self.host.player.adrenaline_active() then
+    self:body():surge(real_ms)
+  end
   local b = self:body()
+  b:set_time(game_now)
   b:tick_real(self.dt)
   self:announce_healed(b:tick_game(minutes, game_now))
   self:check_bleed_out()
   self:apply_effects(game_now, real_ms, minutes, gear_rate)
   self:tick_task(real_ms, game_now)
+  self:update_dressings()
+end
+
+-- Body parts with clinic dressings on them, for the host to show. On
+-- GTA VI these reuse Jason's bandage pieces on each part.
+function service:dressed_parts()
+  local parts, list = {}, {}
+  for _, w in ipairs(self:body().data.wounds) do
+    if w.dressed_at and not parts[w.part] then
+      parts[w.part] = true
+      list[#list + 1] = w.part
+    end
+  end
+  table.sort(list)
+  return list
+end
+
+function service:update_dressings()
+  local key = table.concat(self:dressed_parts(), ",")
+  if key ~= self.dressing_key then
+    self.dressing_key = key
+    self.host.player.show_dressings(self:dressed_parts())
+  end
 end
 
 -- Treatment ----------------------------------------------------------------

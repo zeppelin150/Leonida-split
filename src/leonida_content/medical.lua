@@ -3,7 +3,9 @@
 -- wound costs you most of a game week.
 --
 -- Bleeding is in ml per real second; healing, infection and drug timers
--- run on game minutes (one GTA day is 48 real minutes).
+-- run on game minutes (one GTA day is 48 real minutes). Field treatment
+-- is the hemostatic syringe only; clinics (leonida_content/clinics.lua)
+-- close wounds, set bones, treat infection and pain.
 local medical = {}
 
 medical.BLOOD_MAX = 5000
@@ -23,7 +25,7 @@ medical.parts = {
 -- bleed      base ml/s at severity 1
 -- clot       share of bleed that stops per real second on its own
 -- heal_days  game days to heal when properly treated
--- needs_suture  heals at 35% speed until sutured
+-- needs_suture  heals at 35% speed until a clinic closes it
 -- pain       pain points at severity 1
 -- infect     infection points per game hour while open and dirty
 -- scar       chance a healed wound leaves a scar
@@ -49,24 +51,20 @@ medical.ADRENALINE_SECONDS = 60
 medical.INFECTED_AT = 25
 medical.SEPSIS_AT = 60
 medical.SEPSIS_HEALTH_DRAIN_PER_GAME_MIN = 0.25
-medical.TOURNIQUET_SAFE_MIN = 120
-medical.BANDAGE_DIRTY_MIN = 24 * 60
 
--- Consumables. `effect` names a handler in leonida/body/treatment.lua.
--- seconds is how long applying it takes.
+-- The hemostatic syringe stops a wound bleeding for a few game hours.
+-- After that it reopens at a fraction of its old rate unless a clinic
+-- has closed it, so the syringe buys time to get to a doctor.
+medical.HEMOSTATIC_HOLD_MIN = 6 * 60
+medical.REOPEN_SHARE = 0.3
+
+-- Field items. v1 has one: everything else happens at a clinic.
+-- seconds is how long using it takes.
 medical.items = {
-  bandage = { name = "Bandage", effect = "bandage", seconds = 5, space = 1, price = 35 },
-  hemostatic = { name = "Hemostatic gauze", effect = "hemostatic", seconds = 7, space = 1, price = 140 },
-  tourniquet = { name = "Tourniquet", effect = "tourniquet", seconds = 4, space = 1, price = 60 },
-  suture_kit = { name = "Suture kit", effect = "suture", seconds = 25, space = 1, price = 220 },
-  disinfectant = { name = "Disinfectant", effect = "disinfect", seconds = 4, space = 1, price = 25 },
-  antibiotics = { name = "Antibiotics (course)", effect = "antibiotics", seconds = 2, space = 1, price = 300 },
-  painkillers = { name = "Painkillers", effect = "painkillers", seconds = 2, space = 1, price = 40 },
-  splint = { name = "Splint", effect = "splint", seconds = 15, space = 2, price = 90 },
-  blood_bag = { name = "Blood bag", effect = "transfuse", seconds = 30, space = 2, price = 900 },
+  hemostatic_syringe = { name = "Hemostatic syringe", effect = "syringe", seconds = 2.5, space = 1, price = 450 },
 }
 
-medical.starter = { bandage = 2, painkillers = 1 }
+medical.starter = { hemostatic_syringe = 2 }
 
 medical.HOSPITAL_BASE_FEE = 1500
 medical.HOSPITAL_FEE_PER_WOUND = 2000

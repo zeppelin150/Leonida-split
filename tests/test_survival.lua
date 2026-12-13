@@ -53,10 +53,46 @@ function T.shot_bleeds_until_treated(t)
   t.ok(app.body:body().data.blood < before)
   t.eq(h.fx.regen, 0)
   local w = app.body:body().data.wounds[1]
-  local ok = app.body:begin_treatment("bandage", { wound = w }, h.t, app.clock:now(), app.gear:loadout(), false)
-  t.ok(ok, "starter bandage")
-  for _ = 1, 60 do frame(app, h, 100) end
-  t.ok(w.bandaged_at ~= nil, "bandage applied after its time")
+  local ok = app.body:begin_treatment("hemostatic_syringe", { wound = w }, h.t, app.clock:now(), app.gear:loadout(), false)
+  t.ok(ok, "starter syringe")
+  for _ = 1, 30 do frame(app, h, 100) end
+  t.eq(app.body:body():bleed_rate(), 0, "syringe holding")
+end
+
+function T.clinic_visit_closes_wounds_and_moves_the_clock(t)
+  local app, h = boot()
+  app.wallet:credit(20000)
+  h.shoot("arm_l", 30)
+  frame(app, h)
+  local w = app.body:body().data.wounds[1]
+  w.kind = "laceration" -- urgent care won't take gunshots
+  local def = content.clinics.urgent_care
+  h.pos = def.pos
+  h.press("E")
+  frame(app, h)
+  t.ok(app.menu:is_open(), "clinic menu")
+  h.press("ENTER") -- treat everything
+  frame(app, h)
+  t.ok(w.sutured, "closed")
+  t.ok(app.wallet:balance() < 20000)
+  t.eq(h.hour * 60 + h.minute, 12 * 60 + def.minutes, "clock moved on")
+  frame(app, h)
+  t.eq(h.dressings[1], "arm_l", "dressing shown on the arm")
+end
+
+function T.private_surgeon_needs_a_retainer(t)
+  local app, h = boot()
+  app.flags:set("lucia.first_bank")
+  app:refresh_world()
+  app.wallet:credit(30000)
+  h.pos = content.clinics.private_surgeon.pos
+  h.press("E")
+  frame(app, h)
+  t.eq(app.wallet:balance(), 5000, "retainer paid")
+  t.ok(not app.menu:is_open())
+  h.press("E")
+  frame(app, h)
+  t.ok(app.menu:is_open(), "now they'll see you")
 end
 
 function T.bleeding_out_kills_then_hospital_bills(t)
@@ -153,6 +189,28 @@ function T.pain_slows_hacking(t)
   h.shoot("torso", 70)
   frame(app, h, 61000)
   t.ok(app.body:focus() < 1)
+end
+
+function T.native_detection_turns_off_the_mod_meter(t)
+  local app, h = boot()
+  h.features = { detection = true }
+  local crew = start_dock_job(app, h)
+  h.all_seen = true
+  h.pick_up("WEAPON_PISTOL", 30)
+  for _ = 1, 10 do frame(app, h, 500) end
+  t.eq(attacking(h, crew), 0, "left to the game's own stealth AI")
+  t.eq(app.awareness:suspicion(), 0)
+end
+
+function T.game_adrenaline_masks_pain(t)
+  local app, h = boot()
+  h.shoot("torso", 60)
+  frame(app, h)
+  frame(app, h, 61000) -- the hit's own adrenaline has worn off
+  local full = app.body.pain
+  h.adrenaline = true
+  frame(app, h)
+  t.ok(app.body.pain < full * 0.5, "masked by the Adrenaline item")
 end
 
 return T

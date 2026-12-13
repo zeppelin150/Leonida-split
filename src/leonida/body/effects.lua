@@ -128,7 +128,7 @@ function effects.labels(b, pain, now)
   add(out, pain_label(pain))
   add(out, infection_label(b))
   for part, f in pairs(b.data.fractures) do
-    out[#out + 1] = "Fractured " .. b.med.parts[part].label .. (f.splinted and " (splinted)" or "")
+    out[#out + 1] = "Fractured " .. b.med.parts[part].label .. (f.splinted and " (cast)" or "")
   end
   drug_labels(out, b, now)
   return out

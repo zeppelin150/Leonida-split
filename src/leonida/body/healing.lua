@@ -4,31 +4,20 @@ local healing = {}
 
 local DAY = 24 * 60
 
-local function is_dirty(self, w, now)
-  return w.bandaged_at ~= nil and now - w.bandaged_at > self.med.BANDAGE_DIRTY_MIN
-end
-
 local function is_open(self, w)
   local def = self.med.wounds[w.kind]
   return def.needs_suture and not w.sutured or (not def.needs_suture and w.heal < 0.5)
 end
 
-local function infection_rate(self, w, now)
+-- Open wounds pick up infection; a clinic's cleaning slows it a lot and
+-- closing a cleaned wound stops it.
+local function infection_rate(self, w)
   local def = self.med.wounds[w.kind]
+  local factor = w.disinfected and 0.15 or 1
   if not is_open(self, w) then
-    return w.disinfected and 0 or def.infect * w.sev * 0.05
+    factor = w.disinfected and 0 or 0.05
   end
-  local rate = def.infect * w.sev
-  if w.disinfected then
-    rate = rate * 0.15
-  end
-  if is_dirty(self, w, now) then
-    rate = rate * 1.5
-  end
-  if w.tourniquet_at and now - w.tourniquet_at > self.med.TOURNIQUET_SAFE_MIN then
-    rate = rate + 30
-  end
-  return rate
+  return def.infect * w.sev * factor
 end
 
 local function heal_rate(self, w)
@@ -56,7 +45,7 @@ end
 
 -- Antibiotics suppress new infection and clear about 12 points an hour.
 local function update_wound(self, w, minutes, now)
-  local per_min = infection_rate(self, w, now) / 60
+  local per_min = infection_rate(self, w) / 60
   if healing.antibiotics_active(self, now) then
     per_min = per_min * 0.2 - 0.2
   end
@@ -166,8 +155,8 @@ end
 function healing.hospitalize(self, now)
   local serious = 0
   for _, w in ipairs(self.data.wounds) do
-    w.sutured, w.disinfected, w.hemostatic, w.tourniquet_at = true, true, nil, nil
-    w.bandaged_at, w.infection = now, 0
+    w.sutured, w.disinfected, w.hemostatic_until = true, true, nil
+    w.dressed_at, w.infection = now, 0
     if w.kind == "gunshot" or w.sev >= 2 then
       serious = serious + 1
     end

@@ -44,6 +44,9 @@ local function teleport_items(app)
   for _, s in pairs(app.all_stores) do
     add("Store: " .. s.name, s.pos)
   end
+  for _, c in pairs(app.content.clinics) do
+    add("Clinic: " .. c.name, c.pos)
+  end
   for _, p in pairs(app.content.properties) do
     add("Property: " .. p.name, p.pos)
   end

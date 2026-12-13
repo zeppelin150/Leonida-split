@@ -126,7 +126,11 @@ Only weapons in mounts exist in the game's weapon wheel. A weapon you pick up go
 
 ### Enemy awareness
 
-Leonida is open-carry, so carrying a visible gun never draws police attention. What it changes is how enemies read you. Mission groups can spawn unaware (`aware = false`): they stand around until they make you. Every unaware enemy with line of sight builds suspicion. Unarmed or concealed, it builds slowly, so you can walk right up. A gun on your hip or in your hand gets you made in a second or two. Firing within earshot, or hurting any of them, alerts the whole group at once. A suspicion bar shows at the top of the screen while it's building.
+Leonida is open-carry, so carrying a visible gun never draws police attention. What it changes is how enemies read you. Mission groups can spawn unaware (`aware = false`): they stand around until they make you. Every unaware enemy with line of sight builds suspicion. Unarmed or concealed, it builds slowly, so you can walk right up. A gun on your hip or in your hand gets you made in a second or two. Firing within earshot, or hurting any of them, alerts the whole group at once. On GTA V a suspicion bar shows at the top of the screen while it's building. GTA VI already has this (a detection arrow over each enemy that fills while you're in their sight), so on GTA VI the mod turns its own meter off and leaves detection to the game.
+
+### Using the game's own systems
+
+GTA VI already ships a lot of what this mod needs: stealth detection, Health, Stamina and Focus bars, Adrenaline, weapon carry limits and garage weapon lockers, visible wounds that heal. The rule is to plug into those, not rebuild them. The host declares what the game provides in `host.features`, and the core skips its own version of anything marked native. See `docs/RESEARCH.md` for what each GTA VI system does.
 
 Gear is bought at surplus stores, put on at home, and stored per character. Weapons still come from the game's gun stores.
 
@@ -136,10 +140,11 @@ The body system is built so that gunfights are frightening and their consequence
 
 - **Blood**: 5,000 ml. Wounds bleed in real time; below 2,700 ml you start collapsing, and at 2,000 ml you die. An untreated torso round kills in a few minutes.
 - **Wounds** by type and body part: gunshot, graze, laceration, blunt trauma. Severity comes from the damage dealt. Armour turns a bullet into blunt trauma.
-- **Treatment**: bandages slow bleeding, hemostatic gauze and tourniquets (limbs only) stop it, and suture kits close a wound. Antibiotics fight infection, painkillers dull pain for four game hours, splints set fractures, and blood bags restore volume. Treating takes real seconds, and you can't move while you do it.
-- **Healing runs on game time**: a properly treated gunshot takes about a week of game days, and an unsutured one barely heals. Open, dirty wounds get infected, then septic. Gunshots always scar, and the scars are recorded for the host to show.
-- **Fractures** from limb hits and falls: an unsplinted leg kills your sprint and slows you to a limp. An arm fracture shakes your aim and slows your draw.
-- **Pain** builds from every wound. Adrenaline masks most of it for a minute after a hit, then it comes back.
+- **Field treatment** is one item in v1: the hemostatic syringe, stabbed into the wound (on GTA VI it reuses the game's adrenaline syringe model and animation). It stops the bleeding for six game hours, then the wound reopens at 30% unless a clinic has closed it. Using it takes a couple of real seconds and you can't move while you do.
+- **Clinics** do everything else: clean and dress, close wounds, set and cast fractures, antibiotics, pain management, transfusions and surgery to speed recovery. Urgent care is always open but won't touch gunshot wounds. A back-alley doc opens up through Jason's contacts. A private surgeon takes a $25,000 retainer and does everything. A visit costs money and moves the clock forward. Dressed wounds show on the body; on GTA VI that reuses Jason's bandage pieces on whichever parts are dressed.
+- **Healing runs on game time**: a gunshot a clinic has closed takes about a week of game days, and one that's only been syringed never really heals. Open wounds get infected, then septic. Gunshots always scar, and the scars are recorded for the host to show.
+- **Fractures** from limb hits and falls: an untreated broken leg kills your sprint and slows you to a limp until a clinic casts it. An arm fracture shakes your aim and slows your draw.
+- **Pain** builds from every wound. Adrenaline masks most of it for a minute after a hit, and on GTA VI the game's own Adrenaline item masks it while it lasts.
 - **Debuffs** go to the host every frame: sprint lock, walk speed, injured walk, aim shake, blood-loss blur, and no health regeneration while wounds are open. Focus also drops, which slows hacking.
 - **Hospital**: if you go down, you wake up patched (bleeding stopped, wounds closed, blood topped up) with a bill, but the healing time still has to pass.
 

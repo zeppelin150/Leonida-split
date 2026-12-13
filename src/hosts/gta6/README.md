@@ -2,6 +2,18 @@
 
 Nothing here runs yet. GTA VI is not on PC, and this project does not use the console-build translation layers or anything taken from console dumps. This file is the checklist for the day an official PC build and a script hook exist.
 
+## Native features
+
+GTA VI already has some systems the mod would otherwise provide. Declare them so the core stands down:
+
+```lua
+features = { detection = true, focus = true, adrenaline = true }
+```
+
+- `detection`: the game's own enemy detection arrows; the mod's suspicion meter and awareness model switch off.
+- `focus`: apply the body's `focus` debuff as a cap on the game's Focus bar.
+- `adrenaline`: implement `player.adrenaline_active()` so the game's Adrenaline item masks wound pain.
+
 ## What a host must provide
 
 The core calls these and nothing else. Positions are `{ x, y, z }` tables; handles are whatever the game uses (integers in RAGE).
@@ -12,6 +24,7 @@ The core calls these and nothing else. Positions are `{ x, y, z }` tables; handl
 | `now()` | game timer in milliseconds, monotonic |
 | `clock_hour()` | in-game hour, 0-23 |
 | `clock_minute()` | in-game minute, 0-59 |
+| `skip(minutes)` | move the game clock forward (clinic visits) |
 
 ### `host.player`
 | Function | Notes |
@@ -28,6 +41,7 @@ The core calls these and nothing else. Positions are `{ x, y, z }` tables; handl
 | `armor()` / `set_armor(n)` | |
 | `weapons(candidates)` / `set_weapons(list, candidates)` | read and set the carried weapons among the names the mod knows |
 | `current_weapon()` / `equip_weapon(name)` | |
+| `show_dressings(parts)` | body parts with clinic dressings; reuse Jason's bandage assets on each part |
 | `show_gear(drawable, in_hand)` | show holstered weapons; GTA VI should use its own holster clothing pieces here |
 
 ### `host.world`

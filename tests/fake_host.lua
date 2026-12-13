@@ -16,6 +16,11 @@ function fake.new()
     now = function() return h.t end,
     clock_hour = function() return h.hour end,
     clock_minute = function() return h.minute end,
+    skip = function(minutes)
+      local total = h.hour * 60 + h.minute + minutes
+      h.hour = math.floor(total / 60) % 24
+      h.minute = total % 60
+    end,
   }
 
   h.player = {
@@ -52,6 +57,8 @@ function fake.new()
       h.equips[#h.equips + 1] = id
     end,
     show_gear = function(list) h.shown = list end,
+    show_dressings = function(parts) h.dressings = parts end,
+    adrenaline_active = function() return h.adrenaline == true end,
     armor = function() return h.armor_value end,
     set_armor = function(n) h.armor_value = n end,
   }

@@ -9,7 +9,7 @@ local PED_TYPE_MISSION = 26
 -- check them in game and adjust if any look wrong.
 local SPRITES = {
   objective = 1, enemy = 1, job = 280, hacker = 521,
-  property_for_sale = 374, property_owned = 40, computer_store = 521,
+  property_for_sale = 374, property_owned = 40, computer_store = 521, clinic = 61,
 }
 local COLOURS = { red = 1, green = 2, blue = 3, yellow = 5, white = 0 }
 

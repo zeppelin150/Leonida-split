@@ -3,15 +3,19 @@ local treatment = require("leonida.body.treatment")
 
 local body_menu = {}
 
-local function wound_state(b, w, now)
+local function wound_state(b, w)
   if b:wound_bleed(w) > 0.05 then
-    return string.format("bleeding %.1f ml/s", b:wound_bleed(w))
+    local reopened = w.hemostatic_until and " (reopened)" or ""
+    return string.format("bleeding %.1f ml/s%s", b:wound_bleed(w), reopened)
   end
   if w.infection >= b.med.INFECTED_AT then
     return "infected"
   end
-  if w.tourniquet_at then
-    return "tourniquet on"
+  if b:syringe_holding(w) then
+    return "syringe holding"
+  end
+  if not w.sutured and b.med.wounds[w.kind].needs_suture then
+    return "open, needs a clinic"
   end
   return string.format("healing %d%%", math.floor(w.heal * 100))
 end
@@ -30,14 +34,8 @@ local function treat_items(app, target)
       return ok and "close" or nil
     end }
   end
-  if target.wound and target.wound.tourniquet_at then
-    items[#items + 1] = { label = "Release tourniquet", action = function()
-      treatment.release_tourniquet(target.wound)
-      return "close"
-    end }
-  end
   if #items == 0 then
-    items[1] = { label = "Nothing you carry helps here" }
+    items[1] = { label = "Nothing you carry helps. Get to a clinic." }
   end
   return items
 end
@@ -59,13 +57,12 @@ function body_menu.root(app)
     }
     for _, w in ipairs(b.data.wounds) do
       local label = med.wounds[w.kind].label .. ", " .. med.parts[w.part].label
-      items[#items + 1] = target_item(app, label, wound_state(b, w, now), { wound = w })
+      items[#items + 1] = target_item(app, label, wound_state(b, w), { wound = w })
     end
     for part, f in pairs(b.data.fractures) do
-      items[#items + 1] = target_item(app, "Fracture, " .. med.parts[part].label,
-        f.splinted and "splinted" or "unsplinted", { fracture = part })
+      items[#items + 1] = { label = "Fracture, " .. med.parts[part].label,
+        detail = f.splinted and "in a cast" or "needs a clinic" }
     end
-    items[#items + 1] = target_item(app, "Whole body (drugs, blood)", nil, { body = true })
     items[#items + 1] = { label = "Scars", detail = tostring(#b.data.scars) }
     return { title = "Body (" .. app.session.character .. ")", items = items }
   end

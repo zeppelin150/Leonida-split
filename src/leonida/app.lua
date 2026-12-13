@@ -25,6 +25,7 @@ local gear_service = require("leonida.gear.service")
 local gear_menu = require("leonida.gear.menu")
 local body_service = require("leonida.body.service")
 local body_menu = require("leonida.body.menu")
+local clinic_service = require("leonida.body.clinic_service")
 
 local app = {}
 app.__index = app
@@ -69,6 +70,9 @@ local function build_survival(self, host, content)
   self.gear = gear_service.new(gear_env)
   self.body = body_service.new(body_env, rng_mod.new(host.time.now() + 1))
   self.console.focus_fn = function() return self.body:focus() end
+  self.clinics = clinic_service.new({ host = host, content = content, section = self.store:section("clinics"),
+    flags = self.flags, wallet = self.wallet, body = self.body, gear = self.gear, clock = self.clock,
+    menu = self.menu, on_change = self.on_change })
 end
 
 local function build_systems(self, host, content)
@@ -103,6 +107,7 @@ local function wire_interactions(self)
   self.interact:add_provider(function() return self.properties:points() end)
   self.interact:add_provider(function() return self.shop:points() end)
   self.interact:add_provider(function() return self.workbench:points() end)
+  self.interact:add_provider(function() return self.clinics:points() end)
   local refresh = function() self:refresh_world() end
   self.events:on("mission:passed", refresh)
   self.events:on("mission:failed", refresh)
@@ -138,6 +143,7 @@ function app:refresh_world()
   self.launcher:refresh_blips()
   self.properties:refresh_blips()
   self.shop:refresh_blips()
+  self.clinics:refresh_blips()
 end
 
 function app:swap_character()
@@ -241,6 +247,9 @@ end
 
 -- Fills while unaware enemies are watching you; a full bar means a fight.
 function app:draw_suspicion()
+  if self:native("detection") then
+    return
+  end
   local level = self.awareness:suspicion()
   if level <= 0.02 then
     return
@@ -259,7 +268,15 @@ function app:tick_survival(now)
   self.gear:tick(now)
   local dt = self.last_frame and (now - self.last_frame) / 1000 or 0
   self.last_frame = now
-  self.awareness:tick(math.min(dt, 1), self.gear:exposure())
+  if not self:native("detection") then
+    self.awareness:tick(math.min(dt, 1), self.gear:exposure())
+  end
+end
+
+-- Systems the game already has (GTA VI: detection arrows, Focus,
+-- Adrenaline). The mod defers to them instead of drawing its own.
+function app:native(feature)
+  return self.host.features ~= nil and self.host.features[feature] == true
 end
 
 function app:tick()
@@ -281,6 +298,7 @@ function app:cleanup_world()
   self.launcher:cleanup()
   self.properties:cleanup()
   self.shop:cleanup()
+  self.clinics:cleanup()
 end
 
 function app:unload()

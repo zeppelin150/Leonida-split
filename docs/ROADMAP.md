@@ -20,6 +20,13 @@
 - [x] Treatment items and timed treatment, hospital after going down, debuffs and status HUD
 - [x] Surplus stores and pharmacies
 
+## Milestone 1c: v1 medical and native systems
+
+- [x] Field kit is the hemostatic syringe only; it holds six game hours, then the wound reopens
+- [x] Clinics: urgent care (no gunshots), back-alley doc, private surgeon with a retainer; visits cost money and time
+- [x] Dressings shown on treated body parts (Jason's bandage pieces on GTA VI)
+- [x] `host.features` so the mod defers to GTA VI's detection, Focus and Adrenaline
+
 ## Milestone 2: in-game shakedown on GTA V
 
 - [ ] Install, confirm LuaV loads on Enhanced (fall back to a SHVDNE host if not)
