@@ -21,6 +21,8 @@ function console:open(target_def, deck)
   if dist > stats.range then
     return nil, string.format("out of range (%dm, your NIC reaches %dm)", math.floor(dist), stats.range)
   end
+  -- Pain and blood loss make hacking slower (focus comes from the body).
+  stats.power = stats.power * (self.focus_fn and self.focus_fn() or 1)
   self.session = session_mod.new(target_def, stats, deck:loaded_programs())
   self.visible = true
   self.last = nil

@@ -41,7 +41,7 @@ local function teleport_items(app)
       return "close"
     end }
   end
-  for _, s in pairs(app.content.deck.stores) do
+  for _, s in pairs(app.all_stores) do
     add("Store: " .. s.name, s.pos)
   end
   for _, p in pairs(app.content.properties) do

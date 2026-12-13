@@ -11,11 +11,21 @@
 - [x] Story flags and the chapter-four branch (dev-menu triggered)
 - [x] Headless tests, standards check, packager, stubbed smoke test
 
+## Milestone 1b: gear and body
+
+- [x] Holsters, slings, rigs, bags, pockets; draw time; concealment; police notice; armour only from a plate carrier
+- [x] Blood volume, bleeding, wounds by type and part, armour turning bullets into blunt trauma
+- [x] Game-time healing, infection and sepsis, fractures, pain with adrenaline, scars
+- [x] Treatment items and timed treatment, hospital after going down, debuffs and status HUD
+- [x] Surplus stores and pharmacies
+
 ## Milestone 2: in-game shakedown on GTA V
 
 - [ ] Install, confirm LuaV loads on Enhanced (fall back to a SHVDNE host if not)
 - [ ] Tune every coordinate with F8 and fix blip sprites and combat attribute ids
 - [ ] Balance deck prices, crack times and trace against real play
+- [ ] Tune holster prop offsets and damage detection (bone ids, melee vs bullet)
+- [ ] Balance bleed rates and healing against real fights
 - [ ] Terminal readability: GTA V has no monospace font, so check column alignment
 
 ## Milestone 3: more systems

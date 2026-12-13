@@ -9,6 +9,9 @@ return {
   },
   properties = require("leonida_content.properties"),
   deck = require("leonida_content.deck"),
+  gear = require("leonida_content.gear"),
+  medical = require("leonida_content.medical"),
+  stores = require("leonida_content.stores"),
   -- Homes each character gets when the story splits.
   homes = { lucia = "eclipse_towers", jason = "del_perro_heights" },
 }

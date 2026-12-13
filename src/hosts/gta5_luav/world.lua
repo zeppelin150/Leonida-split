@@ -150,6 +150,20 @@ function world.peds_near(pos, radius)
   return out
 end
 
+local LOS_TRACE = 17
+
+function world.cops_seeing_player(radius)
+  local me = PLAYER.PLAYER_PED_ID()
+  local count = 0
+  for _, ped in ipairs(world.peds_near(ENTITY.GET_ENTITY_COORDS(me, true), radius)) do
+    local kind = PED_KIND_BY_TYPE[PED.GET_PED_TYPE(ped)]
+    if kind and not ENTITY.IS_ENTITY_DEAD(ped, false) and ENTITY.HAS_ENTITY_CLEAR_LOS_TO_ENTITY(ped, me, LOS_TRACE) then
+      count = count + 1
+    end
+  end
+  return count
+end
+
 function world.ped_kind(ped)
   if PED.IS_PED_A_PLAYER(ped) then
     return "player"

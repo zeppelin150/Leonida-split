@@ -18,13 +18,30 @@ local dev_menu = require("leonida.ui.dev_menu")
 local definition = require("leonida.mission.definition")
 local runner_mod = require("leonida.mission.runner")
 local launcher_mod = require("leonida.mission.launcher")
+local gameclock_mod = require("leonida.core.gameclock")
+local rng_mod = require("leonida.core.rng")
+local gear_service = require("leonida.gear.service")
+local gear_menu = require("leonida.gear.menu")
+local body_service = require("leonida.body.service")
+local body_menu = require("leonida.body.menu")
 
 local app = {}
 app.__index = app
 
 app.VERSION = "0.1.0"
 
-local SETTINGS_DEFAULTS = { difficulty = 1.0, harden_ambient = false, character = "lucia" }
+local SETTINGS_DEFAULTS = { difficulty = 1.0, harden_ambient = false, character = "lucia", police_notice = true }
+
+local function merge_stores(content)
+  local out = {}
+  for id, s in pairs(content.deck.stores) do
+    out[id] = s
+  end
+  for id, s in pairs(content.stores or {}) do
+    out[id] = s
+  end
+  return out
+end
 
 local function build_state(self, host, content)
   self.store = store_mod.new(host.storage, 1, host.log)
@@ -38,6 +55,19 @@ local function build_state(self, host, content)
   self.ledger = ledger_mod.new(self.store:section("property"), content.properties, self.wallet, dirty)
   self.branch = branch_mod.new(self.store:section("story"), self.flags, self.ledger, self.events, content.homes)
   self.deck = build_mod.new(self.store:section("deck"), content.deck.parts, content.deck.programs, dirty)
+  self.clock = gameclock_mod.new(self.store:section("clock"))
+end
+
+local function build_survival(self, host, content)
+  local common = { host = host, content = content, session = self.session, on_change = self.on_change }
+  local gear_env = { section = self.store:section("gear"), ledger = self.ledger, settings = self.settings }
+  local body_env = { section = self.store:section("body"), wallet = self.wallet }
+  for k, v in pairs(common) do
+    gear_env[k], body_env[k] = v, v
+  end
+  self.gear = gear_service.new(gear_env)
+  self.body = body_service.new(body_env, rng_mod.new(host.time.now() + 1))
+  self.console.focus_fn = function() return self.body:focus() end
 end
 
 local function build_systems(self, host, content)
@@ -57,7 +87,11 @@ local function build_systems(self, host, content)
   self.runner = runner_mod.new(self.env, self.store:section("missions"))
   self.launcher = launcher_mod.new(self.env, missions, self.runner)
   self.properties = property_service.new(host, self.ledger, self.flags, self.session)
-  self.shop = shop_mod.new(host, content.deck, self.deck, self.wallet, self.flags, self.menu)
+  self.all_stores = merge_stores(content)
+  local catalog = { stores = self.all_stores, parts = content.deck.parts, programs = content.deck.programs,
+    gear = content.gear.items, medical = content.medical.items }
+  self.shop = shop_mod.new(host, catalog, self.deck, self.wallet, self.flags, self.menu,
+    function() return self.gear:loadout() end)
   self.workbench = workbench_mod.new(host, self.deck, self.ledger, self.session, self.menu)
 end
 
@@ -77,6 +111,7 @@ function app.new(host, content)
   local self = setmetatable({ host = host, content = content, suspended = false }, app)
   build_state(self, host, content)
   build_systems(self, host, content)
+  build_survival(self, host, content)
   wire_interactions(self)
   self:refresh_world()
   host.ui.notify("Leonida Split " .. app.VERSION .. " loaded. F7 opens the dev menu.")
@@ -107,6 +142,7 @@ function app:swap_character()
   self.session.character = next_char
   self.settings.character = next_char
   self:save_soon()
+  self.gear:on_character_changed()
   self:refresh_world()
 end
 
@@ -144,16 +180,30 @@ function app:give_starter_deck()
   self.host.ui.notify("Starter deck installed")
 end
 
+local MENU_KEYS = {
+  F4 = function(self) return gear_menu.root(self.gear) end,
+  F5 = function(self) return body_menu.root(self) end,
+  F7 = function(self) return dev_menu.root(self) end,
+}
+
+function app:toggle_menu(key)
+  if self.menu:is_open() then
+    self.menu:close()
+    return
+  end
+  self.console.visible = false
+  self.menu:open(MENU_KEYS[key](self))
+end
+
 function app:handle_hotkeys()
   local input = self.host.input
-  if input.pressed("F7") then
-    if self.menu:is_open() then
-      self.menu:close()
-    else
-      self.console.visible = false
-      self.menu:open(dev_menu.root(self))
+  for key in pairs(MENU_KEYS) do
+    if input.pressed(key) then
+      self:toggle_menu(key)
+      return
     end
-  elseif input.pressed("F6") and not self.menu:is_open() then
+  end
+  if input.pressed("F6") and not self.menu:is_open() then
     self.console:toggle()
   elseif input.pressed("F8") then
     local p = self.host.player.position()
@@ -181,7 +231,16 @@ function app:tick_ui(now)
     self.menu:tick()
   elseif not self.console.visible then
     self.interact:tick()
+    body_menu.draw_hud(self)
   end
+end
+
+function app:tick_survival(now)
+  local t = self.host.time
+  local minutes = self.clock:feed(t.clock_hour(), t.clock_minute())
+  self.body:tick(now, minutes, self.clock:now(), self.gear:loadout():move_rate())
+  self.gear.draw_mult = self.body.fx and self.body.fx.draw_mult or 1
+  self.gear:tick(now)
 end
 
 function app:tick()
@@ -190,6 +249,7 @@ function app:tick()
   end
   local now = self.host.time.now()
   self:handle_hotkeys()
+  self:tick_survival(now)
   self.runner:tick(now)
   self.runner:draw_hud()
   self:tick_ui(now)
@@ -208,6 +268,9 @@ function app:unload()
   self.runner:abort(self.host.time.now())
   self:cleanup_world()
   self.store:flush()
+  if self.host.cleanup then
+    self.host.cleanup()
+  end
 end
 
 return app

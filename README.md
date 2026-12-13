@@ -1,6 +1,6 @@
 # Leonida Split
 
-Private single-player story-branch mod. At the end of chapter four Lucia and Jason split up, the story jumps two years, they each get their own place, and a new campaign starts: harder combat, a cyber deck built from store-bought parts, GTFO-style terminal hacking against bank security systems, and property ownership.
+Private single-player story-branch mod. At the end of chapter four Lucia and Jason split up, the story jumps two years, they each get their own place, and a new campaign starts: harder combat, a cyber deck built from store-bought parts, GTFO-style terminal hacking against bank security systems, property ownership, holsters and carried gear, and a SCUM-style body system where wounds bleed, get infected and take game days to heal.
 
 GTA VI isn't on PC yet, so the framework runs on **GTA V Enhanced** first and is built to move to GTA VI later. The game-specific code lives in `src/hosts/`; everything else is plain Lua that doesn't care which game it's in.
 
@@ -23,6 +23,8 @@ LuaV's author has only tested it on Legacy. If it misbehaves on Enhanced, the pl
 
 | Key | What it does |
 |---|---|
+| F4 | Gear: weapons and where they sit, space left, armour; at home change gear and pack supplies |
+| F5 | Body: blood, pain, each wound and fracture, treat with what you carry |
 | F7 | Dev menu: switch Lucia/Jason, trigger the chapter-four split, add cash, starter deck, start jobs, teleport, difficulty |
 | E | Use: buy property, collect stash, browse a computer store, workbench, start a job |
 | J | Jack in when a hacking job asks for it |

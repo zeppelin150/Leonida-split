@@ -11,6 +11,7 @@ The core calls these and nothing else. Positions are `{ x, y, z }` tables; handl
 |---|---|
 | `now()` | game timer in milliseconds, monotonic |
 | `clock_hour()` | in-game hour, 0-23 |
+| `clock_minute()` | in-game minute, 0-59 |
 
 ### `host.player`
 | Function | Notes |
@@ -21,6 +22,13 @@ The core calls these and nothing else. Positions are `{ x, y, z }` tables; handl
 | `wanted_level()` / `set_wanted(n)` / `clear_wanted()` | |
 | `in_online_session()` | must be true in any online mode; the app suspends itself |
 | `teleport(pos)` | dev menu only |
+| `damage_events()` | hits since last call: `{ amount, kind = bullet/blade/melee/fall/vehicle/explosion, part, armored }` |
+| `apply_effects(fx)` | every frame; see `leonida/body/effects.lua` for the fields |
+| `damage(n)` / `kill()` / `stumble()` | |
+| `armor()` / `set_armor(n)` | |
+| `weapons(candidates)` / `set_weapons(list, candidates)` | read and set the carried weapons among the names the mod knows |
+| `current_weapon()` / `equip_weapon(name)` | |
+| `show_gear(drawable, in_hand)` | show holstered weapons; GTA VI should use its own holster clothing pieces here |
 
 ### `host.world`
 | Function | Notes |
@@ -35,6 +43,8 @@ The core calls these and nothing else. Positions are `{ x, y, z }` tables; handl
 | `draw_marker(pos, radius, color)` | ground marker for interaction points |
 | `peds_near(pos, radius)` | list of ped handles, excluding the player |
 | `ped_kind(ped)` | `"player"`, `"cop"`, `"swat"`, `"army"`, `"hostile"` or `"civilian"` |
+
+`cops_seeing_player(radius)` also belongs in `host.world`: the number of police with line of sight to the player.
 
 ### `host.combat`
 `apply(ped, profile)` maps the fields in `leonida/combat/profiles.lua` (accuracy, health, armor, ability, movement, shoot_rate, see_range, pattern, flags) onto the game's ped functions.
@@ -58,4 +68,6 @@ The core calls these and nothing else. Positions are `{ x, y, z }` tables; handl
 4. **Character state for the time skip.** Wardrobe and hair changes, phone contacts, separate safehouse spawns for Lucia and Jason, and switching between them.
 5. **Real cash.** Swap the mod wallet for the game's money once reading and writing it is understood.
 6. **Interiors.** Repurpose existing interiors for the two homes first; new interiors wait for map tooling.
-7. **Content.** Rewrite `leonida_content` positions, models and weapons for Leonida. The mission, target, deck and property formats stay the same.
+7. **Holsters and scars.** GTA VI shows a shoulder holster in cutscenes and already scars the characters. Find those clothing pieces and the scar system so `show_gear` and the body's scar list use the game's own assets instead of attached props.
+8. **Weapon wheel.** GTA VI already limits what you carry. Decide whether the gear system replaces that limit or sits on top of it.
+9. **Content.** Rewrite `leonida_content` positions, models and weapons for Leonida. The mission, target, deck and property formats stay the same.

@@ -6,4 +6,7 @@ return {
   clock_hour = function()
     return CLOCK.GET_CLOCK_HOURS()
   end,
+  clock_minute = function()
+    return CLOCK.GET_CLOCK_MINUTES()
+  end,
 }

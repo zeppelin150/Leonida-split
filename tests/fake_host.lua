@@ -7,12 +7,15 @@ function fake.new()
     t = 0, hour = 12, files = {}, logs = {}, notes = {}, helps = {}, subs = {},
     keys = {}, typed = {}, entities = {}, next_handle = 100, blips = {},
     pos = { x = 0, y = 0, z = 0 }, dead = false, wanted = 0, online = false,
-    applied = {}, attackers = {},
+    applied = {}, attackers = {}, minute = 0, damage = {}, fx = nil, health = 200,
+    stumbles = 0, weapons = {}, current = "WEAPON_UNARMED", shown = {}, armor_value = 0,
+    cops_seeing = 0, equips = {},
   }
 
   h.time = {
     now = function() return h.t end,
     clock_hour = function() return h.hour end,
+    clock_minute = function() return h.minute end,
   }
 
   h.player = {
@@ -24,6 +27,32 @@ function fake.new()
     clear_wanted = function() h.wanted = 0 end,
     in_online_session = function() return h.online end,
     teleport = function(p) h.pos = p end,
+    damage_events = function()
+      local out = h.damage
+      h.damage = {}
+      return out
+    end,
+    apply_effects = function(fx) h.fx = fx end,
+    damage = function(n) h.health = h.health - n end,
+    kill = function() h.dead = true end,
+    stumble = function() h.stumbles = h.stumbles + 1 end,
+    weapons = function()
+      local out = {}
+      for i, w in ipairs(h.weapons) do out[i] = { id = w.id, ammo = w.ammo } end
+      return out
+    end,
+    set_weapons = function(list)
+      h.weapons = {}
+      for i, w in ipairs(list) do h.weapons[i] = { id = w.id, ammo = w.ammo } end
+    end,
+    current_weapon = function() return h.current end,
+    equip_weapon = function(id)
+      h.current = id
+      h.equips[#h.equips + 1] = id
+    end,
+    show_gear = function(list) h.shown = list end,
+    armor = function() return h.armor_value end,
+    set_armor = function(n) h.armor_value = n end,
   }
 
   local function new_entity(kind, model, pos)
@@ -64,6 +93,7 @@ function fake.new()
       return out
     end,
     ped_kind = function(e) return h.entities[e] and h.entities[e].ped_kind or "civilian" end,
+    cops_seeing_player = function() return h.cops_seeing end,
   }
 
   h.combat = { apply = function(ped, profile) h.applied[ped] = profile end }
@@ -95,6 +125,12 @@ function fake.new()
   function h.type_text(s)
     h.typed = {}
     for i = 1, #s do h.typed[i] = string.sub(s, i, i) end
+  end
+  function h.shoot(part, amount, armored)
+    h.damage[#h.damage + 1] = { kind = "bullet", part = part, amount = amount or 30, armored = armored }
+  end
+  function h.pick_up(id, ammo)
+    h.weapons[#h.weapons + 1] = { id = id, ammo = ammo or 60 }
   end
   function h.kill_all(kind)
     for _, e in pairs(h.entities) do

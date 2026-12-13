@@ -28,7 +28,7 @@ local function stub_namespace(ns)
 end
 
 for _, ns in ipairs({ "BUILTIN", "PLAYER", "ENTITY", "PED", "HUD", "GRAPHICS", "STREAMING", "TASK",
-  "WEAPON", "MISC", "VEHICLE", "CLOCK", "NETWORK", "PAD" }) do
+  "WEAPON", "MISC", "VEHICLE", "CLOCK", "NETWORK", "PAD", "CAM" }) do
   _G[ns] = stub_namespace(ns)
 end
 
@@ -49,6 +49,12 @@ local function frame(keys)
 end
 
 for _ = 1, 50 do frame() end
+frame({ [0x73] = true }) -- F4 gear menu
+frame({ [0x0D] = true })
+frame({ [0x73] = true })
+frame({ [0x74] = true }) -- F5 body menu
+for _ = 1, 3 do frame({ [0x28] = true }) end
+frame({ [0x74] = true })
 frame({ [0x76] = true }) -- F7 dev menu
 for _ = 1, 5 do frame({ [0x28] = true }) end -- DOWN
 frame({ [0x0D] = true }) -- ENTER

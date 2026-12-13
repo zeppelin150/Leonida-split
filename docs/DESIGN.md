@@ -22,7 +22,9 @@ src/
     mission/          data-driven mission runner, objectives, spawner, launcher
     combat/           difficulty profiles and the combat director
     property/         ownership ledger and in-world property service
-    deck/             cyber deck build, computer stores, home workbench
+    deck/             cyber deck build, stores, home workbench
+    gear/             holsters, rigs, bags, pockets, draw time, concealment
+    body/             blood, wounds, healing, infection, pain, debuffs, treatment
     terminal/         target networks, terminal session, commands, view
     story/            story flags and the chapter-four branch controller
     ui/               list menu and the dev menu
@@ -111,6 +113,34 @@ When the player logs out, the target's `effects` turn what they did into mission
 
 The session logic has no game calls, so whole bank jobs run in the headless tests.
 
+### Gear and holsters
+
+Every weapon has to live somewhere on the body. Gear items provide:
+
+- **Mounts**: ready-to-draw positions. Each mount accepts certain weapon classes and has a draw time and a concealment rating (hip holster 0.35 s, shoulder holster 0.6 s, ankle holster 1.1 s, rifle sling 0.8 s).
+- **Pockets**: quick-access space for medical supplies.
+- **Storage**: backpacks and duffels hold long guns and supplies, but nothing can be drawn from a bag, and digging an item out adds time.
+- **Covers**: a jacket raises the concealment of whatever it covers.
+
+Only weapons in mounts exist in the game's weapon wheel. A weapon you pick up goes to the fastest free mount that fits, then into a bag, or gets left behind if there's no room. Picking a weapon puts your hands empty for the draw time first, and arm injuries and pain stretch it. A plate carrier is the only source of armour, and it tops up at home. Cops who can see an exposed gun for three seconds give you a wanted level. Holstered weapons that aren't under a jacket show on the body.
+
+Gear is bought at surplus stores, put on at home, and stored per character. Weapons still come from the game's gun stores.
+
+### Body and injuries
+
+The body system is built so that gunfights are frightening and their consequences last.
+
+- **Blood**: 5,000 ml. Wounds bleed in real time; below 2,700 ml you start collapsing, and at 2,000 ml you die. An untreated torso round kills in a few minutes.
+- **Wounds** by type and body part: gunshot, graze, laceration, blunt trauma. Severity comes from the damage dealt. Armour turns a bullet into blunt trauma.
+- **Treatment**: bandages slow bleeding, hemostatic gauze and tourniquets (limbs only) stop it, and suture kits close a wound. Antibiotics fight infection, painkillers dull pain for four game hours, splints set fractures, and blood bags restore volume. Treating takes real seconds, and you can't move while you do it.
+- **Healing runs on game time**: a properly treated gunshot takes about a week of game days, and an unsutured one barely heals. Open, dirty wounds get infected, then septic. Gunshots always scar, and the scars are recorded for the host to show.
+- **Fractures** from limb hits and falls: an unsplinted leg kills your sprint and slows you to a limp. An arm fracture shakes your aim and slows your draw.
+- **Pain** builds from every wound. Adrenaline masks most of it for a minute after a hit, then it comes back.
+- **Debuffs** go to the host every frame: sprint lock, walk speed, injured walk, aim shake, blood-loss blur, and no health regeneration while wounds are open. Focus also drops, which slows hacking.
+- **Hospital**: if you go down, you wake up patched (bleeding stopped, wounds closed, blood topped up) with a bill, but the healing time still has to pass.
+
+Tuning lives in `leonida_content/medical.lua`.
+
 ### Story branch
 
 Story state is a set of persisted flags. The branch controller has three states: vanilla, offered and split. Taking the split applies the time skip: it sets the flags that unlock branch missions and the two separate homes.
@@ -119,7 +149,7 @@ On GTA V this is triggered from the dev menu. On GTA VI it needs three things th
 
 ### Persistence
 
-One JSON file per save slot, written through `host.storage`. Sections: `settings`, `wallet`, `story`, `story_flags`, `property`, `deck`, `missions` (completed ids and times). Writes are throttled and happen on mission end, purchase and unload.
+One JSON file per save slot, written through `host.storage`. Sections: `settings`, `wallet`, `clock`, `story`, `story_flags`, `property`, `deck`, `gear` and `body` (both per character), `missions` (completed ids and times). Writes are throttled and happen on mission end, purchase and unload.
 
 ## Coding standards
 
