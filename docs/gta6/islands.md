@@ -19,6 +19,24 @@ Together that is about 9% more land than Leonida has now (81 km², measured by H
 
 The scale bars on the pictures contradict each other, so scale comes from the overview map (`maps/overview.png`), matched to the real game: Vice City International at (-2373, -774) and Mile Zero Air Station at (-7064, -6877) in game coordinates, as listed by gta6streets.com, are 382 px apart there, which gives 20.2 m per pixel. Rockstar's map scale gives 21.3. We use 20.5.
 
+## Cayo Hueso, Key West layout
+
+![Key West layout](maps/cayo-hueso-key-west-plan.png)
+
+The first draft of Cayo Hueso doesn't resemble Key West: the highway lands mid-island, Old Town sits in the middle and the airport has its own island. Rockstar's places are recognisable, squeezed versions of real ones, so `layout_key_west.py` redraws it from the real geography. Both are built side by side until one is chosen.
+
+| | First draft | Key West layout |
+|---|---|---|
+| Main island | 2.7 × 1.1 km | 2.7 × 1.4 km |
+| Total land | 2.5 km² | 2.9 km² |
+| Roads | 33.8 km | 46.6 km |
+| Intersections | 194 | 261 |
+| Districts | 14 | 19 |
+
+What it takes from the real island: the highway arrives at the east end over a working island; Old Town, the harbor and the fort are at the west end; the main street runs from the harbor to the ocean side; the airport and salt ponds are on the south-east shore; Navy land sits to the north on its own keys; a pier runs south off the end of the road that divides Old Town from the rest. Old Town keeps about 47% of its real length and the newer east side about 39%.
+
+Positions are approximate, placed from general knowledge, not survey data. The island keeps the name Cayo Hueso. Street and district names are parodies (Dewey Ave for Truman, Off-White St for White) and all provisional.
+
 ## The world box has to grow
 
 Working assumption: land outside the game's 20 × 20 km world box won't work, so the box must be expanded before either island can go in as drawn. Cayo Hueso is entirely outside it and its edge cuts through Islas del Sol.

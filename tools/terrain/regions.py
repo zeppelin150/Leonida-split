@@ -18,6 +18,7 @@ We use 20.5, and size each island so its land area matches the overview.
 """
 
 import layout_cayo
+import layout_key_west as kw
 import layout_sol
 
 CAYO = dict(
@@ -61,7 +62,17 @@ SOL = dict(
             ("Bayside District", 922, 370), ("Bahía Vista", 1030, 610), ("Cayo Marina", 1225, 590)],
 )
 
+CAYO_KW = dict(
+    key="cayo_hueso_kw", title="Cayo Hueso, Key West layout", metres_per_px=kw.SCALE,
+    base_height=1.7, base_reach=130.0, noise=0.35, deep=-20.0, shelf=-1.8, shore_slope=0.03,
+    drawn=dict(size=kw.SIZE, land=kw.LAND, ponds=kw.PONDS, sand=kw.SAND, shoals=kw.SHOALS),
+    harbours=kw.HARBOURS, hills=kw.HILLS, flats=[(kw.RUNWAY, 2.2)],
+    places=[], landmarks=[(name, *kw.px(w, n)) for name, w, n in kw.LANDMARKS],
+    roads=kw.ROADS, districts=kw.DISTRICTS, roundabouts=kw.ROUNDABOUTS, decks=kw.DECKS,
+    no_streets=["Conch Cemetery"],
+)
+
 for region, layout in ((CAYO, layout_cayo), (SOL, layout_sol)):
     region.update(roads=layout.ROADS, districts=layout.DISTRICTS, roundabouts=layout.ROUNDABOUTS, decks=layout.DECKS)
 
-REGIONS = [CAYO, SOL]
+REGIONS = [CAYO, CAYO_KW, SOL]

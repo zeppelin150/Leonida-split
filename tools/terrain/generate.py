@@ -11,6 +11,7 @@ import sys
 import cv2
 import numpy as np
 
+import drawn
 import heights
 import surface
 import trace
@@ -32,19 +33,20 @@ def stats(height, masks, cell):
 
 
 def run(cfg, maps, out):
-    img = cv2.imread(str(maps / cfg["source"]))
-    masks = trace.trace(img, cfg)
+    img = None if "drawn" in cfg else cv2.imread(str(maps / cfg["source"]))
+    masks = drawn.masks(cfg) if img is None else trace.trace(img, cfg)
     height, cell = heights.build(masks, cfg)
     png, low, high = height_png(height)
     base = out / cfg["key"]
     np.save(f"{base}_height.npy", height)
     cv2.imwrite(f"{base}_height16.png", png)
     cv2.imwrite(f"{base}_surface.png", surface.paint(masks, height, cfg)[..., ::-1])
-    cv2.imwrite(f"{base}_drape.png", img)
+    if img is not None:
+        cv2.imwrite(f"{base}_drape.png", img)
     cv2.imwrite(f"{base}_land.png", masks["land"].astype(np.uint8) * 255)
     size = [round(height.shape[1] * cell), round(height.shape[0] * cell)]
     meta = dict(title=cfg["title"], size_m=size, cell_m=cell, height_min=low, height_max=high,
-                places=cfg["places"], source_px=[img.shape[1], img.shape[0]], **stats(height, masks, cell))
+                places=cfg["places"], source_px=[height.shape[1] // trace.UP, height.shape[0] // trace.UP], **stats(height, masks, cell))
     pathlib.Path(f"{base}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     print(cfg["title"], {k: meta[k] for k in ("size_m", "land_km2", "islands", "peak_m", "peak_px", "deepest_m")})
 

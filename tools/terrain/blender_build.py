@@ -140,7 +140,8 @@ def build(out, key, with_render):
     height = np.load(out / f"{key}_graded.npy")[::2, ::2]
     plan = json.loads((out / f"{key}_roads.json").read_text())
     bare = image_material("bare_terrain", out / f"{key}_surface.png")
-    image_material("source_map", out / f"{key}_drape.png")
+    if (out / f"{key}_drape.png").exists():
+        image_material("source_map", out / f"{key}_drape.png")
     terrain(height, meta, key, bare)
     sea(meta)
     markers(plan["districts"])

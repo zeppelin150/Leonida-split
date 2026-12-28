@@ -74,7 +74,8 @@ def run(cfg, out):
     size = [source[0] * cfg["metres_per_px"], source[1] * cfg["metres_per_px"]]
     local, land = in_metres(cfg, source), land_shape(height, size)
     runway = Polygon(to_metres(cfg["flats"][0][0], cfg, source)).buffer(25)
-    graph, dropped = roads.network(local, land, runway)
+    quiet = [d["shape"] for d in local["districts"] if d["name"] in cfg.get("no_streets", ())]
+    graph, dropped = roads.network(local, land, unary_union([runway, *quiet]))
     ground = road_heights.Ground(height, size)
     road_heights.solve(graph, ground, cfg["decks"])
     np.save(f"{base}_graded.npy", road_heights.grade_terrain(graph, ground, cfg["metres_per_px"] / 2))
@@ -83,7 +84,8 @@ def run(cfg, out):
                   rings=ring_list(d["shape"].intersection(land)), km2=round(d["shape"].intersection(land).area / 1e6, 3),
                   at=[round(v) for v in d["shape"].intersection(land).representative_point().coords[0]])
              for d in local["districts"]]
-    data = dict(size_m=size, checks=report, districts=areas, roads=[edge_record(d) for _, _, d in graph.edges(data=True)])
+    marks = [[n, *to_metres([(x, y)], cfg, source)[0]] for n, x, y in cfg.get("landmarks", ())]
+    data = dict(size_m=size, checks=report, landmarks=marks, districts=areas, roads=[edge_record(d) for _, _, d in graph.edges(data=True)])
     pathlib.Path(f"{base}_roads.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     print(cfg["title"], report)
 
