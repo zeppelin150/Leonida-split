@@ -13,6 +13,7 @@ import sys
 import bpy
 import numpy as np
 
+import placed_meshes
 import road_meshes
 
 LEVELS = [("HD", 1), ("LOD", 4), ("SLOD", 16)]
@@ -146,6 +147,9 @@ def build(out, key, with_render):
     sea(meta)
     markers(plan["districts"])
     road_meshes.build(plan["roads"])
+    placed = out / f"{key}_placements.json"
+    if placed.exists():
+        placed_meshes.build(json.loads(placed.read_text()))
     light()
     if with_render:
         render(out / f"{key}_render.png", meta)

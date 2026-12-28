@@ -157,6 +157,6 @@ ROUNDABOUTS = []
 DECKS = {**kw.DECKS, "Breakwater": 2.4, "Cutter Pier": 2.7}
 HILLS = [(*west((w, n))[0], r, m) for w, n, r, m in ((798, 555.8, 95, 3.6), (795, 551, 90, 1.4), (808.6, 548.6, 40, 4.6), (780, 558, 90, 1.0))]
 HILLS.append((*keys((650, 95))[0], 45, 1.2))
-LANDMARKS = [("Sunset pier", *at((84, 520))[0])] + [(n, *west((w, v))[0]) for n, w, v in kw.LANDMARKS[1:]]
+LANDMARKS = [("Sunset pier", *at((84, 520))[0])] + [(n, *west((w, v))[0]) for n, w, v in kw.LANDMARKS[1:] if n.startswith("Mile")]
 LANDMARKS += [("Merryweather flight line", *at((950, 175))[0]), ("Coast Guard cutter pier", *at((200, 712))[0]),
               ("Main runway, 1,000 m", *at((1370, 745))[0]), ("Prop runway, 600 m", *at((1225, 672))[0]), ("Player hangar", *at((1030, 640))[0])]

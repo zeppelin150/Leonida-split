@@ -44,6 +44,29 @@ From the first draft, lifted from its traced shoreline and mirrored: the harbor 
 
 Positions are approximate, from general knowledge of Key West, not survey data. Street and district names are parodies and provisional.
 
+## Buildings on Cayo Hueso
+
+![Buildings on Cayo Hueso](maps/cayo-hueso-buildings.jpg)
+
+`populate.py` places GTA VI's own models by name: 903 buildings (counting sheds, boat racks and houseboats), 30 of them real Key West landmarks we model ourselves ([landmarks.md](landmarks.md)) and the rest from the game, plus docks, trees, street lights and beach furniture. No building model is used more than 12 times. The output, `cayo_hueso_3_placements.json`, is a list of model name, position and heading, which is what a map file or a script host needs later.
+
+The names come from the [gta6-hash-database](https://github.com/NotHGM/gta6-hash-database) (MIT, commit 35ce734), only rows it marks as found in the game files. Rockstar's Keys use the prefix `ky_`; the airport is `ap_`, the Coast Guard base `lo_rtrk_01_coastguard` and Port Gellhorn `tw10_`. `vk_` looks like Gloriana Key, because the stadium and the sea lion building share it, and `fi_` like a port island off Vice City; both are read from the names, not confirmed. One-off story buildings such as Jason's house are left out.
+
+**Density.** The real Keys have about 225 distinct building models for the whole chain, and Key Lento's built-up ground measures about 0.7 km² on a map screenshot, so roughly 300 buildings per km² at most. That count comes from names, so a model Rockstar placed twice is counted once. Cayo Hueso averages about 520 per km² in its built-up districts: Old Town about 650 to 700, the harbor about 320. Livestock Island is the exception at about 800, because trailers are small and stand close together.
+
+**Livestock Island** has 138 trailers in 34 designs, most of them from Port Gellhorn, in three trailer courts and along the streets. A few are wrecks. **The harbor** has four marina docks with finger piers and moored boats, a clubhouse, a boathouse, a boat shop and a marina office from Vice City's marinas. The shares are in `keys_catalog.py`.
+
+What is still a guess, because names carry no measurements:
+
+- **Sizes.** Every footprint is assumed. Measure the real ones in game, pass them to `populate.py` as a JSON file, and the lots refit.
+- **Which way a model faces**, and whether its origin is at the centre of its base.
+- **What some models are.** `ky_49_build_04` doesn't say whether it is a shop or a house. Those are filed as "general".
+- **Companion pieces.** Many buildings have separate `_details`, `_str` or `_fakeint` parts that have to be placed with them. They are not listed yet.
+
+No model turned up by name for a cruise terminal. That needs our own art.
+
+Homestead can't do this job: it furnishes homes the player owns and their yards, and it runs on the unofficial console-build port, which this repo doesn't use.
+
 ## The world box has to grow
 
 Working assumption: land outside the game's 20 × 20 km world box won't work, so the box must be expanded before either island can go in as drawn. Cayo Hueso is entirely outside it and its edge cuts through Islas del Sol.
@@ -95,6 +118,7 @@ Both source maps had a Palm Grove, a Coral Point and a Sunset Heights. Islas del
 pip install numpy opencv-python shapely networkx bpy
 python3 tools/terrain/generate.py docs/gta6/maps build/terrain
 python3 tools/terrain/plan.py build/terrain
+python3 tools/terrain/populate.py build/terrain
 python3 tools/terrain/blender_build.py build/terrain --render
 ```
 

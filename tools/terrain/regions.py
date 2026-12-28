@@ -74,7 +74,7 @@ CAYO_KW = dict(
 )
 
 CAYO_THIRD = dict(
-    key="cayo_hueso_3", title="Cayo Hueso, third draft", metres_per_px=third.SCALE,
+    key="cayo_hueso_3", title="Cayo Hueso, third draft", metres_per_px=third.SCALE, world_centre=(-3234, -11480),
     base_height=1.7, base_reach=130.0, noise=0.35, deep=-20.0, shelf=-1.8, shore_slope=0.03,
     drawn=dict(size=third.SIZE, land=third.LAND, ponds=third.PONDS, sand=third.SAND, shoals=third.SHOALS,
                stamps=third.STAMPS, stamp_source=CAYO),
