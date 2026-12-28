@@ -18,6 +18,7 @@ We use 20.5, and size each island so its land area matches the overview.
 """
 
 import layout_cayo
+import layout_cayo_third as third
 import layout_key_west as kw
 import layout_sol
 
@@ -72,7 +73,18 @@ CAYO_KW = dict(
     no_streets=["Conch Cemetery"],
 )
 
+CAYO_THIRD = dict(
+    key="cayo_hueso_3", title="Cayo Hueso, third draft", metres_per_px=third.SCALE,
+    base_height=1.7, base_reach=130.0, noise=0.35, deep=-20.0, shelf=-1.8, shore_slope=0.03,
+    drawn=dict(size=third.SIZE, land=third.LAND, ponds=third.PONDS, sand=third.SAND, shoals=third.SHOALS,
+               stamps=third.STAMPS, stamp_source=CAYO),
+    harbours=third.HARBOURS, hills=third.HILLS, flats=[(third.PLATE, 2.6)], runways=third.RUNWAYS, aprons=third.APRONS,
+    helipads=third.HELIPADS,
+    places=[], landmarks=third.LANDMARKS, roads=third.ROADS, districts=third.DISTRICTS,
+    roundabouts=third.ROUNDABOUTS, decks=third.DECKS, no_streets=["Conch Cemetery"],
+)
+
 for region, layout in ((CAYO, layout_cayo), (SOL, layout_sol)):
     region.update(roads=layout.ROADS, districts=layout.DISTRICTS, roundabouts=layout.ROUNDABOUTS, decks=layout.DECKS)
 
-REGIONS = [CAYO, CAYO_KW, SOL]
+REGIONS = [CAYO, CAYO_KW, CAYO_THIRD, SOL]

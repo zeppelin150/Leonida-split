@@ -32,9 +32,20 @@ def stats(height, masks, cell):
                 deepest_m=round(float(height.min()), 1))
 
 
+def picture(cfg, maps):
+    return cv2.imread(str(maps / cfg["source"]))
+
+
+def region_masks(cfg, maps):
+    if "drawn" not in cfg:
+        return trace.trace(picture(cfg, maps), cfg)
+    source = cfg["drawn"].get("stamp_source")
+    return drawn.masks(cfg, trace.trace(picture(source, maps), source) if source else None)
+
+
 def run(cfg, maps, out):
-    img = None if "drawn" in cfg else cv2.imread(str(maps / cfg["source"]))
-    masks = drawn.masks(cfg) if img is None else trace.trace(img, cfg)
+    img = None if "drawn" in cfg else picture(cfg, maps)
+    masks = region_masks(cfg, maps)
     height, cell = heights.build(masks, cfg)
     png, low, high = height_png(height)
     base = out / cfg["key"]

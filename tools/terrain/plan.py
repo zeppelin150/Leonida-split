@@ -16,6 +16,7 @@ from shapely.ops import unary_union
 import road_heights
 import roads
 from regions import REGIONS
+from surface import runway_shapes
 
 
 def to_metres(points, cfg, source):
@@ -47,6 +48,13 @@ def edge_record(data):
                 pts=xyz, deck=[int(v) for v in data["deck"]])
 
 
+def runway_record(runway, cfg, source):
+    name, a, b, width = runway
+    ends = to_metres([a, b], cfg, source)
+    return dict(name=name, width=width, length=round(float(np.hypot(*np.subtract(*ends)))),
+                ends=[[round(v, 1) for v in p] for p in ends])
+
+
 def ring_list(shape):
     parts = getattr(shape, "geoms", [shape])
     return [[[round(x), round(y)] for x, y in g.simplify(2).exterior.coords] for g in parts if g.area > 400]
@@ -67,25 +75,32 @@ def checks(graph, dropped):
                 steepest_pct=round(grade * 100, 1), steepest_road=where)
 
 
+def area_record(district, land):
+    shape = district["shape"].intersection(land)
+    return dict(name=district["name"], kind=district["kind"], provisional=district.get("provisional", False),
+                rings=ring_list(shape), km2=round(shape.area / 1e6, 3),
+                at=[round(v) for v in shape.representative_point().coords[0]])
+
+
 def run(cfg, out):
     base = out / cfg["key"]
     height = np.load(f"{base}_height.npy")
     source = (height.shape[1] // 2, height.shape[0] // 2)
     size = [source[0] * cfg["metres_per_px"], source[1] * cfg["metres_per_px"]]
     local, land = in_metres(cfg, source), land_shape(height, size)
-    runway = Polygon(to_metres(cfg["flats"][0][0], cfg, source)).buffer(25)
+    paved = [*runway_shapes(cfg), *cfg.get("aprons", ())]
+    paved = [Polygon(to_metres(p, cfg, source)).buffer(25) for p in paved]
     quiet = [d["shape"] for d in local["districts"] if d["name"] in cfg.get("no_streets", ())]
-    graph, dropped = roads.network(local, land, unary_union([runway, *quiet]))
+    graph, dropped = roads.network(local, land, unary_union([*paved, *quiet]))
     ground = road_heights.Ground(height, size)
     road_heights.solve(graph, ground, cfg["decks"])
     np.save(f"{base}_graded.npy", road_heights.grade_terrain(graph, ground, cfg["metres_per_px"] / 2))
     report = checks(graph, dropped)
-    areas = [dict(name=d["name"], kind=d["kind"], provisional=d.get("provisional", False),
-                  rings=ring_list(d["shape"].intersection(land)), km2=round(d["shape"].intersection(land).area / 1e6, 3),
-                  at=[round(v) for v in d["shape"].intersection(land).representative_point().coords[0]])
-             for d in local["districts"]]
+    areas = [area_record(d, land) for d in local["districts"]]
     marks = [[n, *to_metres([(x, y)], cfg, source)[0]] for n, x, y in cfg.get("landmarks", ())]
-    data = dict(size_m=size, checks=report, landmarks=marks, districts=areas, roads=[edge_record(d) for _, _, d in graph.edges(data=True)])
+    strips = [runway_record(r, cfg, source) for r in cfg.get("runways", ())]
+    pads = to_metres([p[:2] for p in cfg.get("helipads", ())], cfg, source)
+    data = dict(size_m=size, runways=strips, helipads=pads, checks=report, landmarks=marks, districts=areas, roads=[edge_record(d) for _, _, d in graph.edges(data=True)])
     pathlib.Path(f"{base}_roads.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     print(cfg["title"], report)
 

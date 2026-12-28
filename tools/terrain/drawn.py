@@ -63,7 +63,32 @@ def shoals(shape, cfg):
     return np.clip(out * (0.75 + 0.9 * fractal(shape, 17, first=12)), 0, 1)
 
 
-def masks(cfg):
+def whole_islands(land, box):
+    """Only the islands that lie completely inside the box."""
+    x0, y0, x1, y1 = box
+    count, tags = cv2.connectedComponents(land.astype(np.uint8))
+    outside = np.ones(land.shape, bool)
+    outside[y0:y1, x0:x1] = False
+    cut = np.unique(tags[outside])
+    return land & ~np.isin(tags, cut)
+
+
+def stamp(base, source, stamps):
+    """Copies pieces of a traced island's shoreline, optionally mirrored, onto this one."""
+    for box, mirror, corner, whole in stamps:
+        x0, y0, x1, y1 = (v * UP for v in box)
+        keep = whole_islands(source["land"], (x0, y0, x1, y1)) if whole else source["land"]
+        piece = {k: (source[k] * keep)[y0:y1, x0:x1][:, ::-1 if mirror else 1] for k in ("land", "sand", "built")}
+        left, top = (round(v) * UP for v in corner)
+        tall, wide = piece["land"].shape
+        spot = np.s_[max(0, top):top + tall, max(0, left):left + wide]
+        for k, part in piece.items():
+            room = base[k][spot].shape
+            base[k][spot] = np.maximum(base[k][spot], part[:room[0], :room[1]])
+    return base
+
+
+def masks(cfg, source=None):
     width, tall = cfg["drawn"]["size"]
     shape = (tall * UP, width * UP)
     quay = hard_edges(shape, cfg)
@@ -72,5 +97,8 @@ def masks(cfg):
     land &= ~ragged(fill(shape, cfg["drawn"]["ponds"]), 5, 8)
     land = cv2.morphologyEx(land.astype(np.uint8), cv2.MORPH_OPEN, ellipse(9)).astype(bool)
     sand = strips(shape, cfg["drawn"]["sand"], 58) * land
-    return dict(land=land, land_src=land[::UP, ::UP], sand=np.clip(sand, 0, 1),
-                built=np.clip(built(shape, cfg, quay) * (1 - sand), 0, 1), reef=shoals(shape, cfg))
+    sand = np.clip(sand, 0, 1)
+    out = dict(land=land, sand=sand, built=np.clip(built(shape, cfg, quay) * (1 - sand), 0, 1), reef=shoals(shape, cfg))
+    if source is not None:
+        out = stamp(out, source, cfg["drawn"]["stamps"])
+    return dict(out, land_src=out["land"][::UP, ::UP])
