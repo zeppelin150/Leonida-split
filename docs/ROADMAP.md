@@ -55,9 +55,11 @@ Starts when GTA VI is on PC with a working script hook. See `src/hosts/gta6/READ
 
 ## Milestone 5: new area (island)
 
-Research and GTA V groundwork can start now; the GTA VI work follows the phases in `docs/gta6/map-expansion.md`.
+Map work targets GTA VI only; it is not prototyped on GTA V. The design work can go ahead now, and the in-game work follows the phases in `docs/gta6/map-expansion.md`.
 
-- [ ] Neutral island description format in the repo
+- [x] Cayo Hueso and Islas del Sol: terrain, seabed, roads and districts (`docs/gta6/islands.md`)
+- [ ] Block out buildings by district
+- [ ] One finished Old Town block through the Rodin pipeline, to measure cost per block
+- [ ] Expand the world box from 20 × 20 to about 21 × 27 km (PC release)
 - [ ] Game-ready Blender stage after the Rodin pipeline (LODs, collision, materials, vertex colours, archetypes)
-- [ ] Navmesh compiler: collision → Recast → RAGE tiles, proven on GTA V
-- [ ] GTA V exporter and a test island on Enhanced with walking peds and traffic
+- [ ] Navmesh compiler: collision → Recast → RAGE tiles

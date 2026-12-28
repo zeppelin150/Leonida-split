@@ -11,6 +11,7 @@ What the public GTA VI research community has worked out about the game, boiled 
 | [story.md](story.md) | Chapters, the chapter-four mission run, and how the branch should hook in |
 | [map-formats.md](map-formats.md) | How the world is stored: placements, LOD, streaming grids, map groups, interiors, collision, navmesh, road graph, height map, content manifests; what blocks building |
 | [map-expansion.md](map-expansion.md) | Plan for adding an island: art pipeline, the overlay layers, navmesh compiler, phases, PC launch-day tests, open questions |
+| [islands.md](islands.md) | Cayo Hueso and Islas del Sol: size, world box expansion, roads, districts, how to build them |
 
 ## Where this comes from
 

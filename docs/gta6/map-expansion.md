@@ -6,7 +6,7 @@ How we would add new land to GTA VI, what stands in the way, and the order to wo
 
 An island off the coast, populated with the game's own props, buildings and NPC types, plus new models from our generation pipeline where nothing in the game fits. An island beats pushing the map edge outward: the ocean and water rendering already exist, nothing has to be blended into Rockstar's terrain, and the only place our data has to join theirs is wherever we connect it (a bridge, a ferry route, a runway). Version one has no bridge.
 
-It has to sit inside the world box the height map covers (x −13,000 to 7,000, y −9,000 to 11,000) unless we learn that box can move. It would be its own map group, switched on by the story branch.
+It has to sit inside the world box the height map covers (x −13,000 to 7,000, y −9,000 to 11,000) unless that box is expanded, which the full plan needs (see [islands.md](islands.md#the-world-box-has-to-grow)). It would be its own map group, switched on by the story branch.
 
 ## Target
 
@@ -24,7 +24,7 @@ Set side by side, the new land in the target is:
 - **The Bahamas**: the island chain south-east of Vice Dale County.
 - **A long key chain** along the southern edge of the target, below the existing Keys. Not yet decided whether it is in scope.
 
-Still to settle: whether everything fits inside the world box below.
+The first two pieces, Cayo Hueso (Key West) and Islas del Sol (the Bahamas), now have terrain, roads and districts: see [islands.md](islands.md). The newer overview map in `maps/overview.png` replaces the target image for size and position.
 
 Build order, easiest first, because each one proves tooling the next needs:
 
@@ -32,7 +32,7 @@ Build order, easiest first, because each one proves tooling the next needs:
 2. **The Springs.** On a new northern landmass that is built as its own island and joined to Leonida by a narrow **isthmus**, so the only blending is at that one neck of land. Mostly nature: instanced vegetation and little population. New here: the isthmus join (terrain, a road or two into the global graph, navmesh across the seam) and inland water.
 3. **Jacksonville.** On the same northern landmass. A full city: dense buildings and LOD chains, interiors, traffic, pedestrian navmesh at scale, a river with bridges. Its highways reach the mainland only through the isthmus. Done last, on tooling proven by the first two.
 
-The deciding question is the world box: the height map covers a fixed 20 × 20 km area, and if that can't grow the Bahamas and a northern extension have to be compressed to fit. It is the first launch-day test for this plan.
+The hard requirement is the world box: we assume land outside its 20 × 20 km won't work, and the plan as drawn needs about 21 × 27 km. Expanding it is the first launch-day test.
 
 ## Ground rules
 
@@ -53,7 +53,7 @@ Our pipeline generates models with Hyper3D Rodin and pushes them into Blender. R
 
 Terrain is the one piece Rodin won't make. Florida is flat; real elevation data for the Keys brought into Blender is a reasonable start.
 
-Build this stage against GTA V first and export through Sollumz, which reads and writes drawables, collision, map data and archetype definitions and handles LOD hierarchies across map files. When VI has a Blender exporter, only the last step changes, the same way the script host swaps.
+Decision, 27 December 2026: map work is not prototyped on GTA V, because its world tools and engine are a generation behind. This stage stops at a clean Blender file until VI has an exporter. For reference, Sollumz does that job for GTA V: it reads and writes drawables, collision, map data and archetype definitions and handles LOD hierarchies across map files. When VI has a Blender exporter, only the last step changes, the same way the script host swaps.
 
 ## The overlays are the real work
 
@@ -81,7 +81,7 @@ Navmesh links across tile borders matter most. A navmesh that is right inside ev
 
 Rockstar builds navmeshes offline with internal tools, so we need our own generator. GTA V's community never had a good one: CodeWalker's navmesh editing stayed marked work-in-progress, and the author of a later navmesh exporter wrote that there had never been a proper way to export them. Most custom GTA V maps have no walking NPCs for that reason.
 
-The plan is a navmesh compiler: collision geometry from Blender → Recast (the standard open-source navmesh generator, which outputs walkable convex polygons, the same shape RAGE uses) → RAGE 128 m tiles with flags, edges and cross-tile links. Build and prove it on GTA V, where the format is fully known and Enhanced can be tested today. If peds walk a test island in V, the hardest piece of the VI pipeline is proven, and the port is mostly the unknowns in the table above.
+The plan is a navmesh compiler: collision geometry from Blender → Recast (the standard open-source navmesh generator, which outputs walkable convex polygons, the same shape RAGE uses) → RAGE 128 m tiles with flags, edges and cross-tile links. The collision and Recast half can be built and checked now, outside any game. Writing RAGE tiles waits for the VI format answers in the table above.
 
 ## What GTA V tells us to expect
 
@@ -94,7 +94,7 @@ The plan is a navmesh compiler: collision geometry from Blender → Recast (the 
 
 | Phase | What | Needs |
 |---|---|---|
-| 0, now | Neutral island description in the repo (terrain, districts, placements, roads, NPC zones, interiors); game-ready Blender stage; navmesh compiler; GTA V exporter and a test island on Enhanced | Nothing from VI |
+| 0, now | Neutral island description in the repo (terrain, districts, placements, roads, NPC zones, interiors); game-ready Blender stage; Recast half of the navmesh compiler | Nothing from VI |
 | 1, PC launch | Run the launch-day tests below; confirm formats on PC against map-formats.md | PC release |
 | 2 | Script-placed dressing and reused interiors inside Leonida (the homes, clinics, hacking targets) | A script hook |
 | 3 | GTA VI writers for placements, archetypes, interiors and collision; small new interiors | Phase 1 answers |
@@ -106,7 +106,7 @@ The plan is a navmesh compiler: collision geometry from Blender → Recast (the 
 2. **Format check.** Pick ten placements, one interior, one collision bound, one navmesh tile and a stretch of road graph, and compare them field by field with map-formats.md.
 3. **Map group switch.** Disable an existing map group from script and confirm the area disappears, then re-enable it. That is the mechanism the island would use.
 4. **Height map.** Edit a sample under open sea and see what, if anything, changes (water, flying AI, distant terrain).
-5. **World box.** Find where Leonida's coastline sits inside the height map's box, then place one object and one navmesh tile just outside it and see whether they load, collide and get walked on. This decides whether the target map fits as drawn.
+5. **World box.** Find where Leonida's coastline sits inside the height map's box, then place one object and one navmesh tile just outside it and see whether they load, collide and get walked on. Then enlarge the box (height map bounds and rows first) and repeat. The plan as drawn depends on this working.
 6. **Limits.** Count pools and streaming budgets where they can be read, before we start stacking new objects.
 
 ## Open questions
