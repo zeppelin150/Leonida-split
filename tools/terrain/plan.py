@@ -28,7 +28,8 @@ def land_shape(height, size):
     found, order = cv2.findContours((height > 0).astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
     scale = np.array([size[0] / (height.shape[1] - 1), -size[1] / (height.shape[0] - 1)])
     move = np.array([-size[0] / 2, size[1] / 2])
-    rings = [Polygon(cv2.approxPolyDP(c, 1.0, True)[:, 0] * scale + move).buffer(0) if len(c) > 5 else Polygon() for c in found]
+    outlines = [cv2.approxPolyDP(c, 1.0, True)[:, 0] for c in found]
+    rings = [Polygon(c * scale + move).buffer(0) if len(c) > 3 else Polygon() for c in outlines]
     outer = unary_union([r for r, o in zip(rings, order[0]) if o[3] < 0])
     return outer.difference(unary_union([r for r, o in zip(rings, order[0]) if o[3] >= 0]))
 
@@ -36,6 +37,7 @@ def land_shape(height, size):
 def in_metres(cfg, source):
     out = dict(cfg)
     out["roads"] = [(n, k, to_metres(p, cfg, source)) for n, k, p in cfg["roads"]]
+    out["streets"] = [(n, k, to_metres(p, cfg, source)) for n, k, p in cfg.get("streets", ())]
     out["roundabouts"] = to_metres(cfg["roundabouts"], cfg, source)
     out["districts"] = [{**d, "shape": Polygon(to_metres(d["area"], cfg, source)).buffer(0)} for d in cfg["districts"]]
     return out

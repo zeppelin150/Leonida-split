@@ -13,6 +13,8 @@ import sys
 import bpy
 import numpy as np
 
+import living_meshes
+import lot_meshes
 import placed_meshes
 import road_meshes
 
@@ -25,8 +27,40 @@ def steps(start, stop, step):
     return np.array(idx + [stop])
 
 
-def tile_mesh(name, height, meta, rows, cols):
-    """One grid patch. rows and cols are sample indexes into the height field."""
+def is_big(height):
+    """Whether a map has so much open sea that it pays to leave detail out there."""
+    return height.size > 4e6
+
+
+def bend(part):
+    """How far the ground strays from a straight line between every fourth sample."""
+    worst = 0.0
+    for a in (part, part.T):
+        k = (a.shape[1] - 1) // 4
+        if k:
+            worst = max(worst, float(np.abs(a[:, 2::4][:, :k] - (a[:, ::4][:, :k] + a[:, 4::4][:, :k]) / 2).max()))
+    return worst
+
+
+def stride(height, box):
+    """1 where there is land, or a drop like the rim of a blue hole. Elsewhere at sea every fourth sample will do."""
+    r, r1, c, c1 = box
+    part = height[r:r1 + 1, c:c1 + 1]
+    return 1 if part.max() > -0.8 or bend(part) > 1.5 else 4
+
+
+def hem(co, ids, drop):
+    """A curtain hanging from the edge of a patch, facing out. Neighbors with wider spacing don't quite meet it, and
+    without this the gaps show as dark hairlines under clear water."""
+    rim = np.concatenate([ids[0, ::-1], ids[1:, 0], ids[-1, 1:], ids[-2::-1, -1]])          # once round, counter-clockwise from above
+    n, first = len(rim), len(co)
+    around = np.concatenate([co[rim], co[rim] - (0, 0, drop)])
+    k = np.arange(n - 1)
+    return np.concatenate([co, around]), np.stack([first + k, first + n + k, first + n + k + 1, first + k + 1], -1), np.concatenate([np.arange(first), rim, rim])
+
+
+def tile_mesh(name, height, meta, rows, cols, drop=0.0):
+    """One grid patch. rows and cols are sample indexes into the height field. drop hangs a curtain that long from its edge."""
     size_x, size_y = meta["size_m"]
     u = cols / (height.shape[1] - 1)
     v = rows / (height.shape[0] - 1)
@@ -35,18 +69,28 @@ def tile_mesh(name, height, meta, rows, cols):
     n, m = len(rows), len(cols)
     ids = np.arange(n * m).reshape(n, m)
     quads = np.stack([ids[1:, :-1], ids[1:, 1:], ids[:-1, 1:], ids[:-1, :-1]], -1).reshape(-1, 4)
+    co, same = co.reshape(-1, 3), np.arange(n * m)
+    if drop:
+        co, curtain, same = hem(co, ids, drop)
+        quads = np.concatenate([quads, curtain])
     mesh = bpy.data.meshes.new(name)
-    mesh.vertices.add(n * m)
+    mesh.vertices.add(len(co))
     mesh.vertices.foreach_set("co", co.astype(np.float32).ravel())
     mesh.loops.add(quads.size)
     mesh.loops.foreach_set("vertex_index", quads.astype(np.int32).ravel())
     mesh.polygons.add(len(quads))
     mesh.polygons.foreach_set("loop_start", np.arange(0, quads.size, 4, dtype=np.int32))
     mesh.polygons.foreach_set("use_smooth", np.ones(len(quads), bool))
-    uv = np.stack([uu.ravel()[quads.ravel()], 1 - vv.ravel()[quads.ravel()]], -1)
+    uv = np.stack([uu.ravel()[same[quads.ravel()]], 1 - vv.ravel()[same[quads.ravel()]]], -1)
     mesh.uv_layers.new(name="map").data.foreach_set("uv", uv.astype(np.float32).ravel())
     mesh.update()
     return mesh
+
+
+def ground_picture(out, key):
+    """The greener picture populate.py paints, or the plain one before it has run."""
+    green = out / f"{key}_ground.png"
+    return green if green.exists() else out / f"{key}_surface.png"
 
 
 def image_material(name, path):
@@ -67,7 +111,9 @@ def sea(meta):
     bpy.ops.mesh.primitive_plane_add(size=1)
     plane = bpy.context.object
     plane.name = "sea_level"
-    plane.scale = (*meta["size_m"], 1)
+    far_keys = meta["key"].startswith("cayo_hueso_3")
+    plane.scale = (12000, 9000, 1)
+    plane.location = (-2400 if far_keys else 0, 0, 0)
     mat = bpy.data.materials.new("sea")
     mat.use_nodes = True
     shader = mat.node_tree.nodes["Principled BSDF"]
@@ -99,9 +145,9 @@ def terrain(height, meta, key, material):
         bpy.context.scene.collection.children.link(group)
         for r in range(0, rows, span):
             for c in range(0, cols, span):
-                name = f"{key}_{c // span:02d}_{r // span:02d}_{level.lower()}"
-                mesh = tile_mesh(name, height, meta, steps(r, min(r + span, rows), step),
-                                 steps(c, min(c + span, cols), step))
+                name, box = f"{key}_{c // span:02d}_{r // span:02d}_{level.lower()}", (r, min(r + span, rows), c, min(c + span, cols))
+                skip = max(step, stride(height, box)) if is_big(height) else step
+                mesh = tile_mesh(name, height, meta, steps(*box[:2], skip), steps(*box[2:], skip))
                 mesh.materials.append(material)
                 group.objects.link(bpy.data.objects.new(name, mesh))
         group.hide_viewport = group.hide_render = level != "HD"
@@ -140,16 +186,23 @@ def build(out, key, with_render):
     meta = json.loads((out / f"{key}.json").read_text())
     height = np.load(out / f"{key}_graded.npy")[::2, ::2]
     plan = json.loads((out / f"{key}_roads.json").read_text())
-    bare = image_material("bare_terrain", out / f"{key}_surface.png")
+    bare = image_material("bare_terrain", ground_picture(out, key))
     if (out / f"{key}_drape.png").exists():
         image_material("source_map", out / f"{key}_drape.png")
     terrain(height, meta, key, bare)
-    sea(meta)
+    if key.startswith("cayo_hueso_3"):
+        import outer_tiles
+        outer_tiles.add(out, bpy.data.collections["terrain_HD"], np.load(out / f"{key}_graded.npy"), meta["size_m"])
+    sea(dict(meta, key=key))
     markers(plan["districts"])
     road_meshes.build(plan["roads"])
     placed = out / f"{key}_placements.json"
     if placed.exists():
-        placed_meshes.build(json.loads(placed.read_text()))
+        spots = json.loads(placed.read_text())
+        road_meshes.extras(spots)
+        lot_meshes.build(spots.get("lots", ()))
+        placed_meshes.build(spots)
+        living_meshes.build(spots)
     light()
     if with_render:
         render(out / f"{key}_render.png", meta)

@@ -6,16 +6,20 @@ from shapely.geometry import Point
 from shapely.prepared import prep
 
 import keys_catalog as cat
+import keys_ships
 
-ON_WATER = {"jetty", "floating", "coastguard_jetty", "dock", "finger", "boat"}
+ON_WATER = {"jetty", "floating", "coastguard_jetty", "dock", "finger", "boat", "gofast", *keys_ships.TYPES, "launch_house", "mile_pier"}
 # district: (what to moor along its shore, spacing in metres)
-SHORES = {"The Harbor": ("jetty", 75), "Malady Square": ("jetty", 110), "Garrison Bight": ("floating", 30), "Livestock Island": ("jetty", 140)}
+SHORES = {"Garrison Bight": ("floating", 30), "Livestock Island": ("jetty", 170)}
 # district: (tree type, one tree per this many square metres)
-TREES = {"Old Town": ("shade", 700), "Villa Bahama": ("palm", 600), "Midtown": ("palm", 800), "New Town": ("palm", 1200), "Conch Cemetery": ("royal_palm", 500),
-         "Fort Zachary": ("shade", 350), "Salt Ponds": ("mangrove", 170), "Malady Square": ("palm", 1100), "Livestock Island": ("palm", 1800),
-         "Smothers Beach": ("palm", 420), "South Beach": ("palm", 320), "Cayo Ocaso": ("palm", 200), "Wreckers Key": ("mangrove", 110),
-         "Manatee Key": ("mangrove", 120), "Sailor Key": ("mangrove", 110), "Pelican Key": ("mangrove", 110), "Sandbar Keys": ("palm", 500),
+TREES = {"Old Town": ("shade", 420), "Villa Bahama": ("palm", 350), "Midtown": ("palm", 450), "New Town": ("palm", 650), "Conch Cemetery": ("royal_palm", 500),
+         "Fort Zachary": ("shade", 150), "Salt Ponds": ("mangrove", 70), "Malady Square": ("palm", 700), "Livestock Island": ("palm", 900),
+         "Smothers Beach": ("palm", 260), "South Beach": ("palm", 200), "Wreckers Key": ("mangrove", 110),
+         "Sandbar Keys": ("palm", 500),
          "Coast Guard Station": ("palm", 1200), "Merryweather Key": ("palm", 1800), "The Breakwater": ("palm", 500)}
+
+
+BEACHES = ("Smothers Beach", "South Beach")          # loungers, parasols and lifeguards
 
 
 def rings(shape):
@@ -105,23 +109,32 @@ def on_other_road(roads, own, spot):
     return any(r is not own and r["line"].distance(p) < r["width"] / 2 + 0.4 for r in roads)
 
 
-def beach(island, dice):
+def lifeguard(island, x, y, heading):
     from populate import rectangle
+    model = island.pick("lifeguard", x, y)
+    shape = rectangle(x, y, heading, *island.size_of("lifeguard", model)[:2])
+    if island.land.contains(shape) and island.clear(shape, .5):
+        island.put("lifeguard", x, y, heading, model, shape)
+
+
+def up_the_sand(island, strip, back=14):
+    """Every nine metres along a beach: a count, a spot a little way up from the water, and the way to the sea."""
+    for ring in rings(island.land):
+        for n, s in enumerate(np.arange(10, ring.length - 10, 9)):
+            p, sea = seaward(island, ring, s)
+            x, y = p.x - sea[0] * back, p.y - sea[1] * back
+            if strip.contains(Point(x, y)) and not island.busy.intersects(Point(x, y).buffer(4)):
+                yield n, x, y, round(float(np.degrees(np.arctan2(sea[0], sea[1]))) % 360)
+
+
+def beach(island, dice):
     out = []
-    for name in ("Smothers Beach", "South Beach"):
-        strip = island.districts[name]
-        for ring in rings(island.land):
-            for n, s in enumerate(np.arange(10, ring.length - 10, 9)):
-                p, sea = seaward(island, ring, s)
-                x, y = p.x - sea[0] * 14, p.y - sea[1] * 14
-                heading = round(float(np.degrees(np.arctan2(sea[0], sea[1]))) % 360)
-                if not strip.contains(Point(x, y)) or island.busy.intersects(Point(x, y).buffer(4)):
-                    continue
-                if n % 28 == 0:
-                    model, shape = island.pick("lifeguard", x, y), rectangle(x, y, heading, 4, 4)
-                    island.put("lifeguard", x, y, heading, model, shape)
-                elif dice.random() < 0.6:
-                    out += [point(island, "lounger", x, y, heading, dice), point(island, "parasol", x + 1.4, y + 0.4, 0, dice)]
+    for name in BEACHES:
+        for n, x, y, heading in up_the_sand(island, island.districts[name]):
+            if n % 28 == 0:
+                lifeguard(island, x, y, heading)
+            elif dice.random() < 0.6:
+                out += [point(island, "lounger", x, y, heading, dice), point(island, "parasol", x + 1.4, y + 0.4, 0, dice)]
     return out
 
 

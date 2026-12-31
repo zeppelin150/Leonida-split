@@ -8,6 +8,7 @@ from trace import UP
 SAND = (232, 214, 172)
 GRASS = (124, 146, 74)
 FOREST = (62, 96, 48)
+MUD = (74, 82, 52)
 CLEARED = (186, 176, 158)
 RUNWAY = (92, 94, 98)
 APRON = (150, 150, 146)
@@ -15,6 +16,10 @@ PAINT = (236, 236, 228)
 REEF = (150, 186, 160)
 SEABED = (196, 196, 160)
 DEEP = (70, 104, 112)
+ROSE = (243, 196, 186)
+ROCK = (168, 160, 144)
+BRINE = (226, 142, 148)
+DUST, ASH = (172, 154, 128), (96, 88, 80)
 
 
 def mix(base, colour, weight):
@@ -72,14 +77,24 @@ def paint(masks, height, cfg):
     ground[:] = GRASS
     ground = mix(ground, FOREST, 0.55 + detail * 0.9 - built * 1.1)
     ground = mix(ground, CLEARED, built * 1.5 - 0.35 + detail * 0.25)
+    if "dust" in masks:
+        ground = mix(ground, DUST, masks["dust"] * (1.05 + detail * .5))
+        ground = mix(ground, ASH, masks["ash"] * (.72 + detail * 1.3))
     ground = mix(ground, SAND, masks["sand"] * 1.6)
     ground = mix(ground, SAND, 1.2 - height * 1.6)
+    if "mud" in masks:
+        ground = mix(ground, MUD, cv2.GaussianBlur(masks["mud"].astype(np.float32), (0, 0), 2) * 1.2)
+    if "rock" in masks:
+        ground = mix(ground, ROSE, masks["rose"] * 1.5 * (masks["rock"] < 3))
+        ground = mix(ground, ROCK, np.clip(masks["rock"] / 5, 0, 1) * (1.15 - height / 26) + detail * .5 * (masks["rock"] > 1))
     ground = mix(ground, APRON, fill_all(shape, cfg.get("aprons", ())) * 0.9)
     ground = mix(ground, RUNWAY, fill_all(shape, runway_shapes(cfg)) * 0.9)
     ground = mix(ground, PAINT, np.maximum(centre_lines(shape, cfg), pad_rings(shape, cfg)))
     bed = np.empty_like(ground)
     bed[:] = SEABED
     bed = mix(bed, REEF, masks["reef"] * 0.8 + detail * 0.5)
+    if "brine" in masks:
+        bed = mix(mix(bed, ROSE, masks["rose"] * .8), BRINE, masks["brine"])
     bed = mix(bed, DEEP, -height / 22.0)
     out = np.where(masks["land"][..., None], ground, bed)
     out *= (1 + detail * 0.10)[..., None]

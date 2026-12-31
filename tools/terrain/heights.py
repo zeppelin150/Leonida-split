@@ -5,6 +5,10 @@ import numpy as np
 from trace import UP
 
 
+STEEPEST = 0.06          # metres down for each metre out from a shore
+DREDGED = 0.26           # the same beside a dug channel
+
+
 def distance_m(mask, cell):
     return cv2.distanceTransform(mask.astype(np.uint8), cv2.DIST_L2, 5) * cell
 
@@ -75,11 +79,52 @@ def dredge(bed, masks, cfg, cell):
     return bed
 
 
+def ease(v):
+    v = np.clip(v, 0, 1)
+    return v * v * (3 - 2 * v)
+
+
+def sink(bed, shelving, blend, depth):
+    return bed * (1 - blend) + np.minimum(bed, np.maximum(depth, shelving)) * blend
+
+
+def scour(bed, masks, cfg, cell):
+    """Deep water along the north edge of the map or all round it, dredged ship lanes, and wide bowls under the two freighters.
+
+    Nothing falls away faster than STEEPEST from a shore, so islands near the edge still have a
+    beach that shelves.
+    """
+    rows, cols = np.indices(bed.shape, dtype=np.float32)
+    offshore = distance_m(~masks["land"], cell)
+    shelving = -.35 - offshore * STEEPEST
+    if "deep_north" in cfg:
+        reach, depth = cfg["deep_north"]
+        bed = sink(bed, shelving, ease(1 - rows * cell / reach), depth)
+    if "drop_off" in cfg:
+        reach, depth = cfg["drop_off"]
+        edge = np.minimum(np.minimum(rows, bed.shape[0] - 1 - rows), np.minimum(cols, bed.shape[1] - 1 - cols)) * cell
+        bed = sink(bed, shelving, ease(1 - edge / reach), depth)
+    for points, flat, rim, depth in cfg.get("ship_lanes", ()):
+        lane = np.zeros(bed.shape, np.uint8)
+        cv2.polylines(lane, [np.array(points, np.int32) * UP], False, 1)
+        bed = sink(bed, -.35 - offshore * DREDGED, ease((rim - distance_m(lane == 0, cell)) / (rim - flat)), depth)
+    for x, y, flat, rim, depth in cfg.get("hollows", ()):
+        blend = ease((rim - np.hypot(cols - x * UP, rows - y * UP) * cell) / (rim - flat))
+        bed = bed * (1 - blend) + np.minimum(bed, depth) * blend
+    return bed
+
+
 def build(masks, cfg):
     cell = cfg["metres_per_px"] / UP
     land = masks["land"]
     ground = land_heights(masks, cfg, cell)
     ground = flatten(cv2.GaussianBlur(ground.astype(np.float32), (0, 0), 2.0), land, cfg, cell)
-    bed = dredge(seabed(masks, cfg, cell), masks, cfg, cell)
+    if "mud" in masks:
+        ground = np.where(masks["mud"], np.minimum(ground, 0.38), ground)
+    if "rock" in masks:
+        ground = cfg["cliffs"](ground, masks, cell)
+    bed = cfg["bed"](masks, cfg, cell) if "bed" in cfg else scour(dredge(seabed(masks, cfg, cell), masks, cfg, cell), masks, cfg, cell)
+    if "grove" in masks:
+        bed = bed * (1 - masks["grove"]) + np.maximum(bed, -1.1) * masks["grove"]
     height = np.where(land, np.maximum(ground, 0.12), np.minimum(bed, -0.12)).astype(np.float32)
     return height, cell

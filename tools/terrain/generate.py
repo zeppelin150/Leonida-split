@@ -37,6 +37,8 @@ def picture(cfg, maps):
 
 
 def region_masks(cfg, maps):
+    if "masks" in cfg:
+        return cfg["masks"](cfg)
     if "drawn" not in cfg:
         return trace.trace(picture(cfg, maps), cfg)
     source = cfg["drawn"].get("stamp_source")
@@ -44,7 +46,7 @@ def region_masks(cfg, maps):
 
 
 def run(cfg, maps, out):
-    img = None if "drawn" in cfg else picture(cfg, maps)
+    img = picture(cfg, maps) if "source" in cfg else None
     masks = region_masks(cfg, maps)
     height, cell = heights.build(masks, cfg)
     png, low, high = height_png(height)

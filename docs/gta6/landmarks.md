@@ -6,10 +6,10 @@
 
 | | Buildings | What it means |
 |---|---|---|
-| Bespoke | 30 | A real Key West building, modeled in Rodin from photos, one by one |
-| Kitbash | 321 | A few plain shells per type, varied with paint, signs, awnings, shutters, air conditioners and yard clutter |
-| Repeated | 511 | The same house or trailer again with a new color and yard |
-| Reuse | 41 | A finished one-off already in the game, such as the hospital or the airport terminal |
+| Bespoke | 301 | Ours to make: 30 real Key West buildings, modeled in Rodin from photos one by one, and about 270 others built from 61 designs of our own, such as the raised homes, the bases, the bank and the hacienda |
+| Kitbash | 434 | A few plain shells per type, varied with paint, signs, awnings, shutters, air conditioners and yard clutter |
+| Repeated | 877 | The same house or trailer again with a new color and yard |
+| Reuse | 126 | A finished one-off already in the game, such as the hospital or the airport terminal, plus small pieces such as guard towers and fuel tanks |
 
 ![How each building gets made](maps/cayo-hueso-how-made.jpg)
 

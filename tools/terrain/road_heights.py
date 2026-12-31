@@ -52,8 +52,7 @@ def sample_edges(graph, ground, decks):
         raw = [ground.at(*p) for p in pts]
         wet = np.array(raw) < 0
         z = soften(np.maximum(raw, LOW))
-        deck = decks.get(data["name"], 3.2)
-        z = np.where(wet, np.maximum(z, deck), z)
+        z = np.where(wet, np.maximum(z, deck_heights(pts, wet, decks.get(data["name"], 3.2))), z)
         ids = [("n", a if near(pts[0], a) else b)] + [(id(data), i) for i in range(1, len(pts) - 1)]
         ids.append(("n", b if near(pts[0], a) else a))
         data.update(xy=pts, ids=ids, wet=wet)
@@ -64,6 +63,15 @@ def sample_edges(graph, ground, decks):
                 links.setdefault(node, []).append((ids[i - 1], gap))
                 links.setdefault(ids[i - 1], []).append((node, gap))
     return samples, links
+
+
+def deck_heights(pts, wet, deck):
+    """Level with the given height, or, for a pair, an arch that climbs from the first at the shore toward the second."""
+    if not isinstance(deck, tuple):
+        return deck
+    gone = np.concatenate([[0], np.cumsum([math.dist(p, q) for p, q in zip(pts, pts[1:])])])
+    dry = gone[~wet] if (~wet).any() else gone[[0, -1]]
+    return np.minimum(deck[0] + np.abs(gone[:, None] - dry).min(axis=1) * RAMP * .92, deck[1])
 
 
 def near(p, q):

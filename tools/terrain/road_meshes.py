@@ -3,7 +3,7 @@ import math
 
 import bpy
 
-COLOURS = {"asphalt": (0.045, 0.047, 0.052, 1), "sidewalk": (0.42, 0.40, 0.36, 1), "bridge": (0.33, 0.33, 0.32, 1)}
+COLOURS = {"asphalt": (0.045, 0.047, 0.052, 1), "sidewalk": (0.42, 0.40, 0.36, 1), "bridge": (0.33, 0.33, 0.32, 1), "gravel": (0.27, 0.22, 0.15, 1), "path": (0.40, 0.38, 0.34, 1), "dirt": (0.30, 0.23, 0.15, 1), "boardwalk": (0.28, 0.20, 0.13, 1), "tile": (0.62, 0.50, 0.38, 1), "quay": (0.46, 0.44, 0.39, 1), "lawn": (0.10, 0.20, 0.05, 1), "wire": (0.02, 0.02, 0.02, 1), "yellow": (0.62, 0.42, 0.04, 1), "white": (0.72, 0.72, 0.70, 1)}
 
 
 def normals(pts):
@@ -104,6 +104,128 @@ def surfaces(group, roads, kind):
         add(group, f"sidewalk_{kind}", *walk, "sidewalk")
 
 
+def along(pts, start, stop):
+    """The stretch of a road between two distances from its start."""
+    out, run = [], 0.0
+    for a, b in zip(pts, pts[1:]):
+        gap = math.dist(a, b) or 1e-6
+        for goal in (start, stop):
+            if run <= goal < run + gap:
+                t = (goal - run) / gap
+                out.append(tuple(p + (q - p) * t for p, q in zip(a, b)))
+        run += gap
+        if start < run < stop:
+            out.append(tuple(b))
+    return out
+
+
+def shifted(pts, off):
+    return [(x + nx * off, y + ny * off, z) for (x, y, z), (nx, ny) in zip(pts, normals(pts))]
+
+
+def dashes(pts, length, clear, dash=3.0, gap=6.0):
+    count = int((length - 2 * clear) // (dash + gap))
+    return [along(pts, clear + i * (dash + gap), clear + i * (dash + gap) + dash) for i in range(count)]
+
+
+def paint_road(road, yellow, white, clear=9.0):
+    """Double yellow centre lines on main roads, dashes elsewhere, lane lines on four lanes."""
+    pts, wide = road["pts"], road["width"]
+    length = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+    if length < 2 * clear + 3:
+        return
+    broken = dashes(pts, length, clear)
+    if wide >= 12:
+        for off in (-.16, .16):
+            ribbon(*yellow, shifted(along(pts, clear, length - clear), off), .055, .1)
+    else:
+        for piece in broken:
+            ribbon(*yellow, piece, .06, .1)
+    for off in ((-wide / 4, wide / 4) if road["lanes"] == 4 else ()):
+        for piece in broken:
+            ribbon(*white, shifted(piece, off), .06, .1)
+
+
+def markings(group, roads):
+    yellow, white, ends = ([], []), ([], []), meetings(roads)
+    for road in roads:
+        zebra(white, road, ends)
+        if road["width"] >= 9:
+            paint_road(road, yellow, white)
+    add(group, "paint_yellow", *yellow, "yellow")
+    add(group, "paint_white", *white, "white")
+
+
+
+def wire(verts, faces, a, b, side, sag=.7, parts=6):
+    """One sagging line between two poles."""
+    gap = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+    nx, ny = -(b[1] - a[1]) / gap * side, (b[0] - a[0]) / gap * side
+    line = []
+    for i in range(parts + 1):
+        t = i / parts
+        line.append((a[0] + (b[0] - a[0]) * t + nx, a[1] + (b[1] - a[1]) * t + ny, a[2] + (b[2] - a[2]) * t + 12.25 - sag * 4 * t * (1 - t)))
+    base = len(verts)
+    verts += [(x, y, z + lift) for x, y, z in line for lift in (0, .035)]
+    faces += [(base + 2 * i, base + 2 * i + 2, base + 2 * i + 3, base + 2 * i + 1) for i in range(parts)]
+
+
+def walked(group, paths):
+    """Footpaths. Boardwalks stand a step above the sand."""
+    for kind, colour in (("paved", "path"), ("dirt", "dirt"), ("boardwalk", "boardwalk")):
+        mesh = ([], [])
+        for path in (p for p in paths if p["kind"] == kind):
+            ribbon(*mesh, path["pts"], path["width"] / 2, .32 if kind == "boardwalk" else .1)
+            if kind == "boardwalk":
+                deck(*mesh, [(x, y, z + .32) for x, y, z in path["pts"]], path["width"] / 2, .5)
+                for post in path["pts"][::2]:
+                    deck(*mesh, [(post[0] - .1, post[1], post[2]), (post[0] + .1, post[1], post[2])], path["width"] / 2 - .1, 2.4)
+        add(group, f"path_{kind}", *mesh, colour)
+
+
+def zebra(white, road, ends, bars=.5):
+    """Crosswalks on main roads, set back from junctions of three or more roads."""
+    length = sum(math.dist(a, b) for a, b in zip(road["pts"], road["pts"][1:]))
+    if road["kind"] not in ("avenue", "boulevard") or length < 50:
+        return
+    for tip, pts in ((road["pts"][0], road["pts"]), (road["pts"][-1], road["pts"][::-1])):
+        count, wide = ends[round(tip[0]), round(tip[1])]
+        if count > 2:
+            stretch = along(pts, wide / 2 + 3, wide / 2 + 6)
+            for n in range(int(road["width"] / (bars * 2))):
+                ribbon(*white, shifted(stretch, -road["width"] / 2 + bars * (2 * n + 1)), bars / 2, .1)
+
+
+def meetings(roads):
+    ends = {}
+    for road in roads:
+        for x, y, _ in (road["pts"][0], road["pts"][-1]):
+            count, wide = ends.get((round(x), round(y)), (0, 0))
+            ends[round(x), round(y)] = (count + 1, max(wide, road["width"]))
+    return ends
+
+
+def extras(placed):
+    """Gravel driveways and overhead wires, from the placements file."""
+    group = bpy.data.collections.new("drives_and_wires")
+    bpy.context.scene.collection.children.link(group)
+    gravel, wires = ([], []), ([], [])
+    for drive in placed.get("drives", ()):
+        ribbon(*gravel, drive["pts"], drive["width"] / 2, .13)
+    for a, b in placed.get("wires", ()):
+        for side in (-1, 0, 1):
+            wire(*wires, a, b, side)
+    walked(group, placed.get("paths", ()))
+    for colour, shapes in placed.get("ground", ()):
+        verts, faces = [], []
+        for shape in shapes:
+            faces.append(tuple(range(len(verts), len(verts) + len(shape))))
+            verts += [tuple(p) for p in shape]
+        add(group, f"ground_{colour}", verts, faces, colour)
+    add(group, "driveways", *gravel, "gravel")
+    add(group, "wires", *wires, "wire")
+
+
 def build(roads):
     root = bpy.context.scene.collection
     solid, lines = bpy.data.collections.new("roads"), bpy.data.collections.new("road_centrelines")
@@ -112,6 +234,7 @@ def build(roads):
     for kind in sorted({r["kind"] for r in roads}):
         surfaces(solid, roads, kind)
     junctions(solid, roads)
+    markings(solid, roads)
     slabs = ([], [])
     for r in roads:
         for run in raised_runs(r):

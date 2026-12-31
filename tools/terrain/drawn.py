@@ -101,4 +101,9 @@ def masks(cfg, source=None):
     out = dict(land=land, sand=sand, built=np.clip(built(shape, cfg, quay) * (1 - sand), 0, 1), reef=shoals(shape, cfg))
     if source is not None:
         out = stamp(out, source, cfg["drawn"]["stamps"])
+    if cfg["drawn"].get("grove"):
+        import keys_grove
+        mud, near = keys_grove.mask(out["land"].astype(bool), cfg)
+        out["land"] = out["land"].astype(bool) | mud
+        out.update(mud=mud, grove=near)
     return dict(out, land_src=out["land"][::UP, ::UP])

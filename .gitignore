@@ -2,3 +2,10 @@ dist/
 *.tmp
 __pycache__/
 build/
+tools/engine/godot/island/
+tools/engine/godot/sol/
+tools/engine/godot/links.json
+tools/engine/godot/originals.json
+tools/engine/godot/leonida/
+tools/engine/godot/.godot/
+*.uid

@@ -8,7 +8,7 @@ Everything here comes from documentation repos, summarised in our own words. It 
 
 The map is data, not code. The executable is one compiled engine binary that streams world data in around the player; nothing about Leonida's layout lives in it. The world data is GTA V's format, evolved: the researchers identify structures by hashing GTA V's internal type names (`CMapData`, `CEntityDef`, `CBaseArchetypeDef`, `CMloArchetypeDef` ...), and those hashes match. Anyone who knows GTA V map modding (ymap, ytyp, ybn, ynv, ynd, MLO interiors) already knows the shape of this.
 
-What is not yet possible is writing any of it. Every tool and spec in the scene reads; none writes GTA VI world files, and the archives' index is encrypted (see [Gaps](#gaps-that-block-building)).
+Update, 30 December 2026: small places can now be written, and have been stood on in the game, but only on the leaked Xbox build, which this repo doesn't use. Several gaps below are closed on paper. [testing-in-rage.md](testing-in-rage.md) has the news and the corrections; this page is still the overview of the formats as read on 13 December.
 
 ## What the world is made of
 
@@ -64,6 +64,8 @@ Unlike GTA V, the traffic paths are one global graph in `levels.rpf`, not per-ar
 
 ### World height map
 
+Correction, 30 December 2026: this grid is the relief on the pause map, not the edge of the world ([testing-in-rage.md](testing-in-rage.md#the-20-km-box-is-probably-not-a-limit)).
+
 A whole-world surface height map: 2048 × 2048 samples, each covering 9.77 m, over a world box of x −13,000 to 7,000, y −9,000 to 11,000, z −50 to 500. Heights are 8-bit (2.16 m per step); anything outside the stored runs is sea. Buildings show up in it, so it is a surface map, not bare terrain. There are two copies on the same grid that differ slightly, and what the game uses either for is unknown. New land would presumably need to appear here too, and any island has to sit inside this box unless the box can be changed.
 
 ### How content gets loaded
@@ -76,7 +78,7 @@ Content is declared by the same manifest system GTA V's DLC packs use (`CDataFil
 
 ## Gaps that block building
 
-1. **No writers.** Every format above is read-only today. A new area needs writers for map files, archetypes, interiors, collision, navmesh tiles, the road graph and the height map, and a way to package them.
+1. **No writers** (as of 13 December; since then placements, definitions, models and collision have been written, navmesh tiles and roads have not). Every format above is read-only today. A new area needs writers for map files, archetypes, interiors, collision, navmesh tiles, the road graph and the height map, and a way to package them.
 2. **Encryption.** Archive tables are encrypted with a 13-round AES-family cipher in CBC mode; the key comes from material in the executable and is not published. Reading works around it. Whether the PC loader accepts unencrypted add-on archives, as GTA V always has, is the first thing to test on PC. See [map-expansion.md](map-expansion.md#pc-launch-day-tests). This project does not break the encryption.
 3. **Xbox only.** Textures use Xbox tiling and BCPack hardware compression, which PC will not. Map structures will probably carry over; confirm field by field.
 4. **The overlays are only partly decoded.** Navmesh edges and flags, collision material flags, a few road flags, the `CHVT` resources and the height map's two copies are unknown. These decide whether NPCs can walk, cars can drive and physics behaves on new ground, so they are the main research target.

@@ -88,4 +88,5 @@ The core calls these and nothing else. Positions are `{ x, y, z }` tables; handl
 6. **Interiors.** Repurpose existing interiors for the two homes first; new interiors wait for map tooling.
 7. **Holsters and scars.** GTA VI shows a shoulder holster in cutscenes and already scars the characters. Find those clothing pieces and the scar system so `show_gear` and the body's scar list use the game's own assets instead of attached props.
 8. **Weapon wheel.** GTA VI already limits what you carry. Decide whether the gear system replaces that limit or sits on top of it.
-9. **Content.** Rewrite `leonida_content` positions, models and weapons for Leonida. The mission, target, deck and property formats stay the same.
+9. **The edge of the sea.** Past a line out at sea the game drains the player's vehicle and kills the player after 60 seconds; a boat's motor died 2.5 km off the coast. Hold that off while the player is between Leonida and our islands, and only there. See `docs/gta6/islands.md`.
+10. **Content.** Rewrite `leonida_content` positions, models and weapons for Leonida. The mission, target, deck and property formats stay the same.

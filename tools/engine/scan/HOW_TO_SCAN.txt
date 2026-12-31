@@ -1,0 +1,59 @@
+PUT A REAL HOUSE FROM THE GAME ON THE ISLAND
+
+You film the house in your own copy of GTA VI, RealityScan turns the pictures into a 3D model, and the walkthrough stands it on every lot that has our stand-in of that name.
+
+RealityScan is free in the Epic Games launcher. Neither it nor GTA VI runs where this was made, so SCAN.bat and the filming below haven't been tried yet. The first house is the test.
+
+
+1. FILM IT
+
+Go at midday, under clouds if you can. Hard shadows end up painted on the model.
+Stand by a corner of the house, pause, and open Photo Studio (Square on PS5, X on Xbox).
+On the Camera tab turn off Character and Depth of Field. On Effects turn off Gameplay Effects.
+Don't touch the zoom or Field of View, now or later. Every picture has to come from the same lens.
+Hide the words (Triangle on PS5) and start recording the screen.
+Slide the camera slowly along the wall, once low and once as high as it goes. Slide it, don't just turn it: a turn on the spot says nothing about depth.
+The camera won't go far from your character. Stop, leave Photo Studio, walk to the next corner and do it again until you've been all the way round.
+Each view should share at least half of what the one before it showed.
+For the roof, get up on something nearby.
+
+If that's too fiddly: turn the HUD off, record normal play, and walk round the house twice, once close and once from across the street.
+
+
+2. TURN IT INTO A MODEL
+
+Copy the clip or the screenshots to this PC. Any folder will do.
+Drag the clip, or the folder of screenshots, onto SCAN.bat. It asks for the building's name and opens RealityScan, which takes a picture from every second of the clip and lines them up.
+When it stops, you should see the house as a cloud of dots. Fit the box round the house and nothing else (Mesh & Color tab, Set Reconstruction Region).
+Drag make_model.rscmd from the scans folder into the RealityScan window. It builds the model, paints it and saves it to the models folder.
+
+By hand it's the same: Align Images, set the region, Normal Detail, Simplify to 300,000, Unwrap, Texture, and export a .glb with the building's name into the models folder.
+
+
+3. STAND IT ON THE ISLAND
+
+F5 reads the models folder again, so the walkthrough can stay open.
+M takes you to the next place one of your models stands.
+Look at it, and:
+  middle mouse button    a quarter turn, until its front is on the street
+  wheel                  a small turn, smaller with Shift
+  Ctrl and wheel         bigger or smaller
+  Alt and wheel          up or down
+  right button, drag     slide it along the ground
+  U                      exactly as the game lit it, or lit by our sun
+  R                      tip it over, if it lies on its side
+  N                      our stand-ins and back, to compare
+It is saved as you go, in models\fits.json, and goes for every copy of that building.
+
+
+NAMES
+
+Look at any building and the line under the clock says what to call the file: ky_34_house_01 is ky_34_house_01.glb.
+names.csv lists all of them. For the game's own buildings it also says how big the real one is and where in Leonida it stands. In the walkthrough, L takes you from a stand-in to that spot, so you know which house to go and film.
+It works for your Rodin landmarks too, and for anything else that comes as a .glb.
+
+
+WHAT TO EXPECT
+
+Walls and roofs should come out best. Thin railings, glass and palm leaves will come out rough.
+The scans are for looking at, on this PC. The finished mod still points at the game's own models.

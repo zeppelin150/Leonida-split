@@ -7,12 +7,13 @@ import math
 import networkx as nx
 import numpy as np
 from shapely import STRtree
-from shapely.geometry import LineString, MultiLineString, Point, Polygon
+from shapely.geometry import LineString, MultiLineString, Point
 from shapely.ops import substring, unary_union
 
 CLASSES = {  # carriageway width m, lanes, speed m/s, sidewalk m, rank
     "highway": (19.0, 4, 27, 0.0, 5), "boulevard": (17.0, 4, 18, 4.0, 4), "avenue": (12.0, 2, 14, 3.0, 3),
-    "street": (9.0, 2, 11, 2.5, 2), "lane": (6.5, 2, 9, 0.0, 1)}
+    "street": (9.0, 2, 11, 2.5, 2), "narrow": (7.0, 2, 8, 1.8, 2),
+    "lane": (6.5, 2, 9, 0.0, 1)}
 MERGE_M = 17.0      # intersections closer than this become one
 RING_M = 27.0       # roundabout radius
 
@@ -91,7 +92,7 @@ def local_streets(districts, main, land, blocked):
             continue
         for line in street_grid(d["shape"].intersection(inside), d["grid"], i):
             if line.intersection(corridor).length < 0.55 * line.length:
-                out.append((d["name"] + " street", "street", line))
+                out.append((d["name"] + " street", d.get("streets", "street"), line))
     return out
 
 
@@ -212,16 +213,24 @@ def is_stub(data, stub):
     return length(data) < (stub if data["name"].endswith(" street") else 4.0)
 
 
-def largest(graph):
+def reach(graph, part):
+    """Metres of road in a part of the network."""
+    return sum(length(d) for _, _, d in graph.subgraph(part).edges(data=True))
+
+
+def connected(graph, enough=2500.0):
+    """The network without its loose ends: the largest part, and any other that is an island's own."""
     parts = sorted(nx.connected_components(graph), key=len, reverse=True)
-    dropped = [sorted({d["name"] for _, _, d in graph.subgraph(p).edges(data=True)}) for p in parts[1:]]
-    return graph.subgraph(parts[0]).copy(), dropped
+    kept = [p for n, p in enumerate(parts) if n == 0 or reach(graph, p) > enough]
+    dropped = [sorted({d["name"] for _, _, d in graph.subgraph(p).edges(data=True)}) for p in parts if p not in kept]
+    return graph.subgraph(set().union(*kept)).copy(), dropped
 
 
 def network(cfg, land, blocked):
     main = snap_ends([(n, k, smooth(p)) for n, k, p in cfg["roads"]])
     streets = local_streets(cfg["districts"], main, land, blocked)
     streets = join_streets(main, streets, land.buffer(-9))
+    streets += [(name, kind, LineString(points)) for name, kind, points in cfg.get("streets", ())]          # already joined up, see street_cells.py
     graph = to_graph(add_roundabouts(main + streets, cfg["roundabouts"]))
     graph = prune(merge_close(prune(graph)))
-    return largest(graph)
+    return connected(graph)

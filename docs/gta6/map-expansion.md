@@ -6,7 +6,7 @@ How we would add new land to GTA VI, what stands in the way, and the order to wo
 
 An island off the coast, populated with the game's own props, buildings and NPC types, plus new models from our generation pipeline where nothing in the game fits. An island beats pushing the map edge outward: the ocean and water rendering already exist, nothing has to be blended into Rockstar's terrain, and the only place our data has to join theirs is wherever we connect it (a bridge, a ferry route, a runway). Version one has no bridge.
 
-It has to sit inside the world box the height map covers (x −13,000 to 7,000, y −9,000 to 11,000) unless that box is expanded, which the full plan needs (see [islands.md](islands.md#the-world-box-has-to-grow)). It would be its own map group, switched on by the story branch.
+We assumed it has to sit inside a 20 km world box. That now looks wrong: the box is the pause map's, and the grid that matters for us is the water's ([testing-in-rage.md](testing-in-rage.md#the-20-km-box-is-probably-not-a-limit)). It would be its own map group, switched on by the story branch.
 
 ## Target
 
@@ -24,7 +24,7 @@ Set side by side, the new land in the target is:
 - **The Bahamas**: the island chain south-east of Vice Dale County.
 - **A long key chain** along the southern edge of the target, below the existing Keys. Not yet decided whether it is in scope.
 
-The first two pieces, Cayo Hueso (Key West) and Islas del Sol (the Bahamas), now have terrain, roads and districts: see [islands.md](islands.md). The newer overview map in `maps/overview.png` replaces the target image for size and position.
+The first two pieces, Cayo Hueso (Key West) and Islas del Sol (the Bahamas), are built as far as they can be without the game: terrain, roads, buildings, traffic, people, boats and wildlife on both, flights between them, and fourteen events on Cayo Hueso. See [islands.md](islands.md), [islas-del-sol.md](islas-del-sol.md) and [events.md](events.md). The newer overview map in `maps/overview.png` replaces the target image for size and position.
 
 Build order, easiest first, because each one proves tooling the next needs:
 
@@ -32,7 +32,7 @@ Build order, easiest first, because each one proves tooling the next needs:
 2. **The Springs.** On a new northern landmass that is built as its own island and joined to Leonida by a narrow **isthmus**, so the only blending is at that one neck of land. Mostly nature: instanced vegetation and little population. New here: the isthmus join (terrain, a road or two into the global graph, navmesh across the seam) and inland water.
 3. **Jacksonville.** On the same northern landmass. A full city: dense buildings and LOD chains, interiors, traffic, pedestrian navmesh at scale, a river with bridges. Its highways reach the mainland only through the isthmus. Done last, on tooling proven by the first two.
 
-The hard requirement is the world box: we assume land outside its 20 × 20 km won't work, and the plan as drawn needs about 21 × 27 km. Expanding it is the first launch-day test.
+The hard requirement was the world box (see the correction above; the water grid is the one to grow): we assumed land outside its 20 × 20 km won't work, and the plan as drawn needs about 22 × 29 km. We assume that means patching the game at runtime from a script-hook plugin, not only editing data; confirming that is the first launch-day test.
 
 ## Ground rules
 
@@ -77,6 +77,17 @@ Navmesh links across tile borders matter most. A navmesh that is right inside ev
 2. **Change one thing and watch.** On the PC build, flip one navmesh flag on one polygon and see whether peds avoid it; remove one cross-tile link and see where they stop. Cheap, trustworthy, and how most of GTA V's formats were worked out.
 3. **Targeted disassembly.** For what testing can't show, read only the engine functions that load and use navmesh tiles, collision and the height map, with Ghidra on the PC executable from our own install. A few hundred functions, not the whole game. It runs on a local machine; a full Ghidra analysis is too heavy for a cloud workspace.
 
+## From blockout to the game
+
+What we have now is a whitebox: the right things in the right places at the right size, wearing stand-in shapes. Getting it into RAGE is four separate jobs, and only the first is finished.
+
+1. **Placements.** `tools/terrain/handoff.py` writes every object with its model name, world position, rotation and detail level, in the text form of GTA V's map files, one file per 512 m square, plus parked cars as car generators. GTA VI's format is an evolution of that one ([map-formats.md](map-formats.md)). When a writer for VI exists, this is its input.
+2. **Models.** Objects named after Rockstar's models need nothing made: the game already has them and the file only points at them. Their sizes, facing and pivot points are read from the published lists of the real map ([real-map.md](real-map.md)), and `handoff.py` sets each one down by them, with the doors, lamps and details that go with it. For 54 models the angle is still a guess. Everything named `cayo_` has to be modeled, given detail levels and collision, and converted. The handoff lists them with sizes and counts.
+3. **Ground.** The terrain, the seabed, the roads and the grass map are ours from end to end. They are cut into tiles in Blender and need the same conversion as models, plus surface types for footsteps and grip.
+4. **The overlays** in the table above: navmesh, traffic lanes, scenario points for people and animals, water, the height map. The data behind each one is already saved in the repo's own form.
+
+Jobs 2 and 3 can go on now up to the last step. That last step, writing files the game will load, waits for the PC version and an exporter.
+
 ## Generating navmesh
 
 Rockstar builds navmeshes offline with internal tools, so we need our own generator. GTA V's community never had a good one: CodeWalker's navmesh editing stayed marked work-in-progress, and the author of a later navmesh exporter wrote that there had never been a proper way to export them. Most custom GTA V maps have no walking NPCs for that reason.
@@ -107,7 +118,9 @@ The plan is a navmesh compiler: collision geometry from Blender → Recast (the 
 3. **Map group switch.** Disable an existing map group from script and confirm the area disappears, then re-enable it. That is the mechanism the island would use.
 4. **Height map.** Edit a sample under open sea and see what, if anything, changes (water, flying AI, distant terrain).
 5. **World box.** Find where Leonida's coastline sits inside the height map's box, then place one object and one navmesh tile just outside it and see whether they load, collide and get walked on. Then enlarge the box (height map bounds and rows first) and repeat. The plan as drawn depends on this working.
-6. **Limits.** Count pools and streaming budgets where they can be read, before we start stacking new objects.
+6. **The hidden film set.** Fly over (1792, -7168), west of Isla Rosa, with no scene playing. If there is only sea, ignore it from then on. If the hills are there, try to switch them off with `REMOVE_IPL`; don't move the set ([real-map.md](real-map.md)). Boats don't get there in the game as it ships: motors die about where the square begins.
+7. **The edge of the sea.** On a console a boat's motor died 2.5 km off the coast. Find the two limits behind that on the PC version and hold them off inside our own area ([islands.md](islands.md#the-world-box-has-to-grow)). Then see what else stops: 5 km out, put down a person, a car and a boat, give each something to do, fire a shot and move the free camera. Without this neither chain can be reached.
+8. **Limits.** Count pools and streaming budgets where they can be read, before we start stacking new objects.
 
 ## Open questions
 
