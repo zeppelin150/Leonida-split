@@ -90,6 +90,7 @@ func _ready() -> void:
 	_set_keys()
 	_be_at(Where.first())
 	go_to(0)
+	models.read()
 	loaded = true
 	set_process(true)
 	set_physics_process(true)
@@ -297,7 +298,7 @@ func _below() -> String:
 	if seen and not at_real:
 		seen += originals.words(player.aim().get("model", ""))
 	var line: String = seen if seen or not player.flying else _way_over()
-	return line if models.troubles.is_empty() else "%s\nIn the models folder, %s" % [line, ", and ".join(models.troubles)]
+	return "\n".join([line, models.news()].filter(func(words): return words != ""))
 
 
 ## Whether the viewer has reached the game's own map or left it, and the lamps to light there.

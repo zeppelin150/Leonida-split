@@ -82,7 +82,7 @@ func _through_the_gap() -> void:
 	for n in team.size():
 		team[n].go([team[n].at] + f.through.map(vec) + f.cross[n].slice(1).map(vec), 3.4, 2, 20)
 		await wait(0.7)
-	shot(vec(f.views.gap), _from(-2, 0, 1.2), 62.0)
+	shot(vec(f.views.gap), _from(-2, 0, 1.2), 48.0)
 	await there(team, 25.0)
 
 

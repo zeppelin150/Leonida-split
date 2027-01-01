@@ -30,6 +30,7 @@ var doors
 var weather
 var sounds
 var beacons
+var overgrown: Callable         # whether leaves hang before a camera
 var cast := Cast.new()
 var puffs := Puffs.new()
 var bank := BankFront.new()
@@ -58,6 +59,7 @@ func fill(data: Dictionary, found: Dictionary, world) -> void:
 	meshes = found
 	for key in ["player", "day", "fleet", "life", "traffic", "flights", "doors", "weather", "sounds", "beacons"]:
 		set(key, world.get(key))
+	overgrown = world.overgrown
 	add_child(cast)
 	add_child(puffs)
 	cast.fill(found)
@@ -224,19 +226,29 @@ func _short_of_walls(from: Vector3, to: Vector3) -> Vector3:
 	if from.y < -0.5 or from.distance_to(to) < 2.5:
 		return from
 	var way := (from - to).normalized()
-	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(to + way * 1.4, from))
+	var hit := _between(to + way * 1.4, from)
 	return from if hit.is_empty() else hit.position - way * 0.35
 
 
-## Lifts or swings the camera if a building is in the way of the shot.
+## Lifts or swings the camera if a building is in the way of the shot, or if it would stand among leaves. Leaves are still better than a wall.
 func _in_the_clear(from: Vector3, to: Vector3) -> Vector3:
-	var space := get_world_3d().direct_space_state
+	if from.y < -0.5:
+		return from
+	var green := []
 	for step in [[0.0, 0.0], [0.0, 4.0], [0.5, 2.0], [-0.5, 2.0], [0.0, 10.0], [1.0, 6.0], [-1.0, 6.0], [0.0, 22.0]]:
 		var arm := (from - to).rotated(Vector3.UP, step[0]) + Vector3.UP * float(step[1])
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(to + arm.normalized() * 1.5, to + arm))
-		if hit.is_empty() or from.y < -0.5:
-			return to + arm
-	return from
+		if _between(to + arm.normalized() * 1.5, to + arm).is_empty():
+			if not overgrown.call(to + arm, to):
+				return to + arm
+			green.append(to + arm)
+	return from if green.is_empty() else green[0]
+
+
+## What stands between two places. The viewer's own body doesn't count: it is wherever the camera is.
+func _between(a: Vector3, b: Vector3) -> Dictionary:
+	var ask := PhysicsRayQueryParameters3D.create(a, b)
+	ask.exclude = [player.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(ask)
 
 
 ## Handles its own keys. Returns whether it used the one given.

@@ -4,6 +4,7 @@ __pycache__/
 build/
 tools/engine/godot/island/
 tools/engine/godot/sol/
+tools/engine/godot/newer/
 tools/engine/godot/links.json
 tools/engine/godot/originals.json
 tools/engine/godot/leonida/

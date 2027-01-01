@@ -13,8 +13,10 @@ static func shared(title: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://" + title))
 
 
+## A list that came with the update (see make_room.py) goes before the one that came with the island.
 static func data(folder: String, title: String) -> Variant:
-	return JSON.parse_string(FileAccess.get_file_as_string(file(folder, title)))
+	var newer := "res://newer/%s_%s" % [folder, title]
+	return JSON.parse_string(FileAccess.get_file_as_string(newer if FileAccess.file_exists(newer) else file(folder, title)))
 
 
 ## The first one, or the one named in `-- --island=sol`.

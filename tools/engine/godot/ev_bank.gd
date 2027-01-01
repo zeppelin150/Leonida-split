@@ -31,7 +31,9 @@ func play() -> void:
 	fighting = true
 	say("Shots fired")
 	_scatter()
-	await wait(9.0)
+	await wait(8.6)
+	stage.bank.clear_door()
+	await wait(0.4)
 	shot(vec(b.robbers[2]) + _way() * -3.4 + Vector3.UP * 2.2, _front(0, 3, 1.2), 68.0)
 	await wait(8.0)
 	_carrier()

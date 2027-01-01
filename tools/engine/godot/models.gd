@@ -3,19 +3,31 @@ extends Node
 ##
 ## A file named after a building, ky_34_house_01.glb, takes the place of every ky_34_house_01 on both islands. It is centred
 ## on the lot and stood on the ground, and if it isn't in metres it is sized to the stand-in. The mouse then sets it right,
-## for every copy at once, and fits.json beside the files remembers that.
+## for every copy at once, and fits.json beside the files remembers that. Files from our own model shop (tools/models) are in
+## metres and know where they stand, so those go straight to their places.
 
 const ModelFile := preload("res://model_file.gd")
+const Reader := preload("res://model_reader.gd")
+const Swaps := preload("res://shop_swaps.gd")
+const Where := preload("res://where.gd")
+const Lanterns := preload("res://lanterns.gd")
 const FITS := "fits.json"
 const NEW := {"turn": 0.0, "tip": 0.0, "size": 0.0, "lift": 0.0, "east": 0.0, "south": 0.0, "plain": false}
 const SETTLE := 0.4          # seconds after the last change before the walls follow and it is written down
 const METRES := 2.2          # a file this many times too big or small for the lot isn't in metres
 const WHEEL := {MOUSE_BUTTON_WHEEL_UP: 1.0, MOUSE_BUTTON_WHEEL_DOWN: -1.0, MOUSE_BUTTON_WHEEL_LEFT: 1.0, MOUSE_BUTTON_WHEEL_RIGHT: -1.0}
 const DARK := Color(0.22, 0.26, 0.38)
+const FAR := 90.0          # metres from a model's side to where its plain version takes over
+const AFLOAT := 1.2          # lowest to stand when going to see one, metres above the sea
 
 var world
 var folder := ""
-var lots := {}          # model name -> the stand-ins of that name
+var reader := Reader.new()
+var swaps := Swaps.new()          # models that go inside a mesh many things share
+var lanterns := Lanterns.new()          # real light for the lamps nearest the viewer
+var places := {}          # model name -> every stand-in of that name
+var looks := {}          # stand-in -> which look of its model it was dealt, _b or _c (tools/engine/looks.py)
+var lots := {}          # file name -> the stand-ins whose place it takes: a model's own, or those of one of its looks
 var standing := {}          # model name -> {file, fit, copies}
 var fits := {}
 var troubles: Array[String] = []
@@ -30,12 +42,20 @@ var stop := -1          # which copy M went to last
 func fill(main) -> void:
 	world = main
 	folder = _folder()
-	for island in world.islands:
-		for node: MeshInstance3D in island.find_children("*", "MeshInstance3D", true, false):
+	for n in world.islands.size():
+		var dealt = Where.data(Where.FOLDERS[n], "looks.json") if FileAccess.file_exists("res://newer/%s_looks.json" % Where.FOLDERS[n]) else {}
+		for node: MeshInstance3D in world.islands[n].find_children("*", "MeshInstance3D", true, false):
 			var title := str(node.get_meta("extras", {}).get("model", "")).to_lower()
 			if title:
-				lots.get_or_add(title, []).append(node)
-	read()
+				places.get_or_add(title, []).append(node)
+				var spot: Vector3 = world.islands[n].global_transform.affine_inverse() * node.global_position
+				looks[node] = dealt.get(title, {}).get("%d %d" % [floori(spot.x + 0.5), floori(0.5 - spot.z)], "")
+	swaps.fill(world.islands)
+	add_child(lanterns)
+
+
+func _exit_tree() -> void:
+	reader.stop()
 
 
 func _folder() -> String:
@@ -47,40 +67,82 @@ func _folder() -> String:
 
 ## Reads the whole folder again, so a new file shows up without starting over.
 func read() -> void:
+	reader.stop()
+	swaps.undo()
 	for title in standing:
 		for one in standing[title].copies:
 			one.queue_free()
 		_show(title, true)
 	standing.clear()
+	lanterns.clear()
 	troubles.clear()
 	aimed = ""
 	ours = false
+	lanterns.visible = true
 	var old = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(FITS))) if FileAccess.file_exists(folder.path_join(FITS)) else null
 	fits = old if old is Dictionary else {}
+	var files := _files()
+	swaps.know(files.keys())
+	_deal(files)
+	reader.start(folder, _worth_reading(files))
+
+
+## Every model file in the folder by its name. The same name as .glb and as .gltf counts once.
+func _files() -> Dictionary:
+	var files := {}
 	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
 		if file.get_extension().to_lower() in ["glb", "gltf"]:
-			_stand(file)
+			files.get_or_add(file.get_basename().to_lower(), file)
+	return files
 
 
-func _stand(title: String) -> void:
+## Which file goes where. A place whose look isn't in the folder gets the model itself.
+func _deal(files: Dictionary) -> void:
+	lots.clear()
+	for title in places:
+		for lot in places[title]:
+			var look: String = title + looks[lot]
+			lots.get_or_add(look if files.has(look) else title, []).append(lot)
+
+
+## The files that have somewhere to go, nearest first.
+func _worth_reading(names: Dictionary) -> Array:
+	var near := {}          # file -> how far off its nearest copy is
+	for key in names:
+		var file: String = names[key]
+		if lots.has(key) or swaps.wanted(key):
+			near[file] = lots.get(key, []).reduce(func(least, lot): return minf(least, lot.global_position.distance_to(world.player.position)), 1.0e9)
+		else:
+			troubles.append("nothing on the islands is called %s" % key)
+	var files := near.keys()
+	files.sort_custom(func(a, b): return near[a] < near[b])
+	return files
+
+
+## Puts up one file, now that it has been read.
+func _stand(title: String, file: ModelFile) -> void:
 	var key := title.get_basename().to_lower()
-	if standing.has(key):
-		return          # the same name as .glb and as .gltf: the first will do
-	if not lots.has(key):
-		troubles.append("nothing on the islands is called %s" % key)
-		return
-	var file := ModelFile.new()
-	if not file.read(folder.path_join(title)):
+	if file == null:
 		troubles.append("%s can't be read" % title)
+		return
+	for part in file.parts:
+		world.day.remember(part[0])          # lamps, for the clock to switch on
+	if file.exact:
+		swaps.put(key, file.parts[0][0])
+	if not lots.has(key):
 		return
 	var fit: Dictionary = NEW.merged(fits.get(key, {}), true)
 	standing[key] = {"file": file, "fit": fit, "edge": _edge(file, fit.tip), "copies": lots[key].map(_copy.bind(key, file))}
 	if fit.size <= 0.0:
-		_guess(key)
+		if file.exact:
+			fit.size = 1.0
+		else:
+			_guess(key)
 	_place(key)
 	_walls(key)
 	_light(key)
-	_show(key, false)
+	_show(key, ours)
+	_hang(key)
 
 
 ## A first guess: square with the lot, its long side along the lot's, and sized to it unless it's in metres already.
@@ -122,14 +184,7 @@ func _copy(lot: MeshInstance3D, title: String, file: ModelFile) -> Node3D:
 	var holder := Node3D.new()
 	holder.transform = lot.transform
 	holder.set_meta("extras", {"model": title, "yours": true})
-	var skin := Node3D.new()
-	for part in file.parts:
-		var piece := MeshInstance3D.new()
-		piece.mesh = part[0]
-		piece.transform = part[1]
-		piece.visibility_range_end = lot.visibility_range_end
-		skin.add_child(piece)
-	holder.add_child(skin)
+	holder.add_child(_skin(file, lot.visibility_range_end))
 	var body := StaticBody3D.new()
 	body.add_child(CollisionShape3D.new())
 	holder.add_child(body)
@@ -137,10 +192,42 @@ func _copy(lot: MeshInstance3D, title: String, file: ModelFile) -> Node3D:
 	return holder
 
 
+## What one sees of a copy: the model close by, its plain version from farther off, and one mesh for the shadow of both.
+func _skin(file: ModelFile, until: float) -> Node3D:
+	var skin := Node3D.new()
+	var change := FAR + file.box.size.length() * 0.5
+	var two := file.distant != null and (until <= 0.0 or until > change)
+	var near := change if two else until
+	for part in file.parts:
+		skin.add_child(_piece(part[0], part[1], 0.0, near))
+	if file.shade:
+		for piece: MeshInstance3D in skin.get_children():
+			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		skin.add_child(_piece(file.shade, Transform3D(), 0.0, near))
+		skin.get_child(-1).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	if two:
+		skin.add_child(_piece(file.distant, Transform3D(), change, until))
+		for piece: MeshInstance3D in skin.get_children():
+			piece.custom_aabb = file.box          # distances are measured from the middle of this, so the two never show or hide together
+	return skin
+
+
+## One mesh of a copy, seen between two distances.
+static func _piece(mesh: Mesh, at: Transform3D, from: float, until: float) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.transform = at
+	piece.visibility_range_begin = from
+	piece.visibility_range_end = until
+	return piece
+
+
 ## From the file's own numbers to metres on the lot.
 func _setting(title: String) -> Transform3D:
 	var fit: Dictionary = standing[title].fit
 	var tip := Basis(Vector3.RIGHT, deg_to_rad(90.0 * fit.tip))
+	if standing[title].file.exact:
+		return Transform3D(Basis(Vector3.UP, deg_to_rad(fit.turn)).scaled(Vector3.ONE * fit.size) * tip, Vector3(fit.east, fit.lift, fit.south))
 	var lying: AABB = Transform3D(tip, Vector3.ZERO) * standing[title].file.box
 	var foot := Vector3(lying.get_center().x, lying.position.y, lying.get_center().z)
 	var middle: Vector3 = lots[title][0].mesh.get_aabb().get_center()
@@ -160,6 +247,12 @@ func _walls(title: String) -> void:
 	shape.set_faces(_setting(title) * (standing[title].file.faces as PackedVector3Array))
 	for one in standing[title].copies:
 		one.get_child(1).get_child(0).shape = shape
+
+
+## Real light for its lamps, wherever a copy stands.
+func _hang(title: String) -> void:
+	for one in standing[title].copies:
+		lanterns.hang(standing[title].file.lamps, one.global_transform * one.get_child(0).transform)
 
 
 ## Lit by our sun, or shown exactly as its pictures are, for scans that have the game's own light in them.
@@ -192,6 +285,12 @@ func look() -> void:
 
 
 func move(delta: float) -> void:
+	lanterns.move(delta, world.player.position, world.day.night)
+	var one := reader.take()
+	if one:
+		_stand(one[0], one[1])
+		if reader.left == 0 and reader.shop.missing:
+			troubles.append("there is no %s" % ", no ".join(reader.shop.missing))
 	for title in standing:
 		if standing[title].fit.plain:
 			for paint: BaseMaterial3D in standing[title].file.paints:
@@ -199,11 +298,18 @@ func move(delta: float) -> void:
 	if due > 0.0:
 		due -= delta
 		if due <= 0.0:
-			for title in standing:
-				if fits.get(title) != standing[title].fit:
-					fits[title] = standing[title].fit.duplicate()
-					_walls(title)
-			_save()
+			_settle()
+
+
+## The mouse has let go: the walls and the lamps follow, and it is written down.
+func _settle() -> void:
+	lanterns.clear()
+	for title in standing:
+		_hang(title)
+		if fits.get(title) != standing[title].fit:
+			fits[title] = standing[title].fit.duplicate()
+			_walls(title)
+	_save()
 
 
 func _save() -> void:
@@ -276,14 +382,16 @@ func own_light() -> void:
 ## N: the stand-ins and back, to compare.
 func swap() -> void:
 	ours = not ours
+	lanterns.visible = not ours
+	swaps.show(ours)
 	for title in standing:
 		_show(title, ours)
 
 
-## M: to the street in front of the next one on this island.
-func visit() -> void:
+## M: to the street in front of the next one on this island, or over the water beside a boat. Only of one name, if given.
+func visit(only := "") -> void:
 	var here: Array = []
-	for title in standing:
+	for title in standing.keys().filter(func(name): return only in ["", name]):
 		here.append_array(standing[title].copies.filter(func(one): return world.here.is_ancestor_of(one)).map(func(one): return [title, one]))
 	if here.is_empty():
 		return
@@ -294,7 +402,10 @@ func visit() -> void:
 	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 4.0, at + Vector3.DOWN * 6.0, 1, [world.player.get_rid()])
 	var hit: Dictionary = world.player.get_world_3d().direct_space_state.intersect_ray(ray)
 	at = hit.get("position", at) + Vector3.UP * 0.2
-	world.player.put(at, Vector3(foot.x, at.y + size.y * 0.5 - 1.7, foot.z))
+	if at.y < AFLOAT:
+		at.y = AFLOAT
+		world.player.flying = true
+	world.player.put(at, Vector3(foot.x, maxf(at.y, foot.y) + size.y * 0.5 - 1.7, foot.z))
 
 
 ## How big it stands: across, up and deep.
@@ -303,6 +414,13 @@ func _size(title: String) -> Vector3:
 	var flat := _spread(standing[title].edge, fit.turn)
 	var tall: float = (Transform3D(Basis(Vector3.RIGHT, deg_to_rad(90.0 * fit.tip)), Vector3.ZERO) * (standing[title].file.box as AABB)).size.y
 	return Vector3(flat.x, tall, flat.y) * float(fit.size)
+
+
+## What to say while files are still being read, and afterwards about those that gave trouble.
+func news() -> String:
+	if reader.left > 0:
+		return "Putting up the models, %d to go" % reader.left
+	return "In the models folder, %s" % ", and ".join(troubles) if troubles else ""
 
 
 func words() -> String:

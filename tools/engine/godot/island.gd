@@ -17,6 +17,7 @@ const Fleet := preload("res://fleet.gd")
 const Doors := preload("res://doors.gd")
 const Stage := preload("res://stage.gd")
 const SHADERS := {"glass": "window", "tile": "tile", "lawn": "lawn"}
+const GROWS := ["palm", "royal_palm", "shade", "mango", "banana", "mangrove", "bush", "seagrape", "hedge", "bougainvillea"]          # what has leaves that could hang before a camera
 const FINEST := 450.0          # a building is drawn until it is this many times its own size away, about two pixels
 
 var folder: String
@@ -38,9 +39,12 @@ var doors := Doors.new()
 var stage := Stage.new()
 var parties: Array = []          # [Party, the hours it runs]
 var meshes := {}          # people, animals, vehicles and whatever the events use
+var kit := {}          # plants, rocks and small props
 var posts := PackedVector3Array()          # street lamps
+var crowns := {}          # the leaves of everything that grows, in squares of 20 m: where they are and how far they reach
 var shapes := {}
 var seen := {}
+var moved := {}          # parked cars that make_room.py takes out of our models: where they stand in the island's file, and how far they go
 
 
 func fill(main, from: String) -> void:
@@ -49,11 +53,15 @@ func fill(main, from: String) -> void:
 	info = Where.data(folder, "island.json")
 	for key in ["player", "day", "weather", "sounds"]:
 		set(key, world.get(key))
+	var copies: Dictionary = Where.data(folder, "scatter.json")
+	var moves: Array = copies.get("moved", [])
+	for i in range(0, moves.size(), 5):
+		moved[_spot(moves[i], moves[i + 1])] = Vector3(moves[i + 2], moves[i + 4], -moves[i + 3])
 	for part in ["terrain", "roads", "town"]:
 		var scene: Node3D = (load(Where.file(folder, part + ".glb")) as PackedScene).instantiate()
 		add_child(scene)
 		_prepare(scene, part)
-	_scatter("kit", Where.data(folder, "scatter.json"))
+	kit = _scatter("kit", copies)
 	_living()
 	add_child(places)
 	places.fill(info.owned, player)
@@ -148,6 +156,7 @@ func _prepare(node: Node, part: String) -> void:
 func _prepare_mesh(node: MeshInstance3D, part: String, kind: String) -> void:
 	if kind.begins_with("car_"):
 		node.visibility_range_end = 600.0
+		node.position += moved.get(_spot(node.position.x, -node.position.z), Vector3.ZERO)
 	elif kind == "wires":
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF          # too thin for the shadow map: they come out as dashes
 	elif part == "town":
@@ -158,6 +167,10 @@ func _prepare_mesh(node: MeshInstance3D, part: String, kind: String) -> void:
 	_dress(node.mesh, kind)
 	if kind != "wires" and kind != "lot_lines":
 		_solid(node)
+
+
+func _spot(east: float, north: float) -> Vector2i:
+	return Vector2i(roundi(east * 100.0), roundi(north * 100.0))
 
 
 ## Lit windows on buildings, tile and grass on the promenade, and lamps for the clock to switch on.
@@ -215,29 +228,79 @@ func _clear_glass() -> StandardMaterial3D:
 
 ## Plants and small props: one mesh each, drawn in batches by 200 m square.
 func _scatter(file: String, copies: Dictionary) -> Dictionary:
-	var kit: Node3D = (load(Where.file(folder, file + ".glb")) as PackedScene).instantiate()
+	var scene: Node3D = (load(Where.file(folder, file + ".glb")) as PackedScene).instantiate()
 	var made := {}
-	for node: MeshInstance3D in kit.find_children("*", "MeshInstance3D", true, false):
-		var title: String = node.mesh.resource_name.trim_prefix(file + "_")
-		made[title] = node.mesh
-		day.remember(node.mesh)
+	for kind: Array in _kinds(scene, file, copies):
+		var title: String = kind[0]
+		var mesh: Mesh = kind[1]
+		var list: Array = kind[2]
+		made[title] = mesh
+		day.remember(mesh)
 		var cells := {}
-		var list: Array = copies.get(title, [])
+		var crown := _crown(title, mesh.get_aabb())
 		for i in range(0, list.size(), 5):
 			var cell := Vector2i(floori(list[i] / 200.0), floori(list[i + 1] / 200.0))
 			var turn := Basis(Vector3.UP, -deg_to_rad(list[i + 3])).scaled(Vector3.ONE * float(list[i + 4]))
 			if not cells.has(cell):
 				cells[cell] = []
 			cells[cell].append(Transform3D(turn, Vector3(list[i], list[i + 2], -list[i + 1])))
+			if crown.w > 0.0:
+				_grown(cells[cell][-1], crown)
 			if title.begins_with("street_light"):
-				var lamp: AABB = node.mesh.get_aabb()          # at the end of its arm, a little below the top
+				var lamp: AABB = mesh.get_aabb()          # at the end of its arm, a little below the top
 				posts.append(cells[cell][-1] * Vector3(0, lamp.end.y * 0.91, lamp.position.z * 0.86))
 			elif title.begins_with("prop_utility_pole"):
 				posts.append(cells[cell][-1] * Vector3(0, 6.1, -1.7))
 		for cell in cells:
-			_batch(node.mesh, title, cells[cell])
-	kit.free()
+			_batch(mesh, title, cells[cell])
+	scene.free()
 	return made
+
+
+## What stands about in a file: how each kind is called, its mesh, and where the copies are. Rocks lie about by the thousand in only two shapes, so each
+## of those is shared out among three meshes. That makes room for every look of our own rock (see shop_swaps.gd).
+func _kinds(scene: Node3D, file: String, copies: Dictionary) -> Array:
+	var out: Array = []
+	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		var title: String = node.mesh.resource_name.trim_prefix(file + "_")
+		var list: Array = copies.get(title, [])
+		var shares := 3 if title.begins_with("sea_rock_") else 1
+		for k in shares:
+			var part: Array = []
+			for i in range(k * 5, list.size(), shares * 5):
+				part.append_array(list.slice(i, i + 5))
+			out.append(["sea_rock_%02d" % (title.to_int() + 2 * k) if shares > 1 else title, node.mesh.duplicate() if k else node.mesh, part if shares > 1 else list])
+	return out
+
+
+## Where a plant's leaves are, above its foot, and how far they reach. Nothing for what doesn't grow.
+func _crown(title: String, size: AABB) -> Vector4:
+	if not GROWS.any(func(kind: String): return title.begins_with(kind)):
+		return Vector4.ZERO
+	var reach := maxf(size.size.x, size.size.z) * 0.55
+	var middle := size.get_center()          # a leaning palm has its crown beside its foot
+	return Vector4(middle.x, maxf(size.end.y - reach * 0.7, reach * 0.5), middle.z, reach)
+
+
+func _grown(spot: Transform3D, crown: Vector4) -> void:
+	var at := spot * Vector3(crown.x, crown.y, crown.z)
+	var square := Vector2i(floori(at.x / 20.0), floori(at.z / 20.0))
+	if not crowns.has(square):
+		crowns[square] = []
+	crowns[square].append(Vector4(at.x, at.y, at.z, crown.w * spot.basis.get_scale().x))
+
+
+## Whether leaves hang before somebody who looks from one place to another: in the first six metres of the way.
+func overgrown(from: Vector3, to: Vector3) -> bool:
+	var ahead := from + (to - from).limit_length(6.0)
+	var square := Vector2i(floori(from.x / 20.0), floori(from.z / 20.0))
+	for i in range(-1, 2):
+		for j in range(-1, 2):
+			for crown: Vector4 in crowns.get(square + Vector2i(i, j), []):
+				var at := Vector3(crown.x, crown.y, crown.z)
+				if Geometry3D.get_closest_point_to_segment(at, from, ahead).distance_to(at) < crown.w:
+					return true
+	return false
 
 
 func _batch(mesh: Mesh, title: String, spots: Array) -> void:

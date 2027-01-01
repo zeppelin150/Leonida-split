@@ -55,7 +55,7 @@ func _stairs() -> void:
 			_climb(one, r.vans[n].climb, k)
 			await wait(0.35)
 	await wait(2.2)
-	shot(_flats(0, 13, 6.2), _flats(0, 5, 4.6), 64.0)
+	shot(_flats(1.3, 13, 6.2), _flats(0.6, 5, 4.6), 64.0)          # past the post in the middle of the gallery
 	await there(crews[0] + crews[1], 30.0)
 	say("They meet in the middle")
 	await wait(0.9)
@@ -92,7 +92,7 @@ func _fight() -> void:
 	for n in 4:
 		row[n].go([row[n].at, _flats(0, 6.0, 3.72), _flats(0, 4.6, 3.72), vec(r.inside[n])], 4.0, 2, 10)
 		await wait(0.3)
-	shot(_flats(-3.0, 10.5, 5.6), _flats(0.4, 0, 4.2), 58.0)
+	shot(_flats(-3.0, 10.5, 5.6), _flats(0.4, 6.0, 4.6), 58.0)          # at the door, not at the room behind it: nothing may stand between
 	await wait(2.4)
 	shot(_flats(-3.4, -3.4, 5.9), _flats(0.8, 3.4, 4.3), 80.0)
 	await until(func(): return _up(defenders).size() <= 2, 24.0)

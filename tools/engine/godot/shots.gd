@@ -1,10 +1,10 @@
 extends RefCounted
 ## Test pictures. Run the project with `-- --shots`, then any of: names of places below, view_N, --hour=22, --weather=1,
-## --event=N,M with --at=5,20,60/3,9 for the seconds into each, --boat=event-shrimp_boat-0 to look at a boat
-## wherever it is, or --look=east,north,up,east,north,up/... for a camera anywhere. --ride with --at=25:2,60:0 for the seconds into the
-## jet's flight from here and the view. --island=sol starts on the other island, and --clean leaves the words out.
-## --real goes to the game's own map instead of an island, for its view_N.
-## --models=FOLDER takes models from somewhere else, and --mine=3 goes to the first three of them.
+## --event=N,M with --at=5,20,60/3,9 for the seconds into each (or event-wallets-0, a piece's name, for the moment it turns up),
+## --boat=event-shrimp_boat-0 to look at a boat wherever it is, or --look=east,north,up,east,north,up/... for a camera anywhere.
+## --ride with --at=25:2,60:0 for the seconds into the jet's flight from here and the view. --island=sol starts on the other
+## island, and --clean leaves the words out. --real goes to the game's own map instead of an island, for its view_N.
+## --models=FOLDER takes models from somewhere else. --mine=3 goes to the first three of them, --mine=NAME,NAME to those.
 
 # name, then where the camera is and what it looks at: metres east, north and up
 const PLACES := [
@@ -38,6 +38,7 @@ func run(main) -> void:
 	world.here.stage.auto = false
 	_read_orders()
 	_set_scene()
+	await _models()
 	await _take()
 	world.get_tree().quit()
 
@@ -62,6 +63,17 @@ func _set_scene() -> void:
 		world.here.flights.move(0.1)
 
 
+## The models folder is read while the program runs, so a picture has to wait for it.
+func _models() -> void:
+	var begun := Time.get_ticks_msec()
+	RenderingServer.render_loop_enabled = false
+	while world.models.reader.left > 0:
+		await world.get_tree().process_frame
+		world.models.move(0.0)
+	RenderingServer.render_loop_enabled = true
+	print("models %d, read in %.1f s, troubles %s" % [world.models.standing.size(), (Time.get_ticks_msec() - begun) / 1000.0, world.models.troubles])
+
+
 func _take() -> void:
 	if orders.has("event"):
 		var times: PackedStringArray = orders.get("at", "5,20,40").split("/")
@@ -71,15 +83,21 @@ func _take() -> void:
 	elif orders.has("look"):
 		await _looks(orders.look.split("/"))
 	elif orders.has("mine"):
-		for n in int(orders.mine):
-			world.models.visit()
-			await _snap("mine_%d" % (n + 1))
+		await _mine(orders.mine)
 	elif orders.has("boat"):
 		await _boat(orders.boat)
 	elif "--ride" in OS.get_cmdline_user_args():
 		await _ride(orders.get("at", "25:2,60:0,80:3").split(","))
 	else:
 		await _places()
+
+
+## Models of our own: so many, or the ones named.
+func _mine(which: String) -> void:
+	var named: PackedStringArray = which.split(",") if not which.is_valid_int() else PackedStringArray()
+	for n in named.size() if named else int(which):
+		world.models.visit(named[n] if named else "")
+		await _snap("mine_%d" % (n + 1))
 
 
 func _places() -> void:
@@ -118,7 +136,7 @@ func _event(n: int, times: String) -> void:
 	var clock := 0.0
 	for mark in times.split(","):
 		RenderingServer.render_loop_enabled = false          # nothing to see until the next picture
-		while clock < float(mark) and stage.running.has(event):
+		while stage.running.has(event) and not (clock >= float(mark) if mark.is_valid_float() else _lies(event, stage.meshes.get(mark))):
 			world._process(0.05)
 			clock += 0.05
 			if fmod(clock, 4.0) < 0.05:
@@ -127,6 +145,11 @@ func _event(n: int, times: String) -> void:
 		await _snap("event_%d_%s" % [n, mark])
 	if stage.running.has(event):
 		stage._finish(event)
+
+
+## Whether an event has put a piece of this kind somewhere.
+func _lies(event, mesh: Mesh) -> bool:
+	return event.pieces.any(func(piece): return is_instance_valid(piece) and piece.mesh == mesh)
 
 
 ## The jet at moments of its flight, each with the view asked for.
@@ -162,4 +185,6 @@ func _snap(title: String) -> void:
 		await world.get_tree().physics_frame
 		await RenderingServer.frame_post_draw
 	world.get_viewport().get_texture().get_image().save_png("user://%s.png" % title)
-	print("shot ", title, " ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " triangles, ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " draws")
+	var view: RID = world.get_viewport().get_viewport_rid()
+	var shade := RenderingServer.viewport_get_render_info(view, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	print("shot ", title, " ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " triangles, ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " draws, ", shade, " of them for shadows")

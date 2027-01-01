@@ -9,11 +9,15 @@ const PICTURES := [BaseMaterial3D.TEXTURE_ALBEDO, BaseMaterial3D.TEXTURE_METALLI
 		BaseMaterial3D.TEXTURE_AMBIENT_OCCLUSION, BaseMaterial3D.TEXTURE_EMISSION]
 
 var parts: Array = []          # [Mesh, where it sits in the file]
+var distant: Mesh          # a plain version of the whole, for copies far off, if the file brought one
+var shade: Mesh          # what throws its shadow, if that is less to draw than what one sees
 var paints: Array[BaseMaterial3D] = []
 var tints := {}          # paint -> the colour it came with
 var faces := PackedVector3Array()          # corners of the triangles to bump into, in the file's own units
 var box := AABB()
 var triangles := 0
+var lamps: Array = []          # where its lamps hang, how strong they are and their colour, seven numbers each
+var exact := false          # whether it is known to be in metres and to stand on its own origin, turned the right way
 var shrunk := {}          # picture -> the one to use
 
 

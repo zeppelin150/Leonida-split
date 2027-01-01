@@ -5,6 +5,7 @@ const Actor := preload("res://actor.gd")
 const Crowd := preload("res://crowd.gd")
 const Fleet := preload("res://fleet.gd")
 const MOST := 90
+const SWIMMING := [12, 13, 14, 15]          # what people do in the water, or with their feet in it
 
 var meshes := {}
 var crowd := Crowd.new()
@@ -49,6 +50,8 @@ func move(delta: float) -> void:
 	crowd.start()
 	for one: Actor in actors:
 		_step(one, delta)
+		if one.person and one.host == null and not one.afloat:
+			_settle(one, delta)
 	for one: Actor in actors:
 		if one.seen and crowd.kinds.has(one.title):
 			_draw(one)
@@ -77,6 +80,16 @@ func _step(one: Actor, delta: float) -> void:
 	var before := one.at
 	one.at = one.along(one.s)
 	_steer(one, before, delta)
+
+
+## Stands people on what is really there. Their lines were drawn among stand-ins, and a finished model has steps and stones where its stand-in had none.
+func _settle(one: Actor, delta: float) -> void:
+	var off := 0.0
+	if not one.act in SWIMMING:
+		var ray := PhysicsRayQueryParameters3D.create(one.at + Vector3.UP * 1.3, one.at + Vector3.DOWN * 0.7, 1)
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		off = hit.position.y - one.at.y if hit else 0.0
+	one.lift = move_toward(one.lift, off, delta * 3.0)
 
 
 ## Speeds up, slows for bends and pulls up at the end of the line.
@@ -111,6 +124,8 @@ func _draw(one: Actor) -> void:
 
 func _place(one: Actor) -> Transform3D:
 	var where := Transform3D(Basis(Vector3.UP, one.yaw), one.at) if one.host and one.person else one.place()
+	if one.host == null:
+		where.origin.y += one.lift
 	if one.act == 13 and one.host == null:
 		where.origin.y = minf(where.origin.y, -1.25)          # up to the neck
 	return where

@@ -23,6 +23,7 @@ func _ready() -> void:
 	body.shape = form
 	body.position.y = 0.9
 	add_child(body)
+	collision_layer = 2          # so that looking for the floor under somebody never finds you
 	camera.position.y = 1.68
 	camera.fov = 72.0
 	camera.near = 0.08

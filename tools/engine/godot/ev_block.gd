@@ -180,7 +180,7 @@ func _open_side(at: Vector3) -> Vector3:
 	var space: PhysicsDirectSpaceState3D = stage.get_world_3d().direct_space_state
 	for n in 10:
 		var eye := at + Vector3(-4.2, 3.0, 3.4).rotated(Vector3.UP, n * TAU / 10.0)
-		if space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.4, eye)).is_empty() and space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at + Vector3.UP * 0.4)).is_empty():
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.4, eye, 1)).is_empty() and space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at + Vector3.UP * 0.4, 1)).is_empty():
 			return eye
 	return at + Vector3(-1.6, 6.5, 1.4)
 

@@ -137,13 +137,13 @@ func round_about(from: Vector3, to: Vector3) -> Array:
 
 func _open(from: Vector3, to: Vector3) -> bool:
 	var space: PhysicsDirectSpaceState3D = stage.get_world_3d().direct_space_state
-	return space.intersect_ray(PhysicsRayQueryParameters3D.create(from + Vector3.UP, to + Vector3.UP)).is_empty()
+	return space.intersect_ray(PhysicsRayQueryParameters3D.create(from + Vector3.UP, to + Vector3.UP, 1)).is_empty()
 
 
 ## The ground under a spot, or the spot itself where there is none to be found.
 func _foot(at: Vector3) -> Vector3:
 	var space: PhysicsDirectSpaceState3D = stage.get_world_3d().direct_space_state
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN * 6.0))
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN * 6.0, 1))
 	return hit.position if hit else at
 
 

@@ -57,6 +57,12 @@ func smash(pane: MeshInstance3D) -> Vector3:
 	return pane.position
 
 
+## Whoever looks out of the hall looks through the door, so its glass has to go first.
+func clear_door() -> void:
+	if panes[-1].visible:
+		smash(panes[-1])
+
+
 func wreck() -> void:
 	hurt = stage.hours
 	for pane in left():

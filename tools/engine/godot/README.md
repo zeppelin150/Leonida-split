@@ -12,7 +12,9 @@ python3 tools/terrain/game_models.py tools/engine/godot
 
 Then open this folder in Godot 4.5 and press F5. The `island/`, `sol/` and `leonida/` folders, `links.json` and `originals.json` are generated and not kept in git. Without `leonida/` the walkthrough runs with the two islands only.
 
-An exported build can be one file or four. `split_pack.gd` takes the ground of each island out into its own `.pck`, for places that refuse big downloads, and `packs.gd` finds those files again when the program starts.
+An exported build can be one file or four. `split_pack.gd` takes the ground of each island out into its own `.pck`, for places that refuse big downloads, and `packs.gd` finds those files again when the program starts. Islands that are made anew later can be sent without the program: `islands_pack.gd` writes them as `islands_1.pck` to `islands_3.pck`, and if all three lie beside the program they take the place of the ones in it.
+
+The people were placed among stand-ins, and a finished model has more steps, posts and planters than its stand-in. `../make_room.py` moves whoever would stand in something and bends the paths round what is in their way, the ways of the people in the events too. Palms, bins and other small things that would grow through an eave or stand in a wall go to the nearest free spot too, or are left out, and parked cars make way for a stair (`room_things.py`). All of it is written to `newer/`, which goes before the lists that came with the islands and travels inside `update.pck`. `event_places.gd` plays the story events without drawing them and writes down where everybody stands, so that `forge.py people` can tell a maker who comes to a building.
 
 | Key | |
 |---|---|
@@ -57,9 +59,11 @@ Any `.glb` in a `models` folder beside the program, named after a building, stan
 
 The first guess squares it with the lot and stands it on the ground. A file within about twice the stand-in's size is taken to be in metres; anything else is sized to the lot. With one in view, the middle mouse button gives it a quarter turn, the wheel turns it a little, Ctrl and wheel size it, Alt and wheel lift it, and the right button slides it. That goes for every copy and is kept in `models/fits.json`.
 
+Our own models come from [tools/models](../../models/README.md). They carry a mark that they were made there, so they need none of that: they stand at their true size on the spot they were drawn for, and share one folder of pictures, `models/textures`, so that two hundred houses load a brick wall once. The folder is read in the background, nearest buildings first, with a line on the screen saying how many are left. Each file also brings a plain version of itself in one piece and one material, which copies change to about 90 m off. A town of 256 cottages then takes 500 draw calls instead of 1,200 and 13 million triangles instead of 21. Windows light up at night, neon glows, water moves, each with a shader of its own; all the rest is painted with `paint.gdshader`, which has a kind for solid things, for holes, for leaves, for wire and for glass. `lanterns.gd` keeps real lights at the forty lamps nearest to you after dark. `shop_swaps.gd` handles what the islands draw thousands of times from one mesh, such as the sea rocks, the yachts and the hacienda's doors. N puts all stand-ins back to compare.
+
 [tools/engine/scan](../scan/HOW_TO_SCAN.txt) has the steps for scanning a house from a console, a script that does half of them, and `names_list.py`, which lists every name a file can have.
 
-`boot.gd` starts the program. If there is an `update.pck` beside it, the files in there replace the built-in ones, so a change to the scripts is a few kilobytes to send.
+`boot.gd` starts the program. If there is an `update.pck` beside it, the files in there replace the built-in ones, so a change to the scripts, to the lists of people and plants or to a single piece of an island (`MENDED` in `update_pack.gd`) is a few megabytes to send instead of 260. `python3 tools/engine/make_update.py OUT_DIR --godot PATH` makes one.
 
 ## The scripts
 
@@ -67,7 +71,9 @@ The first guess squares it with the lot and stands it on the ground. A file with
 
 `where.gd` finds each island's files. `stage.gd` runs the events: each `ev_*.gd` is one script of steps with waits, built on `event.gd`, with its people, cars and boats lent by `cast.gd` and its smoke and spray by `puffs.gd`. `fleet.gd` sails every boat on its timetable, `weather.gd` changes the sky and the sea, `doors.gd` opens doors, `sounds.gd` makes every sound from scratch. [docs/gta6/events.md](../../../docs/gta6/events.md) describes the events.
 
-`shots.gd` takes test pictures: run with `-- --shots` and see the top of the file.
+`model_reader.gd` reads the models folder in the background, `model_file.gd` opens a file from anywhere and `shop_file.gd` one of our own, with `shop_paints.gd` keeping the shared pictures. `lanterns.gd` moves a few dozen real lights to whichever of their lamps are nearest you. A design that stands often has other looks, `_b` and so on; which place gets which is in `newer/*_looks.json`, dealt by `../looks.py`. `street.gd` is a program of its own, a seafront with such looks side by side, made by `../street.py`.
+
+`shots.gd` takes test pictures: run with `-- --shots` and see the top of the file. `--mine=sol_villa_03` visits a model of that name.
 
 Money starts at $2,000,000 and is only for trying the doors. What you own is saved in the app's user folder.
 

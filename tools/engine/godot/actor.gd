@@ -37,6 +37,7 @@ var then := 0             # what to do on arriving
 var turn := 0.0           # turret, or anything else that turns on top
 var falling := false
 var sway := 0.0
+var lift := 0.0           # how far the floor they are on lies above or below their line
 
 
 func forward() -> Vector3:
