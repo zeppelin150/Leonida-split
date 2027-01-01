@@ -73,7 +73,8 @@ Decision, 30 December 2026: **Cayo Hueso goes into the game first**, because mos
 - [ ] The bridge that joins the Overseas Highway to Leonida's own Keys (3.0 km)
 - [ ] More events, places to own and buildings to walk into on Islas del Sol (Isla Rosa's midrises can already be walked)
 - [ ] Player script for the events: what you can do about them and what they pay
-- [ ] One finished Old Town block through the Rodin pipeline, to measure cost per block
+- [x] Finished models for the 302 designs that are ours, built as code in headless Blender instead of Rodin (`docs/gta6/models.md`, `tools/models/`)
+- [x] Other looks for the 76 designs that stand most often, dealt out so that twins stand far apart (`tools/models/designs/variants.py`, `tools/engine/looks.py`)
 - [x] Real sizes and companion pieces for the game buildings and docks Cayo Hueso points at; every lot refitted; the plants and props that turned out the wrong size swapped (`docs/gta6/assets.md`)
 - [ ] The definition file each of those models needs, named in our map files
 - [ ] Collision for the game's buildings we place, which don't bring their own
@@ -84,5 +85,5 @@ Decision, 30 December 2026: **Cayo Hueso goes into the game first**, because mos
 - [ ] An editor for our own island on top of the walkthrough: pick, move, copy and delete objects, with hand edits kept apart from the generated ones
 - [ ] RAGE map files for what is ours on Cayo Hueso: ground in 120 m tiles, and models as they get finished (`docs/gta6/testing-in-rage.md`)
 - [ ] Grow the water grid to reach both islands, and test whether land outside the pause map's 20 km box needs a runtime patch at all (PC release)
-- [ ] Game-ready Blender stage after the Rodin pipeline (LODs, collision, materials, vertex colours, archetypes)
+- [ ] The last step for RAGE: our far versions as `_lod` models, collision with surface names, archetypes
 - [ ] Navmesh compiler: collision → Recast → RAGE tiles

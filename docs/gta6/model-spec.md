@@ -2,7 +2,7 @@
 
 Cayo Hueso is mostly the game's own models, and what those need is in [assets.md](assets.md#map-models). This page is for the rest: 122 designs on Cayo Hueso, 30 of them landmarks, and about 200 on Islas del Sol.
 
-How Rockstar's own buildings are put together, going by the published format notes and the public list of model names, and what that means for our kit and the Rodin pipeline. Written 30 December 2026. No game files were opened for it.
+How Rockstar's own buildings are put together, going by the published format notes and the public list of model names, and what that means for our kit and the Rodin pipeline. Written 30 December 2026. No game files were opened for it. The next day we chose to build everything with our own kit, landmarks included; [models.md](models.md) says how that went.
 
 ## The short version
 

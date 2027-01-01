@@ -6,7 +6,7 @@
 
 | | Buildings | What it means |
 |---|---|---|
-| Bespoke | 301 | Ours to make: 30 real Key West buildings, modeled in Rodin from photos one by one, and about 270 others built from 61 designs of our own, such as the raised homes, the bases, the bank and the hacienda |
+| Bespoke | 301 | Ours to make ([models.md](models.md)): 30 real Key West buildings, modeled one by one from photos, and about 270 others built from 61 designs of our own, such as the raised homes, the bases, the bank and the hacienda |
 | Kitbash | 434 | A few plain shells per type, varied with paint, signs, awnings, shutters, air conditioners and yard clutter |
 | Repeated | 877 | The same house or trailer again with a new color and yard |
 | Reuse | 126 | A finished one-off already in the game, such as the hospital or the airport terminal, plus small pieces such as guard towers and fuel tanks |
@@ -56,12 +56,11 @@ Each stands within about 55 m of its real position on our squeezed map, except t
 
 Sources: [National Register listings for Monroe County](https://en.wikipedia.org/wiki/National_Register_of_Historic_Places_listings_in_Monroe_County,_Florida) (coordinates), [East Martello nomination](https://npgallery.nps.gov/GetAsset/18683f7d-31ac-437a-b85b-ed56140829d7) (tower measurements), [APA on Duval Street](https://planning.org/greatplaces/streets/2012/duvalstreet.htm), [Stephen Travels](https://stephentravels.com/top5/buildings-in-key-west-florida/), [US Coast Guard on the lighthouse](https://www.history.uscg.mil/Browse-by-Topic/Assets/Land/All/Article/1955710/key-west-lighthouse/).
 
-## Making one in Rodin
+## Making one
 
-1. Collect front, both sides, back and a high view. Rodin guesses at any side it can't see. The [National Register photo set](https://npgallery.nps.gov/pdfhost/docs/NRHP/Photos/83001430.pdf) has 63 elevation photos of the district.
-2. Even light, no hard shadows, no people or cars, one building per picture.
-3. Generate a quad mesh, scale it to the size above, and put the origin at the middle of the base with the front facing +Y.
-4. Name it after the `model` field in `landmarks.py`, for example `cayo_old_costume_house`. It then replaces its purple block in Blender.
-5. Rodin's mesh is a source model. It still needs the game-ready stage in [map-expansion.md](map-expansion.md): lower detail levels, collision and a budget.
+They are built with the same workshop and the same parts as our houses ([models.md](models.md)), not generated in Rodin as first planned.
 
-Start with the Custom House. It is the largest landmark on the harbor, it is plain brick, and it is well photographed.
+1. Collect front, both sides, back and a high view. The [National Register photo set](https://npgallery.nps.gov/pdfhost/docs/NRHP/Photos/83001430.pdf) has 63 elevation photos of the district. What a photo doesn't show is ours to invent, in keeping with the rest.
+2. Keep the size in the table, since the lot is laid out for it, and put the origin at the middle of the base with the front facing +Y.
+3. Use the shared walls, windows and roofs, and write only what the building alone has: the arches of the Custom House, the round tower of the Southernmost House.
+4. Name it after the `model` field in `landmarks.py`, for example `cayo_old_costume_house`. It then replaces its purple block.

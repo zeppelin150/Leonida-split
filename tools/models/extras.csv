@@ -1,0 +1,18 @@
+model,family,wide_m,deep_m,high_m,copies,name
+cayo_hacienda_door_01,door_leaf,1.8,0.1,3.8,12,One leaf of the hacienda's blue doors
+cayo_banco_guardia_front_01,bank_front,18,20,11,1,"Banco Guardia, the street front"
+cayo_banco_guardia_front_02,bank_front,18,20,11,1,"Banco Guardia, the front after the shooting"
+cayo_banco_guardia_window_01,bank_pane,3.1,0.1,3.5,4,"Banco Guardia, one street window"
+cayo_banco_guardia_door_01,bank_door,2.2,0.1,3.2,1,"Banco Guardia, the glass doors"
+cayo_flat_door_01,flat_door,1.1,0.1,2.1,1,"A flat's front door, for the raid"
+cayo_flat_door_02,flat_door,1.1,0.1,2.1,1,"The stash house's steel door"
+cayo_flat_door_03,flat_door,1.1,0.1,2.1,1,"The pickpockets' front door"
+cayo_narco_sub_01,narco_sub,2.6,16,2.4,1,The smugglers' submarine
+cayo_wreck_jet_419_01,wreck_jumbo,60,68,16,1,The wreck of Flight 419
+cayo_life_raft_01,liferaft,3.6,3.6,1.5,1,Life raft
+cayo_jet_escape_slide_01,slide,2.2,9,0.5,1,The jet's escape slide
+cayo_fishing_board_01,surfboard,0.75,3.0,0.12,1,"Fishing board, after the shark"
+cayo_fishing_board_02,surfboard,0.75,3.0,0.12,1,"Fishing board, before the shark"
+cayo_wallet_pile_01,wallets,0.8,0.8,0.2,1,A heap of stolen wallets
+cayo_window_glass_01,shards,3.4,3,0.1,1,Broken window glass
+cayo_yacht_burnt_01,yacht_burnt,6.2,27,9,1,The white yacht after the fire

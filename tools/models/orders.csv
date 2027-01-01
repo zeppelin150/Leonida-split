@@ -1,0 +1,303 @@
+model,family,wide_m,deep_m,high_m,copies,name
+cayo_sea_rock_01,sea_rock,2.2,1.9,0.8,4949,
+sol_clapboard_cottage_01,island_cottage,7.5,9,5,65,
+sol_clapboard_cottage_02,island_cottage,7.5,9,5,66,
+sol_clapboard_cottage_03,island_cottage,7.5,9,5,65,
+sol_clapboard_cottage_04,island_cottage,7.5,9,5,65,
+sol_clapboard_cottage_05,island_cottage,7.5,9,5,66,
+sol_clapboard_cottage_06,island_cottage,7.5,9,5,65,
+sol_clapboard_cottage_07,island_cottage,7.5,9,5,65,
+sol_clapboard_cottage_08,island_cottage,7.5,9,5,66,
+sol_clapboard_cottage_09,island_cottage,7.5,9,5,65,
+sol_clapboard_cottage_10,island_cottage,7.5,9,5,66,
+sol_clapboard_house_01,island_house,11,12,6.6,46,
+sol_clapboard_house_02,island_house,11,12,6.6,47,
+sol_clapboard_house_03,island_house,11,12,6.6,46,
+sol_clapboard_house_04,island_house,11,12,6.6,46,
+sol_clapboard_house_05,island_house,11,12,6.6,47,
+sol_clapboard_house_06,island_house,11,12,6.6,46,
+sol_clapboard_house_07,island_house,11,12,6.6,46,
+sol_clapboard_house_08,island_house,11,12,6.6,47,
+sol_clapboard_house_09,island_house,11,12,6.6,46,
+sol_clapboard_house_10,island_house,11,12,6.6,46,
+sol_clapboard_house_11,island_house,11,12,6.6,47,
+sol_clapboard_house_12,island_house,11,12,6.6,47,
+sol_arcade_shop_01,island_shop,10,14,9,41,
+sol_arcade_shop_02,island_shop,10,14,9,41,
+sol_arcade_shop_03,island_shop,10,14,9,41,
+sol_arcade_shop_04,island_shop,10,14,9,41,
+sol_arcade_shop_05,island_shop,10,14,9,41,
+sol_arcade_shop_06,island_shop,10,14,9,41,
+sol_arcade_shop_07,island_shop,10,14,9,40,
+sol_arcade_shop_08,island_shop,10,14,9,41,
+sol_arcade_shop_09,island_shop,10,14,9,41,
+sol_arcade_shop_10,island_shop,10,14,9,41,
+sol_villa_01,island_villa,20,24,9.5,20,
+sol_villa_02,island_villa,20,24,9.5,21,
+sol_villa_03,island_villa,20,24,9.5,20,
+sol_villa_04,island_villa,20,24,9.5,21,
+sol_villa_05,island_villa,20,24,9.5,21,
+sol_villa_06,island_villa,20,24,9.5,21,
+sol_villa_07,island_villa,20,24,9.5,21,
+sol_villa_08,island_villa,20,24,9.5,20,
+sol_secreto_boat_trap_01,boat_trap,3.2,3.2,3.4,130,
+sol_sea_cliff_01,sea_cliff,15,7,11,31,
+sol_sea_cliff_02,sea_cliff,15,7,11,31,
+sol_sea_cliff_03,sea_cliff,15,7,11,31,
+sol_sea_cliff_04,sea_cliff,15,7,11,31,
+sol_arcade_row_01,island_row,28,14,9.5,15,
+sol_arcade_row_02,island_row,28,14,9.5,14,
+sol_arcade_row_03,island_row,28,14,9.5,15,
+sol_arcade_row_04,island_row,28,14,9.5,15,
+sol_arcade_row_05,island_row,28,14,9.5,15,
+sol_arcade_row_06,island_row,28,14,9.5,14,
+sol_arcade_row_07,island_row,28,14,9.5,14,
+sol_arcade_row_08,island_row,28,14,9.5,15,
+sol_secreto_boom_01,boom,12,2,2,113,
+cayo_ls_raised_home_01,raised_home,8,12,8,25,
+cayo_ls_raised_home_02,raised_home,8,12,8,25,
+cayo_ls_raised_home_03,raised_home,8,12,8,25,
+cayo_ls_raised_home_04,raised_home,8,12,8,25,
+sol_secreto_rock_armour_01,rock_armour,12,8,3,93,
+sol_wooden_skiff_01,skiff,1.7,6.4,1.0,14,
+sol_wooden_skiff_02,skiff,1.7,6.4,1.0,15,
+sol_wooden_skiff_03,skiff,1.7,6.4,1.0,14,
+sol_wooden_skiff_04,skiff,1.7,6.4,1.0,14,
+sol_wooden_skiff_05,skiff,1.7,6.4,1.0,14,
+sol_wooden_skiff_06,skiff,1.7,6.4,1.0,14,
+cayo_tiled_planter_01,planter,1.5,1.5,1.45,74,
+cayo_yacht_01,yacht,6.2,27,9,27,
+cayo_yacht_02,yacht,6.2,27,9,24,
+cayo_storage_units_01,storage_units,34,9,3.4,25,
+cayo_storage_units_02,storage_units,34,9,3.4,24,
+sol_washing_line_01,wash_line,6.4,2.0,2.1,16,
+sol_washing_line_02,wash_line,6.4,2.0,2.1,16,
+sol_washing_line_03,wash_line,6.4,2.0,2.1,16,
+sol_cook_shed_01,cook_shed,4.4,3.4,2.7,14,
+sol_cook_shed_02,cook_shed,4.4,3.4,2.7,15,
+sol_cook_shed_03,cook_shed,4.4,3.4,2.7,14,
+sol_pearl_diver_house_01,pearl_house,8.6,9.4,7.4,4,
+sol_pearl_diver_house_02,pearl_house,8.6,9.4,7.4,5,
+sol_pearl_diver_house_03,pearl_house,8.6,9.4,7.4,4,
+sol_pearl_diver_house_04,pearl_house,8.6,9.4,7.4,4,
+sol_pearl_diver_house_05,pearl_house,8.6,9.4,7.4,5,
+sol_pearl_diver_house_06,pearl_house,8.6,9.4,7.4,6,
+sol_pearl_diver_house_07,pearl_house,8.6,9.4,7.4,5,
+sol_pearl_diver_house_08,pearl_house,8.6,9.4,7.4,4,
+cayo_lobster_boat_01,lobster_boat,3.8,11.5,5,34,
+cayo_shrimp_boat_01,shrimp_boat,6,19,12,33,
+cayo_birdman_s_house,unique,16,14,11,1,Birdman's House
+cayo_blue_purgatory,unique,18,16,7,1,Blue Purgatory
+cayo_captain_terry_s,unique,13,20,6,1,Captain Terry's
+cayo_casa_marea,unique,74,28,18,1,Casa Marea
+cayo_cayo_hueso_light,unique,8,8,22,1,Cayo Hueso Light
+cayo_cigar_baron_s_house,unique,22,20,10,1,Cigar Baron's House
+cayo_fort_east_martini,unique,40,40,11,1,Fort East Martini
+cayo_fort_west_martini,unique,36,28,5,1,Fort West Martini
+cayo_fort_zachary,unique,76,46,9,1,Fort Zachary
+cayo_haggerty_mansion,unique,22,18,12,1,Haggerty Mansion
+cayo_hotel_la_caracola,unique,42,28,26,1,Hotel La Caracola
+cayo_instituto_san_marcos,unique,18,32,13,1,Instituto San Marcos
+cayo_keeper_s_house,unique,15,12,7,1,Keeper's House
+cayo_little_off_white_house,unique,32,15,9,1,Little Off-White House
+cayo_millionaire_s_house,unique,20,18,13,1,Millionaire's House
+cayo_old_coast_guard_offices,unique,30,13,10,1,Old Coast Guard Offices
+cayo_old_costume_house,unique,38,24,22,1,Old Costume House
+cayo_our_lady_of_the_reef,unique,20,42,24,1,Our Lady of the Reef
+cayo_second_national_bank,unique,18,18,11,1,Second National Bank
+cayo_soggy_joe_s,unique,22,22,9,1,Soggy Joe's
+cayo_southernmost_ish_house,unique,20,18,14,1,Southernmost-ish House
+cayo_southernmost_ish_point,unique,3,3,4,1,Southernmost-ish Point
+cayo_st_saul_s,unique,20,34,20,1,St. Saul's
+cayo_the_armory,unique,20,30,10,1,The Armory
+cayo_the_green_parakeet,unique,14,16,7,1,The Green Parakeet
+cayo_the_oldish_house,unique,9,13,6,1,The Oldish House
+cayo_the_stranded,unique,16,32,12,1,The Stranded
+cayo_turtle_cannery,unique,26,16,6,1,Turtle Cannery
+cayo_wreckers_lookout,unique,20,16,20,1,Wreckers' Lookout
+cayo_writer_s_house,unique,18,16,10,1,Writer's House
+cayo_mega_yacht_01,mega_yacht,9.5,48,15,28,
+sol_fry_shack_01,fry_shack,8,8,4.6,4,Fish fry
+sol_fry_shack_02,fry_shack,8,8,4.6,4,
+sol_fry_shack_03,fry_shack,8,8,4.6,3,
+sol_fry_shack_04,fry_shack,8,8,4.6,3,
+sol_fry_shack_05,fry_shack,8,8,4.6,3,
+sol_fry_shack_06,fry_shack,8,8,4.6,3,
+sol_fry_shack_07,fry_shack,8,8,4.6,3,
+sol_fry_shack_08,fry_shack,8,8,4.6,3,
+sol_market_stall_01,stall,3.0,2.4,2.4,4,
+sol_market_stall_02,stall,3.0,2.4,2.4,4,
+sol_market_stall_03,stall,3.0,2.4,2.4,4,
+sol_market_stall_04,stall,3.0,2.4,2.4,4,
+sol_market_stall_05,stall,3.0,2.4,2.4,5,
+sol_market_stall_06,stall,3.0,2.4,2.4,5,
+sol_offshore_office_01,bank_block,20,18,16,6,
+sol_offshore_office_02,bank_block,20,18,16,6,
+sol_offshore_office_03,bank_block,20,18,16,6,
+sol_offshore_office_04,bank_block,20,18,16,6,
+cayo_pontoon_party_01,party_boat,3.2,9,3,8,
+cayo_pontoon_party_02,party_boat,3.2,9,3,12,
+cayo_ls_block_duplex_01,duplex,16,10,4.2,4,
+cayo_ls_block_duplex_02,duplex,16,10,4.2,3,
+cayo_ls_block_duplex_03,duplex,16,10,4.2,4,
+cayo_ls_block_duplex_04,duplex,16,10,4.2,3,
+sol_gun_truck_01,gun_truck,1.95,5.4,2.6,3,Gun truck
+sol_gun_truck_02,gun_truck,1.95,5.4,2.6,3,Gun truck
+sol_gun_truck_03,gun_truck,1.95,5.4,2.6,3,Gun truck
+sol_gun_truck_04,gun_truck,1.95,5.4,2.6,3,Gun truck
+cayo_truck_yard_01,truck_yard,30,20,3,10,
+cayo_strip_shops_01,strip_shops,25,13,5,3,
+cayo_strip_shops_02,strip_shops,25,13,5,3,
+cayo_strip_shops_03,strip_shops,25,13,5,3,
+cayo_airport_jet_bridge_01,air_bridge,3.6,13,5.6,8,
+sol_barricade_01,barricade,11,4.8,1.6,1,
+sol_barricade_02,barricade,11,4.8,1.6,2,
+sol_barricade_03,barricade,11,4.8,1.6,1,
+sol_barricade_04,barricade,11,4.8,1.6,1,
+sol_barricade_05,barricade,11,4.8,1.6,2,
+sol_barricade_06,barricade,11,4.8,1.6,1,
+sol_beach_club_01,beach_club,28,20,8,2,Ola Azul
+sol_beach_club_02,beach_club,28,20,8,3,La Concha
+sol_beach_club_03,beach_club,28,20,8,3,Playa Papi
+sol_overwater_villa_01,bungalow,10,13,8,2,Villa over the water
+sol_overwater_villa_02,bungalow,10,13,8,2,
+sol_overwater_villa_03,bungalow,10,13,8,2,
+sol_overwater_villa_04,bungalow,10,13,8,1,
+sol_overwater_villa_05,bungalow,10,13,8,1,
+cayo_coffee_stand_01,coffee_stand,4.2,3.2,3.4,4,Café con Conch
+cayo_coffee_stand_02,coffee_stand,4.2,3.2,3.4,4,Café con Conch
+cayo_container_yard_01,container_yard,30,22,6,5,Container yard
+cayo_container_yard_02,container_yard,30,22,6,3,Freight yard
+sol_fort_stair_01,fort_stair,1.6,4.2,2.9,8,
+sol_white_flag_01,white_flag,1.6,0.3,4.6,8,
+cayo_mw_barracks_01,barracks,30,11,7,7,
+cayo_cruise_pier_01,cruise_pier,14,62,3,7,Muelle de Cruceros
+cayo_dive_boat_01,dive_boat,4,13,5.4,7,
+cayo_dive_buoy_01,dive_buoy,1.2,1.2,2.6,7,Dive site: Sandy Key reef
+sol_golf_green_01,golf_green,24,20,3,2,Hole 1
+sol_golf_green_02,golf_green,24,20,3,2,Hole 2
+sol_golf_green_03,golf_green,24,20,3,2,Hole 3
+sol_offshore_bank_01,bank_tower,22,20,26,2,
+sol_offshore_bank_02,bank_tower,22,20,26,1,
+sol_offshore_bank_03,bank_tower,22,20,26,1,
+sol_offshore_bank_04,bank_tower,22,20,26,1,
+sol_conch_stand_01,conch_stand,3.6,3.2,3,2,Conch stand
+sol_conch_stand_02,conch_stand,3.6,3.2,3,1,Conch stand
+sol_conch_stand_03,conch_stand,3.6,3.2,3,1,Conch stand
+sol_conch_stand_04,conch_stand,3.6,3.2,3,1,Conch stand
+cayo_fuel_farm_01,fuel_farm,46,34,11,5,Tank farm
+sol_pearl_raft_01,pearl_raft,8,6.4,3.4,2,Pearl raft
+sol_pearl_raft_02,pearl_raft,8,6.4,3.4,2,Pearl raft
+sol_pearl_raft_03,pearl_raft,8,6.4,3.4,1,Pearl raft
+cayo_raised_shop_01,raised_shop,13,14,7.5,3,
+cayo_raised_shop_02,raised_shop,13,14,7.5,2,
+sol_roof_plank_01,roof_plank,1.1,7.0,0.1,5,
+sol_salt_heap_01,salt_heap,6,6,2.6,3,
+sol_salt_heap_02,salt_heap,6,6,2.6,2,
+sol_alarm_post_01,alarm_post,1.2,0.7,6,4,"Alarm, gate"
+cayo_hacienda_parterre_01,parterre,24,17,2,4,
+cayo_reef_light_01,reef_light,16,16,38,2,Overseas Reef Light
+cayo_reef_light_02,reef_light,16,16,38,2,Sandy Key Light
+sol_toll_post_01,toll_post,8.6,4.2,2.9,1,Toll
+sol_toll_post_02,toll_post,8.6,4.2,2.9,1,Toll
+sol_toll_post_03,toll_post,8.6,4.2,2.9,1,Toll
+sol_toll_post_04,toll_post,8.6,4.2,2.9,1,Toll
+cayo_container_ship_aft_01,container_aft,32,240,52,3,
+cayo_container_ship_fwd_01,container_fwd,40,300,62,3,
+cayo_feeder_ship_fwd_01,feeder_fwd,20,118,30,3,
+sol_field_tent_01,field_tent,5.4,8.4,3.0,3,
+cayo_food_truck_01,food_truck,6.6,2.6,3.2,3,
+cayo_hacienda_helipad_01,helipad,20,20,0.3,3,Helipad
+sol_latrines_01,latrines,8.75,1.5,2.5,2,
+sol_latrines_02,latrines,8.75,1.5,2.5,1,
+sol_parliament_01,parliament,26,14,12,1,Parliament
+sol_parliament_02,parliament,26,14,12,1,The Senate
+sol_parliament_03,parliament,26,14,12,1,The Law Courts
+cayo_ls_empty_slab_01,slab,5,14,0.4,3,
+sol_smokehouse_01,smokehouse,7,6,6.4,1,Smokehouse
+sol_smokehouse_02,smokehouse,7,6,6.4,1,
+sol_smokehouse_03,smokehouse,7,6,6.4,1,
+cayo_mw_armory_01,armory,20,12,5,2,
+cayo_mw_course_hurdles_01,course_hurdles,6,9,1.1,2,
+cayo_mw_course_tyres_01,course_tyres,4,6,0.4,2,
+cayo_mw_course_wall_01,course_wall,6,1.4,2.8,2,
+cayo_airport_canopy_01,drop_off,64,5,5,2,
+cayo_float_bar_01,float_bar,7,7,4.6,2,Floating bar
+sol_food_point_01,food_point,8,9,3.3,2,Soup kitchen
+cayo_hacienda_footbridge_01,footbridge,3,17,2.2,2,
+sol_government_house_01,gov_house,38,24,15,2,Government House
+sol_guard_post_01,guard_post,15,8.4,3.8,1,North barracks
+sol_guard_post_02,guard_post,15,8.4,3.8,1,South barracks
+cayo_gym_01,gym,26,20,8,2,Iron Conch Gym
+sol_lagoon_pool_01,lagoon_pool,64,44,1,1,Lagoon pool
+sol_lagoon_pool_02,lagoon_pool,64,44,1,1,Adults' pool
+cayo_mw_mess_hall_01,mess_hall,26,13,6,2,
+sol_pig_shelter_01,pig_shelter,7,5,3,2,Flamingo lookout
+cayo_hacienda_pool_01,pool_terrace,24,17,3,2,Pool
+sol_resort_wing_01,resort_wing,84,24,30,1,"Palacio del Sol, garden wing"
+sol_resort_wing_02,resort_wing,84,24,30,1,"Palacio del Sol, ocean wing"
+cayo_mw_range_side_01,side_berm,66,4,2.4,2,
+cayo_airport_terminal_01,terminal,84,24,13,2,Islas del Sol International
+cayo_wreck_freighter_01,wreck_freighter,13,72,14,2,The Vandenbilt
+cayo_wreck_narco_sub_01,wreck_narco_sub,6,17,3,2,Narco sub
+sol_ammo_store_01,ammo_store,10,8,3.4,1,Ammunition
+cayo_blue_hole_03,back_door,46,46,31,1,The Back Door
+cayo_banco_guardia_01,bank,18,20,11,1,Banco Guardia
+cayo_mw_range_berm_01,berm,44,9,4.5,1,
+cayo_blue_hole_01,blue_hole,150,150,119,1,The Blue Hole
+sol_candy_light_01,candy_light,14,16,35,1,Candy Light
+sol_casino_01,casino,72,54,26,1,Casino Monte Sol
+sol_cathedral_01,cathedral,26,48,32,1,Catedral de los Náufragos
+cayo_compass_rose_01,compass_rose,16,16,0.13,1,Compass rose
+sol_conch_hill_01,conch_hill,22,22,6,1,Conch hill
+sol_concrete_ship_01,concrete_wreck,15,86,14,1,The Sapphire Hope
+cayo_mw_course_beams_01,course_beams,6,8,1,1,
+cayo_mw_course_crawl_01,course_crawl,6,10,0.8,1,
+cayo_mw_course_net_01,course_net,6,5,6,1,
+cayo_mw_course_pipes_01,course_pipes,5,5,1.2,1,
+cayo_mw_course_ropes_01,course_ropes,8,2,6,1,
+sol_cruise_hall_01,cruise_hall,66,24,15,1,Cruise hall
+cayo_coastguard_cutter_01,cutter,9.5,52,17,1,
+cayo_dance_floor_01,dance_floor,16,16,5,1,
+cayo_dj_stage_01,dj_stage,11,6,5.5,1,Sunset party
+cayo_blue_hole_02,el_ojo,100,280,76,1,El Ojo
+cayo_mango_stand_01,farm_stand,9,7,4,1,
+sol_fort_breach_01,fort_breach,12,2.8,4.8,1,
+sol_fort_gate_01,fort_gate,13,1.6,6.6,1,The gate
+sol_fort_01,fort_sol,46,66,13,1,Fuerte San Telmo
+sol_golf_club_01,golf_club,42,26,11,1,Palm Grove Golf Club
+sol_grand_hotel_01,grand_hotel,92,38,36,1,El Colonial
+sol_swim_in_cave_01,grotto,56,46,13,1,La Linterna
+cayo_grow_room_01,grow_room,24,18,3.6,1,Grow room
+cayo_hacienda_guest_01,guest_house,18,13,6.4,1,"Hacienda Tapia, guest house"
+cayo_hacienda_01,hacienda,46,40,14.8,1,Hacienda Tapia
+cayo_hideout_trailer_01,hideout,5,14,4,1,The pickpockets' trailer
+cayo_home_conch_01,home_conch,13,19,9.6,1,The Conch House
+cayo_home_modern_01,home_modern,21,19,7,1,Casa Salina
+sol_jetty_light_01,jetty_light,3,3,8,1,Harbor light
+sol_junkanoo_hall_01,junkanoo_hall,30,20,10,1,
+sol_libertador_statue_01,libertador,5,5,8,1,The Liberator
+cayo_hacienda_loggia_01,loggia,10,5,5.4,1,The sunset pavilion
+cayo_hacienda_pier_01,manor_pier,5,62,5,1,
+cayo_mile_end_pier_01,mile_pier,30.0,158.0,8,1,Mile End Pier
+cayo_hacienda_moat_01,moat,168,256,7,1,
+cayo_cg_ops_center_01,ops_center,24,15,11,1,
+cayo_owned_warehouse_01,owned_warehouse,26,20,8,1,Dry Storage Co.
+sol_pearl_office_01,pearl_office,14,10,5.4,1,La Perlería
+cayo_ls_raised_flats_raid_01,raid_flats,36,14,13,1,Raised flats
+cayo_ls_raised_flats_02,raised_flats,36,14,13,1,
+cayo_mw_range_shelter_01,range_shelter,36,6,4,1,
+cayo_hacienda_basin_01,reflecting_pool,13,4.8,1.8,1,
+sol_rock_bridge_01,rock_window,34,40,10.4,1,La Ventana
+sol_rum_distillery_01,rum_house,38,26,14,1,
+sol_school_01,school,44,12,7.9,1,Escuela de La Cancha
+cayo_drowned_governor_01,sea_statue,4.4,4.4,7.4,1,The Drowned Governor
+cayo_stash_house_01,stash_house,12,17,8.6,1,Stash house
+sol_stone_road_01,stone_road,18,92,1,1,The Stone Road
+sol_straw_market_01,straw_market,54,26,11,1,Mercado de Paja
+sol_palacio_del_sol_01,sun_palace,196,62,82,1,Palacio del Sol
+sol_sunk_cargo_plane_01,sunk_plane,33,25,7,1,The late delivery
+sol_tide_pools_01,tide_pools,40,24,2.4,1,Los Baños
+cayo_mile_end_bar_01,tier_bar,18,18,10.4,1,The Tin Pagoda
+sol_water_temple_01,water_temple,46,46,24,1,Templo del Agua
+sol_water_tower_01,water_tower,11,11,38,1,Water tower

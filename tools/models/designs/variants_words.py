@@ -1,0 +1,56 @@
+"""What the signs of the variants say: for each what its model has, and what stands there instead. A bar | parts two of them. Every name is made up."""
+
+
+def _said(text):
+    return dict(pair.split(" > ") for pair in text.split(" | "))
+
+
+WORDS = {name: _said(text) for name, text in {
+    "sol_arcade_shop_01_b": "LA BODEGA > LA ALACENA | 1874 > 1902 | TORMENTÍN > BARLOVENTO",
+    "sol_arcade_shop_01_c": "LA BODEGA > EL TONEL | 1874 > 1888 | TORMENTÍN > SOTAVENTO",
+    "sol_arcade_shop_02_b": "PALMA Y PAJA > ALA ANCHA",
+    "sol_arcade_shop_02_c": "PALMA Y PAJA > EL JIPIJAPA",
+    "sol_arcade_shop_03_b": "¿QUÉ HORA ES? > LLEGAS TARDE | La que diga > como siempre | ALMIRANTE > COMODORO",
+    "sol_arcade_shop_03_c": "¿QUÉ HORA ES? > TIC · TAC | La que diga > sin prisa | ALMIRANTE > CAPITÁN",
+    "sol_arcade_shop_04_b": "EL MARLÍN ZURDO > EL PEZ VELA | MARTES DE > JUEVES DE | ZURDOS > DOMINÓ | left-handers half price > losers buy the round",
+    "sol_arcade_shop_04_c": "EL MARLÍN ZURDO > EL AGUJÓN | MARTES DE > LUNES DE | ZURDOS > RESACA | left-handers half price > soup is on the house",
+    "sol_arcade_shop_05_b": "Doña Inés > San Telmo | desde 1891 > desde 1908 | 1891 > 1908",
+    "sol_arcade_shop_05_c": "Doña Inés > La Milagrosa | desde 1891 > desde 1923 | 1891 > 1923",
+    "sol_arcade_shop_06_b": "EL DEDAL > LA AGUJA | EL DEDAL · SASTRERÍA > LA AGUJA · SASTRERÍA | desde 1926 > desde 1911",
+    "sol_arcade_shop_06_c": "EL DEDAL > EL OJAL | EL DEDAL · SASTRERÍA > EL OJAL · SASTRERÍA | desde 1926 > desde 1938",
+    "sol_arcade_shop_07_b": "CAFÉ TÍA REMEDIOS > CAFÉ PRIMO HILARIO",
+    "sol_arcade_shop_07_c": "CAFÉ TÍA REMEDIOS > CAFÉ LA COMADRE",
+    "sol_arcade_shop_08_b": "DOS TANQUES > FONDO AZUL | 1960 > 1948 | 1919 > 1906 | 1846 > 1831",
+    "sol_arcade_shop_08_c": "DOS TANQUES > AGUA CLARA | 1960 > 1965 | 1919 > 1926 | 1846 > 1870",
+    "sol_arcade_shop_09_b": "LA SUERTE > EL PREMIO | LA SUERTE ESTÁ AQUÍ > HOY TE TOCA A TI",
+    "sol_arcade_shop_09_c": "LA SUERTE > EL TRÉBOL | LA SUERTE ESTÁ AQUÍ > ALGUIEN TIENE QUE GANAR",
+    "sol_arcade_shop_10_b": "LINO Y JAZMÍN > HILO Y AZAHAR | JAZMÍN > AZAHAR",
+    "sol_arcade_shop_10_c": "LINO Y JAZMÍN > SEDA Y SAL | JAZMÍN > LAVANDA",
+    "sol_arcade_row_01_b": "EL ANZUELO > EL SEÑUELO | MONTE DE PIEDAD > CASA DE EMPEÑOS | EFECTOS NAVALES > TODO PARA EL MAR | 1798 > 1812",
+    "sol_arcade_row_02_b": "POLO SUR > TRES GRADOS | Relámpago > Al instante | LA GOTERA > MAREA BAJA | AQUÍ LLUEVE ADENTRO > NADIE SALE SECO | DESDE 1951 > DESDE 1946",
+    "sol_arcade_row_03_b": "EL ÚLTIMO PELÍCANO > LA ISLA DE NADIE | EL ÚLTIMO PELÍCANO  9:30 > LA ISLA DE NADIE  9:30 | LA NOVIA DEL HURACÁN > EL CAPITÁN DUERME"
+                           " | FARO SIN DUEÑO > MAR DE FONDO",
+    "sol_arcade_row_04_b": "BURBUJA > ESPUMA | NAVAJA > TIJERAS | 1821 > 1837",
+    "sol_arcade_row_05_b": "PUROS DON HUMO > PUROS DON BRASA | EL TRONO > LA SIESTA | 1866 > 1873",
+    "sol_arcade_row_06_b": "DR. MUELAS > DR. CARIES | LA FE CIEGA > LA BUENA FE | TRES CALAMARES > DOS LANGOSTAS",
+    "sol_arcade_row_07_b": "TACÓN Y SUELA > PASO FIRME | LOS PERIQUITOS > LOS FLAMENCOS | ÓRBITA > COMETA | 1834 > 1829",
+    "sol_arcade_row_08_b": "CASA NÁCAR > CASA OSTRA | CARACOLA > LA ESPIGA | DESDE 1920 > DESDE 1933",
+    "cayo_lobster_boat_01_b": "MISS CORAL > SALT LICK | LN 2280 > LN 3174",
+    "cayo_lobster_boat_01_c": "MISS CORAL > EX WIFE | LN 2280 > LN 0962",
+    "cayo_lobster_boat_01_d": "MISS CORAL > DOLORES II | LN 2280 > LN 4415",
+    "cayo_shrimp_boat_01_b": "DOÑA MERCEDES > NIGHT SHIFT | LN 771 SH > LN 318 SH",
+    "cayo_shrimp_boat_01_c": "DOÑA MERCEDES > SANTA PRISA | LN 771 SH > LN 604 SH",
+    "cayo_yacht_01_b": "NO REFUNDS > PAID IN FULL",
+    "cayo_yacht_02_b": "DOÑA PACIENCIA > MANGO SEASON",
+    "cayo_mega_yacht_01_b": "FORCE MAJEURE > PLAUSIBLE",
+    "cayo_storage_units_01_b": "STOWAWAY > SPARE ROOM | THE LOW TIDES > THE RIP TIDES | LOW TIDES > RIP TIDES",
+    "cayo_storage_units_02_b": "LOCK & LEAVE > STASH & DASH | NO EXCUSES > NO SLEEPING",
+    "cayo_ls_raised_home_01_b": "418 > 422 | STONE CRAB > LIVE SHRIMP",
+    "cayo_ls_raised_home_01_c": "418 > 407 | STONE CRAB > KEY LIMES",
+    "cayo_ls_raised_home_02_b": "77 > 81",
+    "cayo_ls_raised_home_02_c": "77 > 64",
+    "cayo_ls_raised_home_03_b": "91 > 95",
+    "cayo_ls_raised_home_03_c": "91 > 88",
+    "cayo_ls_raised_home_04_b": "12 > 16",
+    "cayo_ls_raised_home_04_c": "12 > 9",
+}.items()}

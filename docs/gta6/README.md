@@ -11,7 +11,8 @@ What the public GTA VI research community has worked out about the game, boiled 
 | [story.md](story.md) | Chapters, the chapter-four mission run, and how the branch should hook in |
 | [map-formats.md](map-formats.md) | How the world is stored: placements, LOD, streaming grids, map groups, interiors, collision, navmesh, road graph, height map, content manifests; what blocks building |
 | [map-expansion.md](map-expansion.md) | Plan for adding an island: art pipeline, the overlay layers, navmesh compiler, phases, PC launch-day tests, open questions |
-| [model-spec.md](model-spec.md) | For the models we make ourselves: how Rockstar's buildings are put together, what our kit and Rodin models have to be, Unreal Engine 5 as the test bench |
+| [model-spec.md](model-spec.md) | For the models we make ourselves: how Rockstar's buildings are put together, what our kit has to be, Unreal Engine 5 as the test bench |
+| [models.md](models.md) | Our own models: how they are built in Blender without a window, what they are measured against, how heavy they are |
 | [testing-in-rage.md](testing-in-rage.md) | What has been published about adding places to GTA VI, corrections to our notes, and where the islands can be tried in Rockstar's engine |
 | [real-map.md](real-map.md) | The whole of Leonida worked out from published lists: ground, streets, buildings, water, what is missing, and how `tools/leonida/` builds the white box in the walkthrough |
 | [islands.md](islands.md) | Cayo Hueso and Islas del Sol: size, world box expansion, roads, districts, how to build them |
