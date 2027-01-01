@@ -37,7 +37,7 @@ def doors(ground):
     house = ground.item("hacienda")
     d = house["size"][1]
     out = [dict(title="event/door_leaf/0", at=ground.at(house, x, y, FLOOR), heading=house["heading"] + turn, swing=way * 82, reach=13.0) for x, y, turn, way in door_spots(d / 2 - 13, d / 2 - 5)]
-    for kind, x, y, z, turn, look in (("stash_house", -.55, 17 / 2 - 2.72, .6, 0, 1), ("hideout", 5 / 2 - .7 - .06, .5, .75, 90, 0)):
+    for kind, x, y, z, turn, look in (("stash_house", -.55, 17 / 2 - 2.72, .6, 0, 1), ("hideout", 5 / 2 - .7 - .06, .5, .75, 90, 2)):
         item = ground.item(kind)
         out.append(dict(title=f"event/flat_door/{look}", at=ground.at(item, x, y, z), heading=item["heading"] + turn, swing=-96, reach=4.5))
     return [dict(o, heading=round(o["heading"] % 360, 1)) for o in out]

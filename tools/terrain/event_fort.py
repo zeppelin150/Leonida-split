@@ -15,7 +15,8 @@ from sol_shore import axes
 
 MEN = 4
 OUT = 74.0          # how far off the rocks they start swimming, which is outside the boom
-HIDE, WALL = -2.5, -3.75          # where the rocks and the storm wall behind them are, out from the middle of a stretch of rock armour
+WALL = -3.75          # where the storm wall behind the rocks is, out from the middle of a stretch of rock armour
+HOLLOWS = ((-3.2, -.1, .62), (-1.2, -.1, .47), (1.9, -.7, .59), (3.8, -.3, .46))          # across, out and up: room between the rocks for a man on one knee, out of sight from the land
 TOP = 2.96          # how high the walk along the wall is
 
 
@@ -65,7 +66,7 @@ def landing(ground, hole):
         p = flat(rocks) + right * across + ahead * out
         return spot(ground, p) if up is None else [round(float(p[0]), 2), round(float(p[1]), 2), round(base + up, 2)]
     lanes = [(k - 1.5) * 2.4 for k in range(MEN)]
-    return dict(swim=[[at(x, OUT, -base), at(x, 3.4, -base)] for x in lanes], rocks=[at(x, HIDE, .3) for x in lanes],
+    return dict(swim=[[at(x, OUT, -base), at(x, 3.4, -base)] for x in lanes], rocks=[at(*hollow) for hollow in HOLLOWS],
                 over=[[at(x, WALL, 1.55), at(x, WALL - 1.6)] for x in lanes], rocks_view=[at(9.5, 1.0, 2.7), at(-5.0, -5.4, 1.3)]), at(0, WALL - 3)
 
 
@@ -81,8 +82,9 @@ def way_in(ground, hole):
 
 def views(ground, points, found):
     """Cameras that can see: the gap from inside, the barracks when they empty, the yard they empty into."""
-    door = found["guards"][0]["path"]
-    return dict(gap=event_views.overlook(ground, points, found["through"][2], [found["through"][1], found["hold"][0]]),
+    door, hole = found["guards"][0]["path"], found["hole"]
+    step = [hole[k] + (found["through"][2][k] - hole[k]) * .36 for k in range(3)]          # just inside: in the gap itself the wall's own box would hide everybody
+    return dict(gap=event_views.overlook(ground, points, found["through"][2], [step], (hole, found["out"] + 180)),
                 door=event_views.overlook(ground, points, door[0], door[1:4]),
                 yard=event_views.overlook(ground, points, found["guards"][2]["at"], [one["at"] for one in found["guards"]]))
 
@@ -120,6 +122,12 @@ def raid(island, town, points):
 
 def titles():
     return [*(f"person/stand/{role}/{look}" for role, count in (("soldier", 3), ("gangster", 6), ("local", 3)) for look in range(count)), "event/rifle/0", "event/ak/0", "event/valkyrie/0", "event/gofast/0"]
+
+
+def look_again(island, town, data):
+    """The cameras once more, after the ground has been leveled."""
+    found = data["events"]["raid_secreto"]
+    found["views"] = views(Ground(island, town), data["points"], found)
 
 
 def build(island, town, points):

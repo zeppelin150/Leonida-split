@@ -38,6 +38,7 @@ import keys_pier
 import keys_port
 import keys_unique
 import keys_waterfront
+import level_lots
 import air_link
 import event_places
 import fleet_check
@@ -48,6 +49,7 @@ import outer_places
 import outer_types
 import stray_check
 import plan
+import press_ground
 from layout_cayo_third import at
 from regions import CAYO_THIRD
 
@@ -351,7 +353,9 @@ def run(cfg, out):
                 lots=island.lots, ground=front.ground + far.ground, owned=owned, outer=extra, events=events, drives=[dict(width=d["width"], pts=d["pts"]) for d in drives], **town)
     report["grass_ha"] = keys_lawns.run(island, out, data)
     report["strays"] = stray_check.strays(island, data)
+    report["ground"] = level_lots.run(island, data, out / cfg["key"])
     (out / f"{cfg['key']}_placements.json").write_text(json.dumps(data, separators=(",", ":")))
+    report["pressed"] = press_ground.run(out, cfg["key"])
     print(cfg["title"], report)
     for touch in fleet_check.run(fleet.boats, island.items, island.land, fleet_plan.size_of):
         print("   boat touches something:", *touch)

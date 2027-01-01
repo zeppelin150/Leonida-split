@@ -80,17 +80,15 @@ def curves(group, roads):
         group.objects.link(item)
 
 
-def junctions(group, roads):
+def caps(verts, faces, roads):
     """One cap per road end, so crossings have no gaps and nothing overlaps."""
     ends = {}
     for r in roads:
         for p in (r["pts"][0], r["pts"][-1]):
             spot = (round(p[0]), round(p[1]))
             ends[spot] = max(ends.get(spot, (0, p)), (r["width"] / 2, p))
-    caps = ([], [])
     for half, p in ends.values():
-        disc(*caps, p, half, 0.09)
-    add(group, "junctions", *caps, "asphalt")
+        disc(verts, faces, p, half, 0.09)
 
 
 def surfaces(group, roads, kind):
@@ -205,11 +203,22 @@ def meetings(roads):
     return ends
 
 
+def plinth(verts, faces, block, inset=.1):
+    """Masonry under a building that stands higher than the ground around it."""
+    x, y, heading, w, d, top, foot = block
+    base, a, half = len(verts), math.radians(heading), (w / 2 - inset, d / 2 - inset)
+    for z in (foot, top):
+        verts += [(x + math.cos(a) * u * half[0] + math.sin(a) * v * half[1], y - math.sin(a) * u * half[0] + math.cos(a) * v * half[1], z) for u, v in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+    faces += [(base + 4, base + 5, base + 6, base + 7), *((base + k, base + (k + 1) % 4, base + 4 + (k + 1) % 4, base + 4 + k) for k in range(4))]
+
+
 def extras(placed):
-    """Gravel driveways and overhead wires, from the placements file."""
+    """Gravel driveways, plinths and overhead wires, from the placements file."""
     group = bpy.data.collections.new("drives_and_wires")
     bpy.context.scene.collection.children.link(group)
-    gravel, wires = ([], []), ([], [])
+    gravel, wires, stone = ([], []), ([], []), ([], [])
+    for block in placed.get("plinths", ()):
+        plinth(*stone, block)
     for drive in placed.get("drives", ()):
         ribbon(*gravel, drive["pts"], drive["width"] / 2, .13)
     for a, b in placed.get("wires", ()):
@@ -222,6 +231,7 @@ def extras(placed):
             faces.append(tuple(range(len(verts), len(verts) + len(shape))))
             verts += [tuple(p) for p in shape]
         add(group, f"ground_{colour}", verts, faces, colour)
+    add(group, "plinths", *stone, "quay")
     add(group, "driveways", *gravel, "gravel")
     add(group, "wires", *wires, "wire")
 
@@ -233,7 +243,9 @@ def build(roads):
     root.children.link(lines)
     for kind in sorted({r["kind"] for r in roads}):
         surfaces(solid, roads, kind)
-    junctions(solid, roads)
+    rounds = ([], [])
+    caps(*rounds, roads)
+    add(solid, "junctions", *rounds, "asphalt")
     markings(solid, roads)
     slabs = ([], [])
     for r in roads:

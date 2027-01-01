@@ -181,10 +181,16 @@ def light():
     bpy.context.scene.world = world
 
 
+def heights(out, key):
+    """The ground with its lots leveled, or as plan.py left it on the earlier drafts, which have no buildings."""
+    leveled = out / f"{key}_ground.npy"
+    return np.load(leveled if leveled.exists() else out / f"{key}_graded.npy")
+
+
 def build(out, key, with_render):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     meta = json.loads((out / f"{key}.json").read_text())
-    height = np.load(out / f"{key}_graded.npy")[::2, ::2]
+    height = heights(out, key)[::2, ::2]
     plan = json.loads((out / f"{key}_roads.json").read_text())
     bare = image_material("bare_terrain", ground_picture(out, key))
     if (out / f"{key}_drape.png").exists():
@@ -192,7 +198,7 @@ def build(out, key, with_render):
     terrain(height, meta, key, bare)
     if key.startswith("cayo_hueso_3"):
         import outer_tiles
-        outer_tiles.add(out, bpy.data.collections["terrain_HD"], np.load(out / f"{key}_graded.npy"), meta["size_m"])
+        outer_tiles.add(out, bpy.data.collections["terrain_HD"], heights(out, key), meta["size_m"])
     sea(dict(meta, key=key))
     markers(plan["districts"])
     road_meshes.build(plan["roads"])

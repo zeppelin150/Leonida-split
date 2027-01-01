@@ -214,7 +214,7 @@ The shallows between Manatee, Sailor and Pelican Keys are a mangrove forest (`ke
 
 ## Seeing it in 3D
 
-We don't have Rockstar's models. So every lot holds one of our own buildings, of the right type and with the real one's size and walls, drawn by the `kit_*.py` files: conch houses, cottages, stilt houses, trailers, shops, bars, motels, workshops, docks and hangars, in several shapes and paint schemes. They stand in until the real models can be placed by name on the PC release. In the walkthrough, look at a stand-in and press L to see the block it stands for on the real map, and L again to come back. The 30 landmarks are purple until their Rodin models arrive.
+We don't have Rockstar's models. So every lot holds one of our own buildings, of the right type and with the real one's size and walls, drawn by the `kit_*.py` files: conch houses, cottages, stilt houses, trailers, shops, bars, motels, workshops, docks and hangars, in several shapes and paint schemes. They stand in until the real models can be placed by name on the PC release. In the walkthrough, look at a stand-in and press L to see the block it stands for on the real map, and L again to come back. The 30 landmarks are purple until our models of them are in the folder ([models.md](models.md)).
 
 `tools/engine/godot/` is a first-person walkthrough of both islands in Godot 4.5, a real engine, with collision. Both are loaded at once, 14 km apart as on the map: F flies across, J takes you to the jet and B jumps straight over. With the game's own Leonida beside them ([real-map.md](real-map.md)) that takes about 8.6 GB of memory. Cayo Hueso alone is about 3 million triangles of buildings and vehicles, with 94,000 plants, corals and props drawn in batches on top, and grass that fills in round you as you walk. Cars keep their distance, wait their turn at junctions and stop for you. You can swim and dive. A day lasts 24 minutes, with sunsets, stars, lit windows, street lamps and headlights. It proves the layout works at eye level. It isn't the GTA VI port: placing this in the game still needs the PC release, the map formats and a larger world box.
 
@@ -271,6 +271,12 @@ Main roads are drawn by hand in the `layout_*.py` files. On Cayo Hueso, neighbor
 
 The build checks that everything is one connected network, that no road is under water, and that slopes stay within 6% on bridge ramps and 11% on hills. The land is cut and filled to meet the road edges.
 
+Buildings are set down at the height of the ground in the middle of their lots, so on a slope the soil came up through the floor on the uphill side. `level_lots.py` cuts and fills each lot to its building's own level, as a builder would, and lets it run out into the slope within a few metres. Streets, parking lots, airfields, beaches and the sea floor keep their heights. Where a street runs higher than a shop beside it, the shop is lifted to meet the street, and a plinth of masonry goes under those that then stand clear of the ground behind. Before this step a third of the buildings had soil above their floors, by up to 3.2 m. Now 1.3% have more than 10 cm.
+
+The engine draws every second sample of the ground and straight lines between them. Over the crest of a street such a line came up to 40 cm above the asphalt, and on Islas del Sol the land ran through the sea cliffs as a slope, so that grass showed in their caves. `press_ground.py` looks at everything that lies on the ground, every half a metre, and lowers the samples round each covered spot by as little as it takes, which is mostly a few centimetres. Under a cliff the ground drops to the sea floor in one step, and the rock's top reaches back over the land to cover it. Before this, 2,200 m² of paving on Cayo Hueso and 7,000 m² on Islas del Sol lay under the soil. Now it is less than ten on both together.
+
+Paving lies 2 to 13 cm above the ground, a boardwalk 32, and everything small used to be set down on the ground itself, with its feet or wheels in the paving. `press_ground.py` also lifts people, animals, tables, plants, lamps and parked cars onto whatever they stand on.
+
 Roads are kept as centre lines with heights, lanes and speeds in `<key>_roads.json`. The road surface, the navmesh and the traffic graph can all be made from that one source, so solving traffic later won't mean redrawing roads.
 
 Islas del Sol has three bridges: Puente del Sol and Puente Paraíso from the old port to the resort, high enough in the middle for a motor yacht, and Puente Largo, 1.2 km, from the city to the airport. The road over La Ventana crosses on the rock.
@@ -282,7 +288,7 @@ Both source maps had a Palm Grove, a Coral Point and a Sunset Heights. Islas del
 ## Building it
 
 ```
-pip install numpy opencv-python shapely networkx bpy
+pip install numpy scipy opencv-python shapely networkx pillow bpy
 python3 tools/terrain/generate.py docs/gta6/maps build/terrain
 python3 tools/terrain/plan.py build/terrain
 python3 tools/terrain/populate.py build/terrain
@@ -294,4 +300,4 @@ python3 tools/terrain/handoff.py build/terrain cayo_hueso_3 build/handoff
 python3 tools/terrain/handoff.py build/terrain islas_del_sol build/handoff_sol
 ```
 
-That writes a `.blend` for each island (60 to 160 MB, not kept in git): terrain in tiles of about 512 m at three detail levels, roads, sidewalks, bridge decks, road centre lines and district markers, all in real metres.
+That writes a `.blend` for each island (60 to 160 MB, not kept in git): terrain in tiles of about 512 m at three detail levels, roads, sidewalks, bridge decks, road centre lines and district markers, all in real metres. The two `populate` steps also leave `<key>_ground.npy`, the land with its lots leveled and its paving free, which the steps after them read.

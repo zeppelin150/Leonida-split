@@ -178,10 +178,9 @@ Two more dive sites: **The Sapphire Hope**, a concrete ship aground in five metr
 
 ## Not there yet
 
-- Events, but for one: a block of Isla Rosa being taken ([isla-rosa-fights.md](isla-rosa-fights.md#watching-one)). The other fourteen are on Cayo Hueso.
+- Events, but for two: a block of Isla Rosa being taken, and the night raid on Cayo Secreto ([isla-rosa-fights.md](isla-rosa-fights.md#watching-one)). The other fourteen are on Cayo Hueso.
 - Places to own.
 - Buildings you can walk into.
-- Rodin versions of the landmarks. The list of models to make, with sizes, comes out of `handoff.py`.
 
 ## Building it
 
@@ -197,5 +196,5 @@ Everything is in metres east and north of the middle of a map 7 by 8 km. The old
 - `layout_sol.py` draws the main roads as closed rings. `street_cells.py` fills each ring with a grid that ends on the roads round it, which is why no street can stop short.
 - `sol_rules.py` holds the tables: what fills each district, who lives there, what they drive, what grows.
 - `layout_rosa.py`, `rosa_types.py`, `rosa_rules.py`, `rosa_sites.py`, `rosa_places.py`, `rosa_blocks.py` and `rosa_people.py` are Isla Rosa: its streets, the types and their names, the tables, what is placed by hand, the insides of the blocks, and who is where at which hour. `sol_fort.py` is Cayo Secreto. `event_rosa.py` stages the fight for a block, `event_fort.py` the night raid, and `fight_map.py` writes the data for the rest.
-- `sol_sites.py` places the landmarks by hand. `sol_shore.py` finds the water's edge for every dock and only berths boats that fit the depth. `sol_cays.py` does the outer islands and the natural sights. `sol_paving.py`, `sol_airport.py`, `sol_golf.py`, `sol_fleet.py` and `sol_town.py` do the rest, on top of the shared `keys_*.py` code.
+- `sol_sites.py` places the landmarks by hand. `sol_shore.py` finds the water's edge for every dock and only berths boats that fit the depth. `sol_cays.py` does the outer islands and the natural sights. `sol_paving.py`, `sol_airport.py`, `sol_golf.py`, `sol_fleet.py` and `sol_town.py` do the rest, on top of the shared `keys_*.py` code. `sea_cliffs.py` lets each row of cliffs run out where the land behind it gets low, and `press_ground.py` takes the soil from under them.
 - The buildings are drawn in `kit_sol_*.py`, the rock in `kit_sol_nature.py` and the seaplane in `kit_seaplane.py`.

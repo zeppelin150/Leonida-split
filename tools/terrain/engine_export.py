@@ -191,7 +191,7 @@ def run(out, key, target):
     plan = json.loads((out / f"{key}_roads.json").read_text())
     placed = json.loads((out / f"{key}_placements.json").read_text())
     clear()
-    height = np.load(out / f"{key}_graded.npy")
+    height = build.heights(out, key)
     home = ground(height[::2, ::2], meta, key, build.image_material("ground", build.ground_picture(out, key)))
     if key.startswith("cayo_hueso"):
         outer_tiles.add(out, home, height, meta["size_m"])

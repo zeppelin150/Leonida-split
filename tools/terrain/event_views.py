@@ -54,8 +54,14 @@ class Clutter:
         return [not self.hidden(eye * (1 - t) + head * t).any() for head in heads]
 
 
-def overlook(ground, points, spot, guests):
-    """The camera spot with the most guests in plain view, leaning toward close and low ones."""
+def astray(eye, gap):
+    """How far a camera stands to one side of the way through a gap in a wall, in degrees. gap is its place and the heading that leads in."""
+    dx, dy = eye[0] - gap[0][0], eye[1] - gap[0][1]
+    return abs((math.degrees(math.atan2(dx, dy)) - gap[1] + 180) % 360 - 180)
+
+
+def overlook(ground, points, spot, guests, gap=None):
+    """The camera spot with the most guests in plain view, leaning toward close and low ones. With a gap it stays where one can look out through it."""
     clutter = Clutter(ground, points, spot)
     heads = np.array([[g[0], g[1], g[2] + 1.4] for g in [spot, *guests]], float)
     best = (-1.0, ())
@@ -63,7 +69,7 @@ def overlook(ground, points, spot, guests):
         for up in (2.3, 4.6, 6.6, 9.0):
             for a in np.arange(0, math.tau, math.tau / 40):
                 eye = np.array([spot[0] + math.sin(a) * far, spot[1] + math.cos(a) * far, spot[2] + up])
-                if not clutter.cramped(eye):
+                if not clutter.cramped(eye) and (gap is None or astray(eye, gap) < 32):
                     seen = clutter.sees(eye, heads)
                     best = max(best, (sum(seen) + 5 * seen[0] - far * .12 - up * .12, tuple(eye)))
     return [round(float(v), 2) for v in best[1]]

@@ -15,7 +15,7 @@ PLACES = {
     "mw parade": ((322, 608), 270, 8, 2.4), "mw workout": ((322, 620), 180, 8, 3.2), "mw barracks north": ((311, 648), 180, 10, 1.6), "mw barracks south": ((311, 562), 0, 10, 1.6),
     "mw mess": ((371, 646), 0, 6, 1.1), "mw course": ((470, 548), 90, 5, 6.5), "mw flight line": ((95, 545), 330, 5, 7.0), "mw yard": ((262, 575), 90, 5, 3.0), "mw basin": ((330, 700), 0, 8, 9.0),
     "mw range": ((422, 628), 90, 2, 3.0), "cg yard": ((-1438, -257), 270, 7, 2.2), "cg workout": ((-1430, -257), 0, 6, 3.0), "cg barracks": ((-1438, -240), 180, 8, 1.5), "cg mess": ((-1386, -235), 90, 4, 1.2),
-    "cg quay": ((-1410, -372), 270, 2, 7.0), "cg pad": ((-1345, -388), 90, 4, 5.0), "cg ops": ((-1386, -290), 90, 3, 1.6),
+    "cg quay": ((-1410, -372), 270, 2, 5.6), "cg pad": ((-1345, -388), 90, 4, 5.0), "cg ops": ((-1386, -290), 90, 3, 1.6),
 }
 SOLDIERS = [(0, "mw barracks north", "gone"), (5.5, "mw workout", "jacks"), (6.1, "mw workout", "pushups"), (6.7, "mw parade", "stand"), (7.6, "mw parade", "salute"), (7.8, "mw mess", "gone"), (8.6, None, None), (11.8, "mw mess", "gone"),
             (12.7, None, None), (16.2, "mw workout", "squats"), (16.8, "mw workout", "jacks"), (17.5, "mw parade", "stand"), (18.4, "mw parade", "salute"), (18.6, "mw mess", "gone"), (19.6, "mw yard", "stand"), (22, "mw barracks north", "gone")]

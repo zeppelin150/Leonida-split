@@ -18,10 +18,13 @@ import event_rosa
 import fleet_check
 import keys_lawns
 import keys_scatter
+import level_lots
 import populate
+import press_ground
 import rosa_blocks
 import rosa_people
 import rosa_places
+import sea_cliffs
 import seaplane_link
 import sol_airport
 import sol_cays
@@ -102,10 +105,14 @@ def run(cfg, out):
     (block, men), (fort, swimmers) = event_rosa.build(island, shore, town), event_fort.build(island, town, points)
     summary = report(island, town, points, fleet, missed)
     island.items = air_link.vacate(island.items, True)
+    island.items += sea_cliffs.run_out(island.items, island.ground)          # last of all: what stands where depends on how many things there are already
     data = dict(island=cfg["title"], centre=list(cfg["world_centre"]), report=summary, objects=island.items, points=points, lots=island.lots, ground=ground, owned=dict(places=[], rooms=[], dry=[], links=[]), outer=outer(island, shore), events=dict(**block, **fort, titles=sorted({*men, *swimmers, *(title for title, *_ in seaplane_link.PLANES)})), floats=shore.floats, drives=[], **town)
     base = out / cfg["key"]
     summary["grass_ha"] = round(keys_lawns.main_island(island, data, base) / 10000)
+    summary["ground"] = level_lots.run(island, data, base, [shore.strip])
+    event_fort.look_again(island, town, data)
     pathlib.Path(f"{base}_placements.json").write_text(json.dumps(data, separators=(",", ":")))
+    summary["pressed"] = press_ground.run(out, cfg["key"])
     print(cfg["title"], summary)
     for name, found in sol_check.run(island, ground, town["paths"], shore.paved.union(shore.strip)).items():
         print("  ", name, found)
