@@ -50,6 +50,19 @@ The same goes for anything else with a fixed size: cars are 4.5 m, lath lobster 
 - What stands on the roof has true sizes too: aerials 2.4 m, scanner domes .45 to .6 m across (1.4 m on a 48 m yacht), liferaft canisters .9 to 1.45 m.
 - Frames round the glass are 2 to 3 cm of dark rubber or aluminium. Thick painted frames make it a playhouse.
 
+## Rooms one can walk into
+
+The three yachts have a saloon and a helm one can enter. `tools/models/designs/yachts_inside.py` is the kit they share: openings in the walls with a lining and reveals, panes that are dark from outside and clear from inside, floors, ceilings with lamps, a sliding door that stands open, a helm. `yachts_fast_house.py` shows how it is used.
+
+- The game takes the collision from the mesh. The player is 1.8 m tall and .7 m wide: doors .95 by 1.95 m, 2.0 m under the ceiling, ways of .8 m, steps of .22 m at most.
+- `walkable.py FILE.glb X,Y,Z X,Y,Z solid` says whether one can walk from one spot to the other, and where one gets stuck. Try it from the stern to every room.
+- Look by day and by night, from the dock and from inside. A room that reads well in a preview can be a black hole in the engine.
+- What lies below decks stays behind a shut door until somebody needs it.
+
+## Boats the player will own
+
+The owner wants the player to own, drive, repair and operate boats, in the clean modern style of the Cranchi 62 and the Greenline 40. The helms so far are only to look at. For a boat that is to be driven, wheel, throttles, switches, hatches and screens have to be parts of their own with their own names and pivots, drawn finely enough to be seen from the seat, and each screen a flat face of its own that the game can draw on.
+
 ## Close to a photograph
 
 [references/finish.md](references/finish.md) has the details for gelcoat, painted wood and steel. In short:

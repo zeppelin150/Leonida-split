@@ -46,7 +46,7 @@ def crew(role, *spots):
     return [person(role, n, *spot) for n, spot in enumerate(spots)]
 
 
-ABOARD = {"boat": crew("beach", (0, -.6, .75), (.4, 1.2, .75)), "gofast": crew("beach", (0, -1.2, .8), (.5, -2.2, .8)), "sailboat": crew("tourist", (0, -3.2, 1.1), (.6, .5, 1.1)), "yacht": crew("beach", (.8, -9.5, 2.3), (-1, -8.5, 2.3)),
+ABOARD = {"boat": crew("beach", (0, -.6, .75), (.4, 1.2, .75)), "gofast": crew("beach", (0, -1.2, .8), (.5, -2.2, .8)), "sailboat": crew("tourist", (0, -3.2, 1.1), (.6, .5, 1.1)), "yacht": crew("beach", (.8, -9.5, 1.9), (-1, -8.5, 1.9)),
           "shrimp_boat": crew("worker", (1.6, -3.5, .92), (-1.5, -5.5, .95)), "lobster_boat": crew("worker", (.9, -1.0, .43, 90), (-.3, -1.3, .43, 200))}
 SPEED = {"boat": 14, "gofast": 20, "sailboat": 5.5, "yacht": 10, "shrimp_boat": 11, "lobster_boat": 12}
 
@@ -163,7 +163,7 @@ def ferry(fleet, fast=24):
                 legs.append(leg(at, pts, speed, rest, pts[0] == TO_ROSA[-1]))
                 at += hours(pts, speed)
             at += .4
-        fleet.add("yacht", 1 + n, legs, "calm", crew("tourist", (.8, -9, 2.3), (-1, -8, 2.3), (.2, -7, 2.3)), "Rosa ferry")
+        fleet.add("yacht", 1 + n, legs, "calm", crew("tourist", (.8, -9, 1.9), (-1, -8, 1.9), (.2, -7, 1.9)), "Rosa ferry")
 
 
 def police(fleet, homes, loop):
@@ -182,7 +182,7 @@ def visitors(fleet, wide, moored, spots):
         spot = spots[n % len(spots)]
         arrive, stay, berth = n * 34.0 + 5, 96.0 + n % 3 * 9, (*fleet.lie(spot, 48, wide), spot[2])
         came, goes = OFFING[n % len(OFFING)], OFFING[(n * 2 + 1) % len(OFFING)]
-        fleet.add("mega_yacht", n % 5, [leg(arrive - hours(came, 11), coming_in(steer, came, berth), 11, berth[2]), leg(arrive + stay, coming_in(steer, goes, berth)[::-1], 11)], "always", [person("crew", 2, 1.5, -18, 2.6), person("beach", n % 6, -1.6, -16, 2.6)], cycle=238, passing=True)
+        fleet.add("mega_yacht", n % 5, [leg(arrive - hours(came, 11), coming_in(steer, came, berth), 11, berth[2]), leg(arrive + stay, coming_in(steer, goes, berth)[::-1], 11)], "always", [person("crew", 2, 1.5, -18, 2.2), person("beach", n % 6, -1.6, -16, 2.2)], cycle=238, passing=True)
 
 
 def ship_calls(fleet, deep, piers):

@@ -31,18 +31,19 @@ class Boat(hulls.Hull):
         return super().skin_at(s, t) + (0, self.shift, 0)
 
 
-def launch(m, form, long, wide, shift, paint, bottom, stripe, sheer=None, trims=WHITE, age=.4, **change):
-    """hulls.hull() for a Boat: skin, rubbing strake, rail, deck and weather."""
+def launch(m, form, long, wide, shift, paint, bottom, stripe, sheer=None, trims=WHITE, age=.4, gates=False, **change):
+    """hulls.hull() for a Boat: skin, rubbing strake, rail, deck and weather. gates=True ends strake and rail at her quarters and leaves out the sole of her well, for a design
+    that lets people in through her transom and has rooms under that sole."""
     h = Boat(form, long, wide, shift, tones=dict(paint=paint, bottom=bottom, stripe=stripe, sheer=sheer, trims=trims, cap=change.pop("wood", None) or trims), age=age, **change)
     hulls._skin(m, h)
     if h.rub:
         out, high, drop = h.rub
-        line(m, h, drop, out, high, trims)
+        line(m, h, drop, out, high, trims, stern=not gates)
     if h.cap:
         a, high = h.cap[0] / 2, h.cap[1]
         c = high * .35
-        marine.trim(m, h.trim, [(-a, 0), (a, 0), (a, high - c), (a - c, high), (c - a, high), (-a, high - c)], hulls.loop(h, 0., h.thick / 2), closed=True, tint=h.tones.get("cap", trims))
-    hulls.deck(m, h)
+        marine.trim(m, h.trim, [(-a, 0), (a, 0), (a, high - c), (a - c, high), (c - a, high), (-a, high - c)], hulls.loop(h, 0., h.thick / 2)[:-5 if gates else None], closed=not gates, tint=h.tones.get("cap", trims))
+    hulls.deck(m, h, aft=not gates)
     hulls._weather(m, h)
     return h
 

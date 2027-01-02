@@ -14,7 +14,7 @@ func play() -> void:
 	yacht.at.y = 0.0
 	var owners := []
 	for n in 4:
-		owners.append(aboard("person-stand-beach-%d" % n, yacht, Vector3(n % 2 * 1.6 - 0.8, 2.3, -9.5 + n), 6 if n < 2 else 0))
+		owners.append(aboard("person-stand-beach-%d" % n, yacht, Vector3(n % 2 * 1.6 - 1.1, 1.85, -10.3 + n * 0.45), 6 if n < 2 else 0))
 	say("Inside the breakwater, a quiet afternoon")
 	shot(func(): return yacht.at + Vector3(-34, 9, 30).rotated(Vector3.UP, time * 0.02), yacht.at + Vector3.UP * 2, 56.0)
 	await wait(5.0)

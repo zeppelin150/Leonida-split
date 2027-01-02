@@ -208,7 +208,7 @@ def yachts(fleet):
         between = fleet.water.route(first, second)
         noon = max(12.4 + n * .15, leave + hours(out, 11) + .6)
         evening = max(17.2 + n * .12, noon + hours(between, 11) + .5)
-        fleet.add("yacht", n % 4, [leg(leave, out, 11, into_the_wind(n)), leg(noon, between, 11, into_the_wind(n)), *fleet.home(second, home, evening, 12)], "fair", [person("beach", n % 6, .8, -9.5, 2.3), person("tourist", n % 5, -1, -8.5, 2.3)])
+        fleet.add("yacht", n % 4, [leg(leave, out, 11, into_the_wind(n)), leg(noon, between, 11, into_the_wind(n)), *fleet.home(second, home, evening, 12)], "fair", [person("beach", n % 6, .8, -9.5, 1.9), person("tourist", n % 5, -1, -8.5, 1.9)])
 
 
 def visits(count=13, seed=459):
@@ -235,7 +235,7 @@ def mega_yachts(fleet):
             legs.append(leg(arrive + stay * .5, water.route(spot[:2], other[:2]), 7, other[2]))
             last = other
         legs.append(leg(arrive + stay, coming_in(water, goes, last)[::-1], 11))
-        fleet.add("mega_yacht", n % 5, legs, "always", [person("crew", 2, 1.5, -18, 2.6), person("beach", n % 6, -1.6, -16, 2.6)], cycle=240, passing=True)
+        fleet.add("mega_yacht", n % 5, legs, "always", [person("crew", 2, 1.5, -18, 2.2), person("beach", n % 6, -1.6, -16, 2.2)], cycle=240, passing=True)
 
 
 def coming_in(water, offing, spot):

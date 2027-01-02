@@ -65,7 +65,7 @@ The first boats were drawn to fill the lots the islands had laid out for them, a
 | Container ship, bridge aft | 32 × 240, 52 | 32.2 × 240, 42 | Norfolk Express, Zim Kingston |
 | Container ship, bridge forward | 40 × 300, 62 | 48.2 × 300, 50 | COSCO Shipping Danube |
 
-The yachts, skiffs, pontoons, the submarine and the raft kept their length and changed in their decks, sides, houses and masts. Hulls wear new pictures: gelcoat that mirrors unevenly, flat antifouling, ship's plating with its ribs showing.
+The yachts, skiffs, pontoons, the submarine and the raft kept their length and changed in their decks, sides, houses and masts. Each of the three yachts has a saloon and a helm one can walk into. Hulls wear new pictures: gelcoat that mirrors unevenly, flat antifouling, ship's plating with its ribs showing.
 
 How to build a boat, the sizes of all sixteen classes with their sources, the sum for how many containers fit on a ship, and two scripts that measure a model against its class are in the skill `.claude/skills/building-boats/`. Two wrecks still have their first shape, the concrete ship and the broken freighter; their class pages say what to change.
 

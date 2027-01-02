@@ -12,7 +12,9 @@ from shop.order import model
 from shop.solids import beam, tube
 from shop.stuffs import add
 
+from . import yachts_burnt_room as room
 from . import yachts_fast as fast
+from .yachts_fast_plan import DECK, FLY, ROOF as TOP
 
 add("char", "canvas", .5)          # the glass cloth a hull is made of, once its resin has burnt: woven, dull, seen from one side like the rest
 
@@ -21,7 +23,7 @@ SHELL = ("gelcoat", "teak")                              # broad faces, cut fine
 PANES, BURST = ("atlas_halls", "atlas_rooms"), ("smoked", "glass", "plastic")
 SOOT, CLOTH, CRUST = (.016, .0145, .013), (.3, .28, .25), (.36, .27, .17)          # char, bare glass cloth, and gelcoat that has blistered but not burnt
 SCORCH = np.array([(1, 1, 1), (.74, .53, .3), (.24, .14, .07), (.045, .034, .026), SOOT])          # from cold to burnt, in linear light
-DUCK, UNDER, ROOF = (0., 10.35), 3.01, 6.4
+DUCK, UNDER, ROOF = (0., 10.35), 2.6, TOP - .05
 
 
 def black(c):
@@ -32,8 +34,8 @@ def black(c):
 @model("cayo_yacht_burnt_01", ground=None)
 def burnt(m, n):
     wreck = Burnt("cayo_yacht_01")
-    fast.yacht(wreck)
-    rubble(wreck)
+    fast.yacht(wreck, party=False)
+    rubble(wreck), room.wreckage(wreck)
     m.place(wreck, [(0, 0, 0)], shift=False)
 
 
@@ -58,11 +60,11 @@ def scorched(p, hot):
 
 
 def warp(p):
-    """Where things end up: the top comes down to port with the mast on it, and the upper deck sags at its after end."""
+    """Where things end up: the top comes down to port with the mast on it, and the upper deck sags at its after end, less to starboard, where one still gets in under it."""
     x, y, z = np.array(p, float).T
-    up, port = np.clip((z - 4.75) / 1.75, 0, 1), .5 - .5 * np.tanh((x + .1) / 1.1)
-    sag = .55 * np.clip((-5.8 - y) / 3.9, 0, 1) ** 1.6 * np.clip((z - 2.35) / 2.1, 0, 1)
-    mast = np.maximum(z - 6.75, 0)
+    up, port = np.clip((z - FLY - .2) / 1.75, 0, 1), .5 - .5 * np.tanh((x + .1) / 1.1)
+    sag = (.345 - .205 * np.tanh((x - .1) / 1.1)) * np.clip((-7.2 - y) / 3.6, 0, 1) ** 1.6 * np.clip((z - DECK - .05) / 2.1, 0, 1)
+    mast = np.maximum(z - 6.55, 0)
     return np.stack([x - .3 * up * port - .42 * mast, y + .12 * up * port, z - up * (.14 + 1.25 * port) - sag - .09 * mast], -1)
 
 
@@ -84,7 +86,7 @@ def turned(p, n, way=warp, e=.01):
 
 def through(p):
     """Where the fire has come out through the black top: whole faces missing, one sees the sky."""
-    return (p[:, 2] < 6.75) & (uneven(p * (1, 1, 0), .62, 3.) > .2) & (np.abs(p[:, 0]) < 1.72) & (p[:, 1] < 1.5)
+    return (p[:, 2] < 6.58) & (uneven(p * (1, 1, 0), .62, 3.) > .2) & (np.abs(p[:, 0]) < 1.72) & (p[:, 1] < .2)
 
 
 def rims(t, same):
@@ -139,18 +141,26 @@ class Burnt(Model):
         self._burn(stuff, *(lidded(*piece) if stuff == "chrome" else piece))
 
     def _burn(self, stuff, p, n, uv, c, t):
+        if room.within(p, n):
+            return self._saloon(stuff, p, n, uv, c, t)
         if stuff in SHELL and (broad(p, t) or np.abs(warp(p) - p).max() > .02):          # what bends has to be cut alike, or its edges would part
-            p, n, uv, c, t = hulls._finer(p, n, uv, c, t, .5)
+            p, n, uv, c, t = hulls._finer(p, n, uv, c, t, .8)
         hot = heat(p)
         each = hot[t].mean(1)
-        if stuff in PANES:                                     # black holes where the rooms were; forward, where it never got hot, they are still there
-            self._lay(stuff, p, n, uv, c, t[each <= .35], hot), self._lay("char", p, n, p[:, 1:], black(c), t[each > .35], hot * 0)
-        elif stuff in BURST:
-            self._burst(stuff, p, n, uv, c, t, hot, each)
-        elif stuff == "gelcoat":
-            self._gelcoat(p, n, uv, c, t, hot, each)
-        elif not (stuff == "gloss" and p[:, 2].min() > ROOF):          # the wood under the black top is gone altogether
-            self._rest(stuff, p, n, uv, c, t, hot, each)
+        way = self._panes if stuff in PANES else self._burst if stuff in BURST else self._gelcoat if stuff == "gelcoat" else self._rest
+        way(stuff, p, n, uv, c, t, hot, each)
+
+    def _panes(self, stuff, p, n, uv, c, t, hot, each):
+        """Black holes where the rooms were; forward, where it never got hot, they are still there."""
+        self._lay(stuff, p, n, uv, c, t[each <= .35], hot), self._lay("char", p, n, p[:, 1:], black(c), t[each > .35], hot * 0)
+
+    def _saloon(self, stuff, p, n, uv, c, t):
+        """The room the fire went up through: nothing in it has kept its colour."""
+        if room.gone(stuff, p):
+            return
+        if broad(p, t) or np.abs(warp(p) - p).max() > .02:
+            p, n, uv, c, t = hulls._finer(p, n, uv, c, t, .45)
+        self._lay("iron" if stuff == "chrome" else "char", p, n, uv, room.coal(p, n, uneven), t, heat(p) * 0)
 
     def _burst(self, stuff, p, n, uv, c, t, hot, each):
         """Glass and plastic where they outlasted it, and what has become of the duck."""
@@ -164,7 +174,7 @@ class Burnt(Model):
             p, n, uv, c, t = lidded(p, n, uv, c, t, 0)
             self._lay(stuff, p, n, uv, c, t, heat(p))
 
-    def _gelcoat(self, p, n, uv, c, t, hot, each):
+    def _gelcoat(self, _, p, n, uv, c, t, hot, each):
         """White where it stayed cold. Where it burnt the cloth it was laid on, black, with flakes of crust near the edge and bald grey patches further in."""
         top, mid = p[:, 2].min() > ROOF - .3, p[t].mean(1)
         burnt = t[(each >= .5) & ~(top & through(mid))]
@@ -178,9 +188,16 @@ class Burnt(Model):
 
     def _rest(self, stuff, p, n, uv, c, t, hot, each):
         """Everything else goes black. Steel tarnishes, wood chars, and cushions shrink to lumps."""
+        if stuff == "gloss" and p[:, 2].min() > ROOF:          # the wood under the black top is gone altogether
+            return
         burnt = each.mean() > .5
+        if stuff == "teak" and burnt:          # decks burn in patches like the floor inside
+            self._lay("char", p, n, uv, room.coal(p, n, uneven), t[each > .6], hot * 0)
+            t = t[each <= .6]
         if stuff == "canvas" and burnt:
-            p, c = p - (0, 0, .05) + uneven(p, .22)[:, None] * (.02, .02, .03), c * 0 + 1
+            if np.ptp(p, 0).max() < .5:          # loose cushions are gone altogether
+                return
+            p, c = p - (0, 0, .09) + uneven(p, .22)[:, None] * (.03, .03, .05), c * 0 + 1
         self._lay({"chrome": "iron", "gloss": "dark"}.get(stuff, stuff) if burnt else stuff, p, n, uv, c, t, hot)
 
     def _lay(self, stuff, p, n, uv, c, t, hot, way=warp):
@@ -197,10 +214,10 @@ class Burnt(Model):
 
 def rubble(m):
     """Charred ribs on the decks, and cables hanging out of the top."""
-    for x, y, z, turn, long in ((-1.2, -8.9, 2.34, 20, 1.7), (.4, -7.4, 2.34, 75, 1.3), (-.6, -6.9, 2.4, -35, 1.5), (.9, -9.2, 2.34, 110, 1.1), (-.9, -4.2, 4.62, 15, 2.1),
-                                (.5, -1.2, 4.62, 60, 1.6), (-1.3, .6, 4.66, -20, 1.4), (.8, 5.9, 3.44, 35, 1.2), (-.7, 6.7, 3.44, 100, 1.5)):
+    for x, y, z, turn, long in ((-1.2, -8.9, DECK + .04, 20, 1.7), (.9, -9.2, DECK + .04, 110, 1.1), (-.9, -4.2, FLY + .07, 15, 2.1),
+                                (.5, -1.2, FLY + .07, 60, 1.6), (-1.3, .6, FLY + .11, -20, 1.4), (.8, 5.9, 2.86, 35, 1.2), (-.7, 6.7, 2.86, 100, 1.5)):
         a = np.radians(turn)
         way = np.array([np.cos(a), np.sin(a), .05]) * long / 2
         beam(m, "dark", np.array([x, y, z + .03]) - way, np.array([x, y, z + .03]) + way, .07, .05, bevel=0, cut=.4)
-    for x, y, long in ((-1.7, -3.9, .8), (-1.5, -1.6, 1.1), (.9, -2.4, 1.2), (-.4, .7, .9)):
+    for x, y, long in ((-1.7, -3.9, .8), (-1.5, -1.6, 1.1), (.9, -2.4, 1.2), (-.4, -.6, .9)):
         tube(m, "rubber", [(x, y, ROOF), (x + .05, y + .03, ROOF - long * .5), (x + .02, y + .12, ROOF - long)], .014, 5)

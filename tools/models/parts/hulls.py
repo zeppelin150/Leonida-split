@@ -209,28 +209,35 @@ def _floor(m, h, stuff, ys, z, crown, tint):
     m.grid(stuff, p, uv=p[..., (1, 0)] * h.plank, tint=tint)
 
 
-def deck(m, h, stuff=None, tint=None, inside=None):
-    """The deck, and the inside of the sides up to the rail. A well (height, where it ends) has its own sole behind a bulkhead."""
+def deck(m, h, stuff=None, tint=None, inside=None, aft=True):
+    """The deck, and the inside of the sides up to the rail. A well (height, where it ends) has its own sole behind a bulkhead; aft=False leaves out that sole and the inside
+    of the transom, for a design that lays a floor with openings in it."""
     stuff, tint, inside = stuff or h.deck_stuff, tint or h.deck_tint, inside or h.tones["paint"]
     rail = h.ribs[-1]
     wall = lambda y: np.interp(y, h.ends, h.wall)
     room = h.net[-1, h.net[-1, :, 0] > h.thick, 1]
     ys = np.unique(np.clip(rail[:, 1], room[0] + h.thick, room[-1]))
     if h.well:
-        low, end = h.well
-        aft = np.unique(np.append(ys[ys < end], end))
-        _floor(m, h, stuff, aft, np.full(len(aft), low), 0., tint)
-        _inside(m, h, aft, low, inside, past=end + .02)
+        end = h.well[1]
+        _well(m, h, stuff, np.unique(np.append(ys[ys < end], end)), tint, inside, aft)
         ys = np.unique(np.append(end, ys[ys > end]))
-        k, high = np.linspace(-1, 1, 7), h.rail(end)[1] - wall(end)
-        rows = [(z, float(_edge(h, end, z)), c) for z, c in ((low, 0), ((low + high) / 2, 0), (high, h.camber))]     # narrower at the foot, like her sides
-        m.grid(h.skin, np.array([np.stack([x * k, np.full(7, end), z + c * (1 - k ** 2) * x / (h.wide / 2)], -1) for z, x, c in rows]), tint=inside)
     z = np.interp(ys, rail[:, 1], rail[:, 2]) - wall(ys)
     _floor(m, h, stuff, ys, z, h.camber, tint)
     _inside(m, h, ys, z, inside, stern=not h.well)
     if wall(ys[0]) < .03 and not h.well:                            # no bulwark: the transom is carried up to the deck's crown
         k, x = np.linspace(-1, 1, 7), float(_edge(h, ys[0], z[0]))
         m.grid(h.skin, _brim(h, np.stack([x * k, np.full(7, ys[0]), z[0] + h.camber * (1 - k ** 2) * x / (h.wide / 2)], -1)), tint=h.tones["paint"])
+
+
+def _well(m, h, stuff, ys, tint, inside, aft):
+    """A working deck at one height, her sides round it, and the bulkhead where it ends."""
+    low, end = h.well
+    if aft:
+        _floor(m, h, stuff, ys, np.full(len(ys), low), 0., tint)
+    _inside(m, h, ys, low, inside, stern=aft, past=end + .02)
+    k, high = np.linspace(-1, 1, 7), h.rail(end)[1] - np.interp(end, h.ends, h.wall)
+    rows = [(z, float(_edge(h, end, z)), c) for z, c in ((low, 0), ((low + high) / 2, 0), (high, h.camber))]     # narrower at the foot, like her sides
+    m.grid(h.skin, np.array([np.stack([x * k, np.full(7, end), z + c * (1 - k ** 2) * x / (h.wide / 2)], -1) for z, x, c in rows]), tint=inside)
 
 
 def _inside(m, h, ys, z, tint, stern=True, past=()):

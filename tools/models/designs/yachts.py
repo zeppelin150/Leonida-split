@@ -1,7 +1,8 @@
 """Yachts of two sizes and the coast guard's cutter. All float at z = 0 with the bow to +y.
 
-Whoever is aboard stands where tools/terrain/fleet_plan.py, sol_fleet.py and ev_yacht.gd put them: on the yachts at 2.3 between y = -9.5 and -6.5, on
-the mega yacht at 2.6 by y = -18 and -16. Upper decks are at the heights of the stand-ins: 4.55 on the yachts, 5.9 and 8.6 on the mega yacht, 3.4, 6.1
+Whoever is aboard stands where tools/terrain/fleet_plan.py, sol_fleet.py and ev_yacht.gd put them: on the slow yacht at 1.95 between y = -9.5 and -6.5,
+on the fast one at 1.85 between y = -10.3 and -8.9, on the mega yacht at 2.2 by y = -18 and -16. Upper decks: 4.2 on the fast yacht, 4.1 on the
+slow one, 4.75 and 7.3 on the mega yacht, 3.4, 6.1
 and 8.95 on the cutter.
 
 What tells them apart, from thirty metres first:
@@ -9,7 +10,8 @@ What tells them apart, from thirty metres first:
               scooter on the platform, glasses and cans of the last party
   yacht 2     Doña Paciencia, fifty years old and lived in: green planks, an upright varnished wheelhouse, a yellow funnel, a rust-red sail to steady
               her, a wooden dinghy under its boom, bicycles and a kitchen garden on the boat deck
-  mega yacht  Force Majeure, a lawyer's: navy and white, three decks swept back, a pool at the bow, a piano under the stars, lights in the water
+  mega yacht  Force Majeure, a lawyer's: navy and white, three decks swept back, a pool at the bow, a piano under the stars, lights in the water,
+              in her saloon the cheques in frames and a piece of each case under glass
   cutter      white and steel, slanted stripe, a covered gun, a grey mast full of gear, an orange boat in its cradle, rust at the hawse
 """
 from shop.order import model
