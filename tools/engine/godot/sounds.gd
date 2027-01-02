@@ -171,3 +171,26 @@ func _rain() -> AudioStreamWAV:
 
 func _engine() -> AudioStreamWAV:
 	return _tones(1.0, func(t): return 62.0 + 5.0 * sin(TAU * t * 4.0))
+
+
+## A big diesel: a knock for every cylinder over a low growl.
+func _diesel() -> AudioStreamWAV:
+	return _loop_noise(1.0, 0.90, func(t): return 0.16 + 0.30 * pow(1.0 - fposmod(t * 24.0, 1.0), 3.0) * (1.0 + 0.3 * sin(TAU * t * 4.0)))
+
+
+## An electric motor: two quiet tones.
+func _motor() -> AudioStreamWAV:
+	var out := PackedFloat32Array()
+	out.resize(RATE)
+	for n in out.size():
+		out[n] = (sin(TAU * 220.0 * n / RATE) + 0.5 * sin(TAU * 441.0 * n / RATE)) * 0.06
+	return _wave(out, true)
+
+
+## Water along a hull.
+func _wash() -> AudioStreamWAV:
+	return _loop_noise(2.0, 0.6, func(t): return 0.13 + 0.04 * sin(TAU * t * 1.5))
+
+
+func _click() -> AudioStreamWAV:
+	return _wave(_burst(0.05, 120.0, 0.2, 0.3, 900.0))

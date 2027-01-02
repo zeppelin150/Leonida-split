@@ -4,6 +4,7 @@ extends RefCounted
 ## --boat=event-shrimp_boat-0 to look at a boat wherever it is (several with / between them, and :12 behind one to stand 12 m off), or --look=east,north,up,east,north,up/... for a camera anywhere.
 ## --ride with --at=25:2,60:0 for the seconds into the jet's flight from here and the view. --island=sol starts on the other
 ## island, and --clean leaves the words out. --real goes to the game's own map instead of an island, for its view_N.
+## --helm=NAME,NAME buys boats the player can own (cayo_sport_62_01) and works everything on board; see live_test.gd.
 ## --models=FOLDER takes models from somewhere else. --mine=3 goes to the first three of them, --mine=NAME,NAME to those.
 
 # name, then where the camera is and what it looks at: metres east, north and up
@@ -75,7 +76,9 @@ func _models() -> void:
 
 
 func _take() -> void:
-	if orders.has("event"):
+	if orders.has("helm"):
+		await load("res://live_test.gd").new().run_all(world, orders.helm.split(","), _snap)
+	elif orders.has("event"):
 		var times: PackedStringArray = orders.get("at", "5,20,40").split("/")
 		var numbers: PackedStringArray = orders.event.split(",")
 		for n in numbers.size():

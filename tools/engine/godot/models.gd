@@ -10,6 +10,7 @@ const ModelFile := preload("res://model_file.gd")
 const Reader := preload("res://model_reader.gd")
 const Swaps := preload("res://shop_swaps.gd")
 const Where := preload("res://where.gd")
+const LiveFile := preload("res://live_file.gd")
 const Lanterns := preload("res://lanterns.gd")
 const FITS := "fits.json"
 const NEW := {"turn": 0.0, "tip": 0.0, "size": 0.0, "lift": 0.0, "east": 0.0, "south": 0.0, "plain": false}
@@ -36,6 +37,7 @@ var copy: Node3D          # and which one of them
 var gap := 0.0
 var ours := false          # the stand-ins are showing again
 var due := 0.0
+var alive: Array = []          # the files of boats the player can own, for live_boats.gd
 var stop := -1          # which copy M went to last
 
 
@@ -84,14 +86,17 @@ func read() -> void:
 	var files := _files()
 	swaps.know(files.keys())
 	_deal(files)
-	reader.start(folder, _worth_reading(files))
+	reader.start(folder, alive + _worth_reading(files))
 
 
 ## Every model file in the folder by its name. The same name as .glb and as .gltf counts once.
 func _files() -> Dictionary:
 	var files := {}
+	alive.clear()
 	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
-		if file.get_extension().to_lower() in ["glb", "gltf"]:
+		if LiveFile.live(file):
+			alive.append(file)
+		elif file.get_extension().to_lower() in ["glb", "gltf"]:
 			files.get_or_add(file.get_basename().to_lower(), file)
 	return files
 
@@ -112,7 +117,7 @@ func _worth_reading(names: Dictionary) -> Array:
 		var file: String = names[key]
 		if lots.has(key) or swaps.wanted(key):
 			near[file] = lots.get(key, []).reduce(func(least, lot): return minf(least, lot.global_position.distance_to(world.player.position)), 1.0e9)
-		else:
+		elif not alive.any(func(one): return one.to_lower().begins_with(key + "_live")):
 			troubles.append("nothing on the islands is called %s" % key)
 	var files := near.keys()
 	files.sort_custom(func(a, b): return near[a] < near[b])
@@ -286,11 +291,7 @@ func look() -> void:
 
 func move(delta: float) -> void:
 	lanterns.move(delta, world.player.position, world.day.night)
-	var one := reader.take()
-	if one:
-		_stand(one[0], one[1])
-		if reader.left == 0 and reader.shop.missing:
-			troubles.append("there is no %s" % ", no ".join(reader.shop.missing))
+	_take_one()
 	for title in standing:
 		if standing[title].fit.plain:
 			for paint: BaseMaterial3D in standing[title].file.paints:
@@ -299,6 +300,19 @@ func move(delta: float) -> void:
 		due -= delta
 		if due <= 0.0:
 			_settle()
+
+
+## The next file that has been read, if there is one.
+func _take_one() -> void:
+	var one := reader.take()
+	if not one:
+		return
+	if LiveFile.live(one[0]):
+		world.boats.launch(one[0], one[1])
+	else:
+		_stand(one[0], one[1])
+	if reader.left == 0 and reader.shop.missing:
+		troubles.append("there is no %s" % ", no ".join(reader.shop.missing))
 
 
 ## The mouse has let go: the walls and the lamps follow, and it is written down.

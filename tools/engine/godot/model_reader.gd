@@ -4,6 +4,7 @@ extends RefCounted
 
 const ModelFile := preload("res://model_file.gd")
 const ShopFile := preload("res://shop_file.gd")
+const LiveFile := preload("res://live_file.gd")
 const ShopPaints := preload("res://shop_paints.gd")
 
 var left := 0          # files still to come
@@ -60,7 +61,7 @@ func _open(path: String):
 	var data := FileAccess.get_file_as_bytes(path)
 	var doc := ShopFile.told(data)
 	if doc:
-		var ours := ShopFile.new()
+		var ours := LiveFile.new() if LiveFile.live(path) else ShopFile.new()
 		return ours if ours.open(data, doc, shop) else null
 	var file := ModelFile.new()
 	return file if file.read(path) else null

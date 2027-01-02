@@ -9,6 +9,10 @@ uniform vec3 deep : source_color = vec3(0.015, 0.17, 0.30);
 uniform float rough = 1.0;          // 1 in fair weather, about 3 in a storm
 uniform vec2 middle = vec2(0.0);          // where the middle of the world is on the map, so the waves carry on when it moves
 uniform vec3 lake = vec3(0.0, 0.0, 1.0);          // the salt lake on La Salina: its middle on the map, and how far out the water is pink
+uniform mat4 hull;          // from the world to the boat the player is at, whose inside is dry
+uniform vec2 hull_rim[48];          // round her at the waterline
+uniform int hull_count = 0;
+uniform vec2 hull_size = vec2(1.0);          // how long she is, and how far she reaches under the water
 varying vec3 spot;
 
 void vertex() {
@@ -19,7 +23,28 @@ float height(vec2 p) {
 	return texture(waves, p * 0.045 + TIME * vec2(0.008, 0.005)).r + 0.6 * texture(waves, p.yx * 0.13 - TIME * vec2(0.013, 0.009)).r;
 }
 
+// Whether a place on the water is inside her. Where a raised bow hangs clear of the sea there is water under it.
+bool dry() {
+	vec3 near = (hull * vec4(spot, 1.0)).xyz;
+	float bow = clamp((-near.z / hull_size.x - 0.1) / 0.4, 0.0, 1.0);
+	if (near.y < -hull_size.y * (1.0 - bow * bow)) {
+		return false;
+	}
+	bool inside = false;
+	for (int n = 0, last = hull_count - 1; n < hull_count; last = n++) {
+		vec2 a = hull_rim[n];
+		vec2 b = hull_rim[last];
+		if ((a.y > near.z) != (b.y > near.z) && near.x < (b.x - a.x) * (near.z - a.y) / (b.y - a.y) + a.x) {
+			inside = !inside;
+		}
+	}
+	return inside;
+}
+
 void fragment() {
+	if (hull_count > 0 && dry()) {
+		discard;
+	}
 	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_map, SCREEN_UV).r, 1.0);
 	vec3 ground = (INV_VIEW_MATRIX * vec4(behind.xyz / behind.w, 1.0)).xyz;
 	float below = max(0.0, spot.y - ground.y);

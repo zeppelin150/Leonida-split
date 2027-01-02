@@ -17,6 +17,7 @@ const Hops := preload("res://hops.gd")
 const Ride := preload("res://ride.gd")
 const Models := preload("res://models.gd")
 const Leonida := preload("res://leonida.gd")
+const LiveBoats := preload("res://live_boats.gd")
 const Originals := preload("res://originals.gd")
 const NUMBERS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
 const ASHORE := 2500.0          # metres from an island at which its people and traffic stop, because nobody can see them
@@ -34,6 +35,7 @@ var models := Models.new()          # files that take the place of our stand-ins
 var real := Leonida.new()          # the game's own map, as a white box
 var at_real := false          # whether the viewer is on it rather than on an island
 var originals := Originals.new()          # where the buildings we stand in for are on it
+var boats := LiveBoats.new()          # the boats the player can own
 var env: Environment
 var islands: Array = []
 var here                        # the island the viewer is at
@@ -83,6 +85,8 @@ func _ready() -> void:
 	ride.fill(self, islands[0].meshes, routes.ride)
 	add_child(models)
 	models.fill(self)
+	add_child(boats)
+	boats.fill(self)
 	if Leonida.there():
 		add_child(real)
 		await real.fill(self, func(share): place_label.text = "Loading Leonida... %d%%" % roundi(share * 100.0))
@@ -101,6 +105,7 @@ func _ready() -> void:
 
 ## Puts one island at the middle of the world and the other where it lies from there.
 func _be_at(n: int) -> void:
+	boats.recenter(here, islands[n])
 	here = islands[n]
 	away = islands[1 - n]
 	here.position = Vector3.ZERO
@@ -186,8 +191,9 @@ func _process(delta: float) -> void:
 	hops.move(minf(delta, 0.2), day.hour, weather.storm)
 	var eye: Vector3 = player.camera.global_position
 	here.places.move(day.night)
+	player.dry = player.dry or boats.dry(eye)
 	day.dry = player.dry
-	weather.move(delta, day.total, eye, day.under or player.dry or ride.indoors())
+	weather.move(delta, day.total, eye, day.under or player.dry or ride.indoors() or boats.indoors())
 	day.cloud = weather.cloud
 	day.wet = weather.wet
 	day.flash = weather.flash
@@ -248,21 +254,31 @@ func _hud() -> void:
 	help = _text(layer, 16, Vector2(24, 0))
 	help.anchor_top = 1.0
 	help.anchor_bottom = 1.0
-	help.offset_top = -136
 	prompt_label = _text(layer, 24, Vector2.ZERO)
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	prompt_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	prompt_label.offset_top = -170
-	prompt_label.offset_bottom = -130
+	_stack(-136)
 
 
 ## The keys, and the places the number keys go to from here.
 func _write_help() -> void:
+	if boats.busy():
+		help.text = boats.helm.hint()
+		_stack(-44)
+		return
 	var names := ""
+	_stack(-136 if boats.help() == "" else -160)
 	for i in 12:
 		names += "%s%s %s" % ["\n" if i % 6 == 0 else "   ", "1234567890-="[i], stops()[i].name]
-	help.text = "WASD or arrows to move, Shift to run, Space to jump, F to fly (Space up, C down, Shift faster, same when swimming), E to use things, Esc frees the mouse\n[ and ] step through every place, Tab lists the events, V watches one, T skips an hour, P stops the clock, O changes the weather\nB goes on to %s, J takes the jet between the islands, L goes from one of the game's own buildings to where it stands in Leonida and back" % _title(_next()) + names
+	help.text = "WASD or arrows to move, Shift to run, Space to jump, F to fly (Space up, C down, Shift faster, same when swimming), E to use things, Esc frees the mouse\n[ and ] step through every place, Tab lists the events, V watches one, T skips an hour, P stops the clock, O changes the weather\nB goes on to %s, J takes the jet between the islands, L goes from one of the game's own buildings to where it stands in Leonida and back%s" % [_title(_next()), boats.help()] + names
+
+
+## The keys begin this far from the bottom of the window, and what E would do stands above them in up to two lines.
+func _stack(top: int) -> void:
+	help.offset_top = top
+	prompt_label.offset_top = top - 72
+	prompt_label.offset_bottom = top
 
 
 func _text(layer: CanvasLayer, size: int, at: Vector2) -> Label:
@@ -280,14 +296,22 @@ func _physics_process(delta: float) -> void:
 	if clock < 0.15:
 		return
 	clock = 0.0
-	prompt_label.text = ride.hint() if ride.on() else ride.prompt if ride.prompt else here.places.prompt
-	var free: bool = here.stage.watched == null and not ride.on()
-	help.visible = free
+	prompt_label.text = ride.hint() if ride.on() else ride.prompt if ride.prompt else boats.prompt if boats.prompt else here.places.prompt
+	help.visible = here.stage.watched == null and not ride.on()
 	_look_round()
 	var area: String = real.place(player.position - real.position) if at_real else here.district(player.position.x, -player.position.z)
-	models.look()
-	var below: String = ride.reading() if ride.on() else _below() if free else ""
-	place_label.text = "\n".join(["%s   %s   %s" % [day.reading(), weather.reading(day.total), area], below])
+	if boats.busy():
+		models.aimed = ""
+	else:
+		models.look()
+	place_label.text = "\n".join(["%s   %s   %s" % [day.reading(), weather.reading(day.total), area], _second_line()])
+
+
+## Under the time and the place: the jet or the boat one drives, or what one looks at.
+func _second_line() -> String:
+	if ride.on():
+		return ride.reading()
+	return boats.reading() if boats.busy() else _below() if help.visible else ""
 
 
 ## The line under the clock: what the viewer is looking at, or the way to the other island from the air.
@@ -329,7 +353,7 @@ func _way(title: String, gap: Vector3) -> String:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not loaded or not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if ride.key(event) or here.stage.key(event):
+	if ride.key(event) or boats.key(event) or here.stage.key(event):
 		get_viewport().set_input_as_handled()
 	elif keys.has(event.physical_keycode):
 		keys[event.physical_keycode].call()
@@ -354,6 +378,8 @@ func _read_models() -> void:
 func _use() -> void:
 	if ride.prompt:
 		ride.board()
+	elif boats.use():
+		pass
 	elif not player.flying:
 		here.places.use()
 

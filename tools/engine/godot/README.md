@@ -71,6 +71,8 @@ Our own models come from [tools/models](../../models/README.md). They carry a ma
 
 `where.gd` finds each island's files. `stage.gd` runs the events: each `ev_*.gd` is one script of steps with waits, built on `event.gd`, with its people, cars and boats lent by `cast.gd` and its smoke and spray by `puffs.gd`. `fleet.gd` sails every boat on its timetable, `weather.gd` changes the sky and the sea, `doors.gd` opens doors, `sounds.gd` makes every sound from scratch. [docs/gta6/events.md](../../../docs/gta6/events.md) describes the events.
 
+The boats the player can buy, sail and service are in `live_*.gd`, which [docs/gta6/live-boats.md](../../../docs/gta6/live-boats.md) lists. They need files named `NAME_live.glb` in the models folder.
+
 `model_reader.gd` reads the models folder in the background, `model_file.gd` opens a file from anywhere and `shop_file.gd` one of our own, with `shop_paints.gd` keeping the shared pictures. `lanterns.gd` moves a few dozen real lights to whichever of their lamps are nearest you. A design that stands often has other looks, `_b` and so on; which place gets which is in `newer/*_looks.json`, dealt by `../looks.py`. `street.gd` is a program of its own, a seafront with such looks side by side, made by `../street.py`.
 
 `shots.gd` takes test pictures: run with `-- --shots` and see the top of the file. `--mine=sol_villa_03` visits a model of that name.

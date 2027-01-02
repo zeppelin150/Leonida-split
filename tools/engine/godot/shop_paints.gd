@@ -74,7 +74,8 @@ func _plain(spec: Dictionary, files: Array) -> ShaderMaterial:
 
 ## The kind of paint.gdshader a material needs: see there.
 func _sort(spec: Dictionary) -> Shader:
-	var kind: String = {"BLEND": "GLASS", "MASK": CUTS.get(spec.name, "CUT")}.get(spec.get("alphaMode", ""), "SOLID")
+	var glass := "GLASS" if spec.get("doubleSided", false) else "PANE"
+	var kind: String = {"BLEND": glass, "MASK": CUTS.get(spec.name, "CUT")}.get(spec.get("alphaMode", ""), "SOLID")
 	if not sorts.has(kind):
 		sorts[kind] = Shader.new()
 		sorts[kind].code = "#define %s\n%s" % [kind, load("res://paint.gdshader").code]
