@@ -13,7 +13,7 @@ from shop.solids import _lid, beam, box, distinct, lathe, plate, rod, tube
 from . import wear
 from .fittings import loop
 
-shop.stuffs.add("gelcoat", None, gain=1., rough=.3, dirt=.4)                       # moulded and polished, no grain at all
+shop.stuffs.add("gelcoat", "gelcoat", 4., gain=1.05, dirt=.4)                       # moulded: dull where it has chalked, glossy where it is rubbed
 shop.stuffs.add("atlas_tide", "tide", 1., gain=1., dirt=0., alpha="BLEND")       # weed, barnacles and slime: two metres round and 1.5 high
 shop.stuffs.add("smoked", None, gain=1., rough=.07, dirt=0.)                      # dark glass nobody sees through
 DARK = (.035, .045, .05)
@@ -21,9 +21,10 @@ DARK = (.035, .045, .05)
 
 # shapes the rest is made from ---------------------------------------------------------------------------------
 
-def trim(m, stuff, outline, path, closed=False, up=(0, 0, 1), sharp=32., caps=True, solid=True, **look):
+def trim(m, stuff, outline, path, closed=False, up=(0, 0, 1), sharp=32., caps=True, solid=True, slant=0., **look):
     """A moulding along a fair curve: shaded round, but mitred where the way turns a corner. outline is (out to the right of the way, up).
-    solid=False leaves the side between its last and first points open, where it lies against something."""
+    solid=False leaves the side between its last and first points open, where it lies against something. slant: a strip of wear goes slantwise through its picture, or the same
+    spots come round every metre. fade may be a function of the places along the way."""
     q = distinct(path, closed)                                                     # a step of no length has no way, and would give corners that are no numbers
     q = np.concatenate([q, q[:1]]) if closed else q
     p, n, v, gaps = creased(outline, solid)
@@ -36,10 +37,16 @@ def trim(m, stuff, outline, path, closed=False, up=(0, 0, 1), sharp=32., caps=Tr
     nrm = n[None, :, :1] * right[:, None] + n[None, :, 1:] * top[:, None]
     run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])[k] + m.rnd(0, 5)
     out = q[k][:, None] + off
-    m.grid(stuff, out[:, ::-1], nrm[:, ::-1], np.stack(np.broadcast_arrays(run[:, None], v[None]), -1)[:, ::-1], drop={len(p) - 2 - g for g in gaps}, **look)
+    look.update(_fading(look, out))
+    m.grid(stuff, out[:, ::-1], nrm[:, ::-1], np.stack(np.broadcast_arrays(run[:, None], v[None] + slant * run[:, None]), -1)[:, ::-1], drop={len(p) - 2 - g for g in gaps}, **look)
     if caps and solid and not closed:
         for end, tip in ((0, -way[0]), (-1, way[-1])):
             _lid(m, stuff, p, out[end], tip, {a: b for a, b in look.items() if a != "vary"})
+
+
+def _fading(look, net):
+    """How much shows at every corner of a moulding, where that is given as a function of the places along it."""
+    return dict(fade=np.repeat(look["fade"](net.mean(1)), net.shape[1])) if callable(look.get("fade")) else {}
 
 
 def _ways(q, closed, sharp):
@@ -461,20 +468,6 @@ def whip(m, x=0., y=0., z=0., high=2.4, lean=4., tip=0., tint="white"):
     with m.at(x, y, z, lean=lean, tip=tip):
         lathe(m, "chrome", [(0, 0), (.03, 0), (.03, .03), (.018, .04), (.018, .12)], seg=6, tint="silver")
         rod(m, "gelcoat", (0, 0, .1), (0, 0, high), .011, 5, taper=.35, tint=tint)
-
-
-def arch(m, wide=3.6, high=1.5, y=0., z=0., rake=.9, deep=.55, tint="white", gear=True):
-    """A radar arch leaning aft, with its dome, radar, aerials and lights. 840 triangles, 280 without the gear."""
-    with m.at(0, y, z):
-        w, back = wide / 2, lambda h: -rake * h / high
-        path = bent([(w, 0, 0), (w * .9, back(high), high), (-w * .9, back(high), high), (-w, 0, 0)], .55, 5)
-        trim(m, "gelcoat", rounded(.13, deep, .06, 2), path, up=(0, 1, 0), sharp=70, tint=tint)
-        if gear:
-            radar(m, 0, back(high), high + .06)
-            dome(m, w * .55, back(high), high + .06, .27)
-            for s in (-1, 1):
-                whip(m, s * w * .84, back(high) - .1, high + .02, 2.6, s * 3, 12)
-            light(m, -w * .5, back(high), high + .06)
 
 
 # openings -----------------------------------------------------------------------------------------------------

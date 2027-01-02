@@ -13,7 +13,7 @@ from shop.stuffs import add
 
 from . import freighters_bits as bits
 
-add("shipside", "plates", 6., rough=1.25, bump=.5)            # the welded plates of a cutter, calmer: at full strength every dent mirrors the sky like a coin on a side so long
+add("shipside", "shipside", 12.)            # plates 2.4 m high, frames every .75 m: on a side so long the spacing of her welds is what tells one how big she is
 
 
 def hull(m, c):

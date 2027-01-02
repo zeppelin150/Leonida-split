@@ -198,10 +198,10 @@ def pontoons(m, long=7.6, wide=2.5, z=.45, r=.32, count=2, tint="silver", deck="
 def _float(m, long, r, z, tint):
     """One aluminium tube: welds round it, lifting strakes, brackets up to the cross beams, and the sea's mark along both sides."""
     nose = np.array([(0, 0, 1.), (.5, .05, .9), (.85, .13, .6), (1.02, .19, .25), (1.06, .21, .04)]) * (long * .13, r, r)
-    tube(m, "steel", [(0, -long / 2, 0), (0, 0, 0), *((0, long * .36 + a, b * 1.6) for a, b, _ in nose)], np.r_[r, r, nose[:, 2]], 14, tint=tint)
+    tube(m, "steel", [(0, -long / 2, 0), (0, 0, 0), *((0, long * .36 + a, b * 1.6) for a, b, _ in nose)], np.r_[r, r, nose[:, 2]], 20, tint=tint)
     for y in np.arange(-long / 2 + .1, long * .36, 1.25):
         with m.at(0, y, 0, tip=90):
-            lathe(m, "steel", [(r, -.018), (r + .007, -.006), (r + .007, .006), (r, .018)], seg=14, limit=80, tint=tint)
+            lathe(m, "steel", [(r, -.018), (r + .007, -.006), (r + .007, .006), (r, .018)], seg=20, limit=80, tint=tint)
     a, y = np.radians(np.linspace(-38, 22, 4))[:, None], np.linspace(-long / 2, long * .36, 9)
     p = np.stack(np.broadcast_arrays((r + .004) * np.cos(a), y, (r + .004) * np.sin(a)), -1)
     u = np.stack(np.broadcast_arrays(y / 2 + m.rnd(), np.linspace(.6, .97, 4)[:, None]), -1)
@@ -317,8 +317,8 @@ def sterngear(m, h, r=None, blades=3, at=.09):
     rudder(m, 0, top[1], z - r * 1.1, (top[2] - z + r * 1.1) * .95, r * 1.7, r * .2, h.tones["bottom"])
 
 
-def fenders(m, h, ys=(-3., 0., 3.), kind="tyre", low=.55, r=.14, sides=(-1, 1), plain=True, **how):
-    """Fenders or old tyres hung along her sides at ys by ropes from the rail, their middles low metres above the sea. 200 triangles each."""
+def fenders(m, h, ys=(-3., 0., 3.), kind="tyre", low=.55, r=.14, sides=(-1, 1), plain=False, **how):
+    """Fenders or old tyres hung along her sides at ys by ropes from the rail, their middles low metres above the sea. 200 triangles each, a tyre 1,100."""
     for y in ys:
         for side in sides:
             x, top = h.rail(y)

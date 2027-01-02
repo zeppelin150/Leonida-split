@@ -16,7 +16,7 @@ def floor_of(h, s=.5):
 
 def netter(m):
     """El Gorrión. The net is half in and half over her side, as he left it at dawn; her stem was split on the reef and is held by a tin plate."""
-    h = hulls_more.skiff(m, paint="#5b9a99", inside="#bfb08c", trims="#b97d45", bare=(2, True), age=.95, thwarts=(.2, .47, .76))
+    h = hulls_more.skiff(m, 6.4, 1.85, free=.54, aft=.03, paint="#5b9a99", inside="#bfb08c", trims="#b97d45", bare=(2, True), age=.95, thwarts=(.2, .47, .76))
     marks.old_coat(m, h, "#c4745c", .5, low=.55)
     marks.band(m, h, "#e0d9c4", .05, .06), marks.quarters(m, h, "#b97d45")
     marks.eyes(m, h, 2.2, .56, .1, lid="#a53a30")
@@ -64,7 +64,7 @@ def over_side(m, h, y0, y1, tint, drop=.62):
 
 def taxi(m):
     """La Prisa carries six people or as much fruit across the harbour, whichever comes first, under an awning of two beach umbrellas' worth of cloth."""
-    h = hulls_more.skiff(m, 6.4, 1.78, paint="#d8b05c", inside="#9dbdb2", trims="#4a6f9c", strakes=5, thwarts=(.2, .36, .52, .68), age=.7, up=.3, rake=.75)
+    h = hulls_more.skiff(m, 6.4, 1.9, free=.55, aft=.03, paint="#d8b05c", inside="#9dbdb2", trims="#4a6f9c", strakes=5, thwarts=(.2, .36, .52, .68), age=.7, up=.3, rake=.75)
     marks.band(m, h, "#a8493a", .07, .045), marks.quarters(m, h, "#4a6f9c")
     marks.called(m, h, "LA PRISA", "", ink="#26374f", font="heavy", high=.19, at=.19, drop=.16)
     awning(m, h)

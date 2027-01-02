@@ -13,18 +13,18 @@ from shop.solids import beam, box, lathe, rod, sweep, tube
 
 from . import small_boats_marks as marks
 
-DECK, SIDE, AFT, FORE, ROOF = .5, 1.5, -4.32, 4.02, 2.72
+DECK, SIDE, AFT, FORE, ROOF = .5, 1.42, -4.32, 4.02, 2.58
 CLEAR = ((-1.1, -3.2), (-.05, -2.5), (1., -3.2), (-1.1, .1), (-.05, -.6), (1., .1), (-1.1, 2.))
 
 
 def dance(m):
     """La Fiesta: aqua and hot pink, a striped top, loudspeakers, a bar of lights along her deck, and last night still lying about."""
-    hulls_more.pontoons(m, 9.1, 3.2, DECK, .33, tint="silver", deck="#a9c4c4", edge="#d8508f")
+    hulls_more.pontoons(m, 9.1, 3.05, DECK, .33, tint="silver", deck="#a9c4c4", edge="#d8508f")
     fences(m, "#4fb3b5", (("#f2d6a2", .1, .05), ("#d8508f", .17, .09)), "LA FIESTA", "#f7f0e0", "script")
     canopy(m, ("#d8508f", "#f4ead6"), 9)
     barroom.decks(m, 0, -3.78, DECK + .004, 0, 1.45, .98, "#4fb3b5", ("#f2b84b", "#d8508f"))
     for s in (-1, 1):
-        barroom.speakers(m, s * 1.17, -4.0, DECK + .004, -6 * s, 2, "#2c2b30", ("#e8c34f", "#3a3a3c"), .56, .7, wire=s > 0)
+        barroom.speakers(m, s * 1.1, -4.0, DECK + .004, -6 * s, 2, "#2c2b30", ("#e8c34f", "#3a3a3c"), .56, .7, wire=s > 0)
     helm(m, "#f4ead6", "#d8508f")
     for run in ((1, .75, 3.85), (-1, .55, 1.55), (-1, 2.5, 3.85), (-1, -2.65, -.5)):
         seat(m, *run, "#f4ead6", "#d8508f", "#4fb3b5")
@@ -35,7 +35,7 @@ def dance(m):
         sandals(m, x, y, a)
     with m.along((SIDE, AFT), (SIDE, FORE), DECK):
         cloth.towel(m, 6.4, .0, .74, 0, .5, .38, .3, .035, "plain", "#f2b84b", "white")
-    beach.swim_ring(m, -1.68, 2.0, DECK + .42, 90, .33, .1, ("#f2b84b", "#f4ead6"), tip=90)
+    beach.swim_ring(m, -1.5, 2.0, DECK + .5, 90, .2, .06, ("#f2b84b", "#f4ead6"), tip=90)
     resort.beach_bag(m, -1.25, 1.25, DECK + .5, 20, "white", "#4fb3b5", "#d8508f")
     glow(m, "#ff5fb0")
     engine(m, "#2c2b30", "#d8508f"), ladders(m), lines(m), tired(m, .5)
@@ -43,7 +43,7 @@ def dance(m):
 
 def slide(m):
     """El Resbalón, ten summers older: a hard roof to climb on and a slide from its front edge, patched with tape and bleached by the sun."""
-    hulls_more.pontoons(m, 9.1, 3.2, DECK, .33, tint="#b9bbb6", deck="#c9c2a4", edge="#e5dfcd")
+    hulls_more.pontoons(m, 9.1, 3.05, DECK, .33, tint="#b9bbb6", deck="#c9c2a4", edge="#e5dfcd")
     fences(m, "#ece5d2", (("#d9732f", .1, .1), ("#e9a63a", .2, .07), ("#b8452f", .27, .04)), "EL RESBALÓN", "#33566b", "heavy", chute=True)
     hard_top(m), chute(m)
     helm(m, "#ece5d2", "#33566b", (("FEET FIRST", "UNO A LA VEZ", "NO REFUNDS"), "#b8452f", "#f7f0e0"))
@@ -97,7 +97,7 @@ def panel(m, long, paint, bands, foot=.1, head=.7):
 
 def canopy(m, tints, n, y0=-4.38, y1=.3):
     """A canvas top in stripes on bent hoops, a scalloped edge, and a string of coloured bulbs under it."""
-    wide, rise = 1.52, .17
+    wide, rise = 1.45, .15
     k = np.linspace(-1, 1, 4 * n + 1)
     y = np.linspace(y0, y1, 13)
     sag = .05 * np.abs(np.sin((y - y0) / (y1 - y0) * 3 * np.pi))
@@ -112,7 +112,7 @@ def canopy(m, tints, n, y0=-4.38, y1=.3):
         foot = -4.2 if v < -2 else .0
         hoop = [(-SIDE, foot, DECK + .7), *[(a * wide * .99, v, ROOF + rise * (1 - abs(a) ** 2.4) - .03) for a in np.linspace(-1, 1, 9)], (SIDE, foot, DECK + .7)]
         marine.pipe(m, hoop, .016, bend=.08, tint="silver")
-    edge = [(s * 1.44, v, ROOF - .06) for s, v in ((-1, y1 - .1), (-1, -2), (-1, y0 + .15), (1, y0 + .15), (1, -2), (1, y1 - .1), (-1, y1 - .1))]
+    edge = [(s * 1.37, v, ROOF - .06) for s, v in ((-1, y1 - .1), (-1, -2), (-1, y0 + .15), (1, y0 + .15), (1, -2), (1, y1 - .1), (-1, y1 - .1))]
     lamps.party_lights(m, edge, .1, .36)
 
 
@@ -128,14 +128,14 @@ def scallops(m, s, wide, tints, y0, y1):
 
 def hard_top(m, y0=-4.35, y1=.3):
     """A flat roof to lie on: six posts, a rail with two gaps, sun pads, towels, and somebody's straw bag."""
-    marine.slab(m, "gelcoat", rounded(2.96, y1 - y0, .12, 3) + (0, (y0 + y1) / 2), ROOF + .07, .09, .02, .012, tint="#e9e3d2")
-    marine.trim(m, "rubber", circle(.022, 6), np.insert(rounded(2.98, y1 - y0 + .02, .13, 3) + (0, (y0 + y1) / 2), 2, ROOF + .03, 1), closed=True, tint="#33566b")
+    marine.slab(m, "gelcoat", rounded(2.84, y1 - y0, .12, 3) + (0, (y0 + y1) / 2), ROOF + .07, .09, .02, .012, tint="#e9e3d2")
+    marine.trim(m, "rubber", circle(.022, 6), np.insert(rounded(2.86, y1 - y0 + .02, .13, 3) + (0, (y0 + y1) / 2), 2, ROOF + .03, 1), closed=True, tint="#33566b")
     for s in (-1, 1):
         for y in (-4.2, -2.1, -.0):
             marine.pipe(m, [(s * SIDE, y, DECK + .7), (s * (SIDE - .1), y, ROOF)], .026, bend=0, tint="silver")
-        tube(m, "steel", [(s * 1.38, -4.2, ROOF - .05), (s * 1.38, 0, ROOF - .05)], .02, 6, tint="silver")
+        tube(m, "steel", [(s * 1.31, -4.2, ROOF - .05), (s * 1.31, 0, ROOF - .05)], .02, 6, tint="silver")
     top = ROOF + .075
-    for way in ([(-.25, y0 + .06, top), (1.42, y0 + .06, top), (1.42, y1 - .07, top), (1.36, y1 - .07, top)], [(.5, y1 - .07, top), (-1.42, y1 - .07, top), (-1.42, y0 + .06, top), (-.98, y0 + .06, top)]):
+    for way in ([(-.25, y0 + .06, top), (1.36, y0 + .06, top), (1.36, y1 - .07, top), (1.3, y1 - .07, top)], [(.5, y1 - .07, top), (-1.36, y1 - .07, top), (-1.36, y0 + .06, top), (-.98, y0 + .06, top)]):
         marine.railing(m, way, .62, 1, 1.1, .015, tint="silver")
     marine_more.pad(m, wide=1.1, long=1.8, z=top + .09, thick=.09, tint="#d8ccb0", piping="#33566b", x=-.8, y=-1.2)
     with m.at(-.8, -1.15, top + .095, turn=4):
@@ -183,7 +183,7 @@ def chute(m):
         sweep(m, "steel", [(.23, -.055), (.345, 0), (.33, .27), (.39, .27), (.37, -.07)][::-1], [(0, -.03, 0), (0, .03, 0)], cut=9., tint="silver")
     for y, z, spread in ((1.75, 1.98, .42), (3.35, 1.05, .42)):
         for s in (-1, 1):
-            foot = (1.5, y + .05, DECK + .77) if s > 0 and y < 3 else (x + s * spread, y + .05, DECK)           # the seat is in the way of one: it stands on the fence
+            foot = (SIDE, y + .05, DECK + .77) if s > 0 and y < 3 else (x + s * spread, y + .05, DECK)           # the seat is in the way of one: it stands on the fence
             rod(m, "steel", foot, (x + s * .38, y, z + .1), .022, 7, tint="silver"), lathe(m, "steel", [(.05, 0), (.045, .015), (.022, .02)], *foot, 8, tint="silver")
         rod(m, "steel", (x - .39, y, z), (x + .39, y, z), .022, 7, tint="silver")
     for s in (-1, 1):

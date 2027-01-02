@@ -20,7 +20,7 @@ func play() -> void:
 func _crew(on: Actor, count: int) -> Array:
 	var out := []
 	for n in count:
-		var one := aboard("person-stand-%s-%d" % [["crew", "beach", "tourist"][n % 3], n % 3], on, Vector3([0.3, -0.9, 0.9, -0.9, 0.7][n], 1.12, [2.6, -1.5, -2.4, -3.8, -5.0][n]))
+		var one := aboard("person-stand-%s-%d" % [["crew", "beach", "tourist"][n % 3], n % 3], on, Vector3([0.3, -0.9, 0.9, -0.9, 0.7][n], 0.92, [2.6, -1.5, -2.4, -3.8, -5.0][n]))
 		one.yaw = on.yaw + n
 		out.append(one)
 	return out
@@ -107,7 +107,7 @@ func _surface(one: Actor, craft: Actor, n: int) -> void:
 	one.go([one.at, one.at.lerp(step, 0.5) + Vector3.UP * 2, step], 3.2)
 	await there([one], 40.0)
 	gone(one)
-	aboard("person-stand-beach-%d" % n, craft, Vector3(n * 0.7 - 0.7, 1.12, -4.4)).act = 16
+	aboard("person-stand-beach-%d" % n, craft, Vector3(n * 0.7 - 0.7, 0.92, -4.4)).act = 16
 
 
 # ---- the dive boat ----

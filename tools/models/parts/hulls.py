@@ -12,12 +12,15 @@ import numpy as np
 
 from shop.finish import noise
 from shop.mesh import Model, net_normals, unit
-from shop.outline import rounded
+from shop.outline import rounded, wound
 from shop.solids import beam, lathe, plate
 
 from . import wear
 from .hull_lines import DENSE, FORMS, GROWS, Hull, _ease, _finer, _keep, _mix  # noqa: F401 (the numbers and the shape are kept there, and asked for here)
 from .marine import trim
+
+
+FLAKES = .34               # so far below the rubbing strake a working boat loses paint, metres
 
 
 # painting -----------------------------------------------------------------------------------------------------
@@ -34,6 +37,39 @@ def _soup(h, p, u, v, n=None):
     return a, np.concatenate([np.stack([k, k + 1, k + cols + 1], -1), np.stack([k, k + cols + 1, k + cols], -1)])
 
 
+def _opened(soup, outline):
+    """Loose triangles less what lies inside a convex outline of (y, z): a port in a bulwark, the side of an open passage."""
+    a, t = soup
+    q = wound(np.asarray(outline, float))
+    sides = a[t][:, :, 1:3]
+    near = (sides.min(1) < q.max(0)).all(1) & (sides.max(1) > q.min(0)).all(1)
+    pieces, b, u = [(a, t[~near])], a, t[near]
+    for (y0, z0), (y1, z1) in zip(q, np.roll(q, -1, 0)) if near.any() else ():
+        inside = (y1 - y0) * (b[:, 2] - z0) - (z1 - z0) * (b[:, 1] - y0)
+        pieces.append(_keep(b, u, -inside))
+        b, u = _keep(b, u, inside)
+    return _joined(pieces)
+
+
+def _joined(pieces):
+    """Several lots of loose triangles as one, without the corners that none of them uses."""
+    corners, sides, count = [], [], 0
+    for a, t in pieces:
+        used, t = np.unique(t, return_inverse=True)
+        corners.append(a[used]), sides.append(t.reshape(-1, 3) + count)
+        count += len(used)
+    return np.concatenate(corners), np.concatenate(sides)
+
+
+def _lined(m, h, soup):
+    """The inner face of her plates, where one sees it through what is open."""
+    low, end = h.lined
+    a, t = _keep(*soup, soup[0][:, 2] - low)
+    a, t = _joined([_keep(a, t, end - a[:, 1])])
+    if len(t):
+        m.put(h.skin, a[:, :3] - a[:, 3:6] * h.thick * .7, t[:, ::-1], -a[:, 3:6], a[:, 6:8], tint=h.tones["paint"])
+
+
 def _coat(m, h, soup):
     """A piece of her skin in its paints: bottom, boot stripe, a band under the rail, and the side."""
     a, t = soup
@@ -44,7 +80,7 @@ def _coat(m, h, soup):
             used, q = np.unique(q, return_inverse=True)
             if len(used):
                 b = b[used]
-                m.put(h.skin, b[:, :3], q.reshape(-1, 3), b[:, 3:6], b[:, 6:8], tint=tone)
+                m.put(h.foul if (k, edge) == (8, h.boot[0]) else h.skin, b[:, :3], q.reshape(-1, 3), b[:, 3:6], b[:, 6:8], tint=tone)
 
 
 def loop(h, drop=0., inset=0.):
@@ -91,15 +127,19 @@ def _skins(h):
 def _skin(m, h):
     """The whole outside. Sides are drawn once and mirrored; a narrow strip closes her along the keel."""
     foot = h.ribs[0]
-    m.grid(h.skin, np.stack([foot * (v, 1, 1) for v in (1, -1)], 1), tint=h.tones["bottom"])
+    m.grid(h.foul, np.stack([foot * (v, 1, 1) for v in (1, -1)], 1), tint=h.tones["bottom"])
     for name, p, u, v, *n in _skins(h):
         if name == "stern":                                         # closes the crescent between the keel strip and the bulging transom
             straight = np.column_stack([np.linspace(-1, 1, 9) * h.nose, np.full(9, foot[0, 1]), np.full(9, foot[0, 2])])
-            m.grid(h.skin, np.stack([straight, p[0]]), tint=h.tones["bottom"])
+            m.grid(h.foul, np.stack([straight, p[0]]), tint=h.tones["bottom"])
         soup = _soup(h, p, u, v, *n)
+        for outline in h.gone:
+            soup = _opened(soup, outline)
         for port in (False, True)[:2 if name in ("side", "corner") else 1]:
             with m.at(mirror=port):
                 _coat(m, h, soup)
+                if h.lined:
+                    _lined(m, h, soup)
 
 
 def hull(m, form="lobster", long=None, wide=None, paint="white", bottom="oxblood", stripe="blue", sheer=None, trims="white", age=.5, decked=True, **change):
@@ -116,13 +156,13 @@ def hull(m, form="lobster", long=None, wide=None, paint="white", bottom="oxblood
         out, high, drop = (v * h.by for v in h.rub)
         trim(m, h.trim, [(-.01, -high / 2), (out * .7, -high / 2), (out, -high * .28), (out, high * .28), (out * .7, high / 2), (-.01, high / 2)], loop(h, drop), closed=True, tint=trims)
         if h.skin == "strakes":
-            trim(m, "chips", [(out + .003, -high * .28), (out + .003, high * .28)], loop(h, drop), closed=True, solid=False, fade=.4 + .3 * age)
+            trim(m, "chips", [(out + .003, -high * .28), (out + .003, high * .28)], loop(h, drop), closed=True, solid=False, slant=.37, fade=_bare(m, .44 * age))
     if h.cap:
         wide_, high = (v * h.by for v in h.cap)
         a, c = wide_ / 2, high * .35
         trim(m, h.trim, [(-a, 0), (a, 0), (a, high - c), (a - c, high), (c - a, high), (-a, high - c)], loop(h, 0., h.thick / 2), closed=True, tint=trims)
         if h.skin == "strakes":
-            trim(m, "chips", [(a - c, high + .003), (c - a, high + .003)], loop(h, 0., h.thick / 2), closed=True, solid=False, fade=.36 + .3 * age)
+            trim(m, "chips", [(a - c, high + .003), (c - a, high + .003)], loop(h, 0., h.thick / 2), closed=True, solid=False, slant=.29, fade=_bare(m, .4 * age))
     if h.bulge:
         _bulb(m, h)
     if decked:
@@ -226,6 +266,12 @@ def _brim(h, top):
     return np.stack([np.stack([np.interp(k, at, v) for v in line], -1) for at, line in ((np.r_[-1.1, nine, 1.1], rim), (seven, top.T))])
 
 
+def _bare(m, much):
+    """How much paint is gone from a rail at each place along it: where ropes and crates go over it, a lot; in between, hardly any."""
+    start = m.rnd(0, 50)
+    return lambda q: np.clip(.3 + much * (2.6 * noise(q * (0, 1, 1), 1.6, start) - .55), .3, .9)
+
+
 def _ends(h, left, short=.03):
     """How far along a sheet her side runs, a little short of the stem."""
     a, b = h.ribs[-1, 0, 1] + .05 * h.by, h.ribs[24, -1, 1] - short * h.long
@@ -253,7 +299,8 @@ def _flaked(s, stuff, a, b, low, high, much, cut=.5, sink=0., **look):
 
 
 def _weather(m, h):
-    """Runs from the rail, paint gone along the rubbing strake, a line of scum where the water stands."""
+    """Runs from the rail, paint gone along the rubbing strake, a line of scum where the water stands. At true size: a drip is no longer on a large boat than on a small one,
+    or the large one looks like a toy."""
     worn = {"strakes": "chips", "plates": "rustspots", "shipplates": "rustspots"}.get(h.skin)
     if h.snug:
         _long_weather(m, h, worn)
@@ -261,10 +308,10 @@ def _weather(m, h):
     for left in () if h.snug else (False, True):
         a, b = _ends(h, left)
         with h.sheet(m, left, True) as s:
-            high = .17 * h.wide
-            _strip(s, "atlas_grime", a, b, -drop - high, -drop, wear.STREAKS, 4 * high, .55 * h.age)
+            high = min(.17 * h.wide, .55)
+            _strip(s, "atlas_grime", a, b, -drop - high, -drop, wear.STREAKS, 4 * high, .5 * h.age, int((b - a) / .5) + 2)
             if worn:
-                _flaked(s, worn, a, b, -drop - high, -drop, h.age * .5, .16 * h.wide)
+                _flaked(s, worn, a, b, -drop - FLAKES, -drop, h.age * .42, max(.17, (b - a) / 90))
         with h.sheet(m, left) as s:
             _strip(s, "atlas_tide", a, b, -.12 * h.by, h.tide * h.by, (.4, .97), 2 * h.by, .35 + .6 * h.age)
     if h.scuppers and h.wall[0] > .05:
@@ -275,7 +322,7 @@ def _long_weather(m, h, worn):
     """The same on a ship: bands cut out of her own plates, for a flat sheet so long would lie over them here and under them there. Her rust goes slantwise through its picture,
     or the same spots would stand in a row."""
     own = [Model(m.name, int(m.dice.integers(1 << 30))) for _ in range(4)][0]              # takes as many dice as the four sheets of other hulls
-    high, (a, b), start, far = .17 * h.wide, _ends(h, False), own.rnd(0, 9), .06 * h.long
+    high, (a, b), start, far = min(.17 * h.wide, 2.6), _ends(h, False), own.rnd(0, 9), .06 * h.long
     for p in (h.skin_at(h.s, t) for t in h.rows()):
         soup = _soup(h, p, p[..., 1], p[..., 2])
         for stuff, k, low, top, (v0, v1), size, fade in (("atlas_grime", 9, .01, .01 + high, wear.STREAKS[::-1], 4 * high, .55 * h.age),

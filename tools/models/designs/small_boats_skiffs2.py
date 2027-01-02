@@ -12,7 +12,7 @@ from .small_boats_skiffs import floor_of
 
 def mended(m):
     """Somebody's father built her and somebody's son is putting her right: two raw planks, red lead in every seam, a clamp left on overnight."""
-    h = hulls_more.skiff(m, 6.4, 1.62, paint="#7d9a5c", inside="#a98b62", trims="#8a6a45", bare=(1, False), age=1., thwarts=(.3, .68), up=.52, aft=.3, stern=.42, stern_low=.34, rake=.85, low=.46, mid=.47)
+    h = hulls_more.skiff(m, 6.4, 1.78, paint="#7d9a5c", inside="#a98b62", trims="#8a6a45", bare=(1, False), age=1., thwarts=(.3, .68), up=.44, aft=.08, stern=.42, stern_low=.34, rake=.85, low=.46, mid=.47)
     marks.old_coat(m, h, "#dcd3b8", .5, low=.3)
     new_planks(m, h), red_lead(m, h), marks.quarters(m, h, "#8a6a45")
     marks.tin_patch(m, h, -1.75, .5, .4, .2, True, -5, "steel", "#b04a33")
@@ -75,7 +75,7 @@ def lumber(m, h, z):
 
 def diver(m):
     """Pulmón goes out to the oyster beds: long and low, the air pump amidships, eighty metres of yellow hose, and a ladder to climb back by."""
-    h = hulls_more.skiff(m, 6.4, 1.5, paint="#ddd9cb", inside="#6fa3b5", trims="#a8463a", strakes=3, age=.8, thwarts=(.17, .6), free=.58, up=.24, rake=.45, stern=.84, stern_low=.78, mid=.5)
+    h = hulls_more.skiff(m, 6.4, 1.75, aft=.03, paint="#ddd9cb", inside="#6fa3b5", trims="#a8463a", strakes=3, age=.8, thwarts=(.17, .6), free=.58, up=.24, rake=.45, stern=.84, stern_low=.78, mid=.5)
     marks.old_coat(m, h, "#4f86a6", .4, low=.5)
     marks.band(m, h, "#a8463a", .11, .1), marks.quarters(m, h, "#a8463a")
     marks.called(m, h, "PULMÓN", "", ink="#a53a30", font="western", high=.14, at=.2, drop=.25, split=(("PUL", "MÓN"),))
@@ -149,7 +149,7 @@ def ladder(m, h, y):
 
 def lamper(m):
     """La Cocuyo lights the shallows after dark and waits with a spear. Broad in the bow, so that a man can stand there."""
-    h = hulls_more.skiff(m, 6.4, 1.7, paint="#34506e", inside="#c98f8c", trims="#d0a23e", bare=(0, True), age=.85, thwarts=(.22, .5), up=.28, rake=.5, blunt=.62, fine=3.2, fine_low=3., nose=.03, mid=.5, stern=.78)
+    h = hulls_more.skiff(m, 6.4, 1.85, free=.54, aft=.03, paint="#34506e", inside="#c98f8c", trims="#d0a23e", bare=(0, True), age=.85, thwarts=(.22, .5), up=.28, rake=.5, blunt=.62, fine=3.2, fine_low=3., nose=.03, mid=.5, stern=.78)
     marks.old_coat(m, h, "#7fa0a8", .38, low=.6)
     marks.eyes(m, h, 2.35, .55, .085, lid="#d0a23e")
     marks.called(m, h, "COCUYO", "ISLA ROSA", ink="#f0e7cf", font="retro", high=.13, at=.14, drop=.2)
@@ -226,7 +226,7 @@ def forgotten(m):
 
 def _left(m):
     """All of her, before she leans over."""
-    h = hulls_more.skiff(m, 6.4, 1.72, paint="#9a9c90", inside="#8c8878", trims="#8f8672", bare=(3, False), age=1.25, thwarts=(.24, .73), up=.4)
+    h = hulls_more.skiff(m, 6.4, 1.85, free=.54, aft=.03, paint="#9a9c90", inside="#8c8878", trims="#8f8672", bare=(3, False), age=1.25, thwarts=(.24, .73), up=.4)
     marks.old_coat(m, h, "#b9776f", .6, (.05, .6), .1)
     marks.old_coat(m, h, None, .6, (.1, .7), .5, stuff="chips", y=marks.PROUD - .0025)
     marks.quarters(m, h, "#8f8672"), rain(m, h), sprung(m, h), weeds(m, h)

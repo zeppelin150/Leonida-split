@@ -20,7 +20,7 @@ HOUSE = form.Shell([(2.1, 2.2, 2.08, AFT, 5.2, 2.0), (3.3, 2.17, 2.05, AFT, 5.12
 
 
 def yacht(m):
-    h = form.launch(m, "shrimp", 26., 6.2, .5, GREEN, OXIDE, CREAM, CREAM, WOOD, .5, free=2.6, up=1.35, aft=.1, low=.2, draught=1.3, rocker=.35, wall=(.2, .8), camber=.05,
+    h = form.launch(m, "shrimp", 26., 6.2, .5, GREEN, OXIDE, CREAM, CREAM, WOOD, .5, free=2.6, up=1.35, aft=.1, low=.2, draught=2.4, rocker=.8, wall=(.2, .8), camber=.05,
                     stern=.8, stern_low=.62, tuck=.55, rake=2.6, tip=.35, flare=.75, deck_stuff="teak", deck_tint=None, plank=1., trim="gloss", skeg=0, ribbed=0, scuppers=6,
                     band=.3, cap=(.26, .07), rub=(.08, .12, .42), boot=(.12, .3, .25))
     ports(m, h), stern(m, h), house(m), cockpit(m, h), foredeck(m, h)
@@ -33,7 +33,7 @@ def ports(m, h):
     for left in (False, True):
         for y in (-7.6, -5.1, -2.6, -.1, 2.4, 4.9, 7.2):
             with h.on(m, y, 1.37 + .012 * max(0, y) ** 1.5, left):
-                form.port(m, 0, 0, .19, room=m.pick(("lamp", "sheer", "floral", "gap")))
+                form.port(m, 0, 0, .15, room=m.pick(("lamp", "sheer", "floral", "gap")))
 
 
 def stern(m, h):
@@ -61,8 +61,8 @@ def marks(m, h):
             for y, z, w, v in ((-9.3, 1.9, .5, 1.3), (-3.9, 1.5, .35, 1.), (1.1, 1.3, .4, .9), (6.2, 1.9, .5, 1.4), (10.1, 2.3, .4, 1.5)):
                 wear.stain(s, s.pick(("rustwide", "drip", "drip")), way * y + s.rnd(-.1, .1), z, w, v, .5)
             for y in (-8.6, -3.85, 1.2):                         # where the fenders rub she is down to the wood
-                wear.patches(s, "chips", way * y - 1.3, way * y + 1.3, .5, 1.75, .75, big=.6, runs_on="lrtb")
-            wear.patches(s, "chips", *sorted((way * 8.2, way * 12.3)), .35, 1.6, .58, low=.6, runs_on="lrt")
+                wear.patches(s, "chips", way * y - .8, way * y + .8, .6, 1.5, .3, cut=.2, runs_on="lrtb")
+            wear.patches(s, "chips", *sorted((way * 9.2, way * 12.3)), .35, 1.1, .26, low=.5, cut=.2, runs_on="lrt")
     hulls_more.fenders(m, h, (-8.6, -3.85, 1.2), "ball", .95, .23, tint="#d9762c")
     way = hulls.loop(h, -.06, .13)
     stem = int(np.argmax(way[:, 1]))

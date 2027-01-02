@@ -47,7 +47,7 @@ def crew(role, *spots):
 
 
 ABOARD = {"boat": crew("beach", (0, -.6, .75), (.4, 1.2, .75)), "gofast": crew("beach", (0, -1.2, .8), (.5, -2.2, .8)), "sailboat": crew("tourist", (0, -3.2, 1.1), (.6, .5, 1.1)), "yacht": crew("beach", (.8, -9.5, 2.3), (-1, -8.5, 2.3)),
-          "shrimp_boat": crew("worker", (1.6, -3.5, 1.35), (-1.5, -5.5, 1.35)), "lobster_boat": crew("worker", (.9, -1.0, 1.02, 90), (-.9, -3.2, 1.02, 200))}
+          "shrimp_boat": crew("worker", (1.6, -3.5, .92), (-1.5, -5.5, .95)), "lobster_boat": crew("worker", (.9, -1.0, .43, 90), (-.3, -1.3, .43, 200))}
 SPEED = {"boat": 14, "gofast": 20, "sailboat": 5.5, "yacht": 10, "shrimp_boat": 11, "lobster_boat": 12}
 
 

@@ -12,7 +12,7 @@ from shop.solids import box, lathe, rod, tube
 from . import yachts_form as form
 from . import yachts_things as things
 
-WHITE, GREY, RED, BLUE = "#e9eae6", "#8d9896", "#d8452a", "#1f4f8c"
+WHITE, GREY, RED, BLUE, BUFF = "#e9eae6", "#8d9896", "#d8452a", "#1f4f8c", "#c79a6c"          # buff: everything on a navy's deck that is turned or hauled on
 
 
 def _round(r, n=28, x=0., z=0., squash=1.):
@@ -63,20 +63,20 @@ def lathe_at(m, p, r, tint):
         lathe(m, "canvas", [(r, -.03), (r + .012, 0), (r, .03)], seg=10, tint=tint)
 
 
-def boat(m, x, y, z, side, cover=False):
-    """An orange boat in her cradle, clear of the rail, and the davit before her bow that swings her out over the side."""
-    for v in (-1.35, 1.2):
-        for a, b in ((-.75, .35), (.75, .35)):
-            form.beam(m, "steel", (x + a, y + v, z), (x + a * .5, y + v, z + b + .1), .08, .08, tint=WHITE, vary=0)
-        box(m, "steel", (x - .85, y + v - .07, z), (x + .85, y + v + .07, z + .1), .01, hide="b", tint=WHITE)
-        box(m, "rubber", (x - .5, y + v - .06, z + .1), (x + .5, y + v + .06, z + .2), .01, hide="b")
-    things.rib(m, x, y, z + .2, 0, 3.9, "#dc5a22", "#3a4146", "#2b2f33", True, "CENTINELA" if not cover else "", "#c65a24" if cover else None)
-    with m.at(side * 2.79, y + 1.62, z, -60 if side > 0 else 240):
-        lathe(m, "steel", [(.24, 0), (.24, .05), (.16, .1), (.15, 2.0), (.2, 2.05), (.2, 2.2), (0, 2.25)], seg=12, tint=WHITE)
-        form.beam(m, "steel", (-.35, 0, 2.05), (1.55, 0, 2.5), .18, .24, bevel=.02, tint=WHITE, vary=0)
-        rod(m, "chrome", (.1, 0, 1.1), (.9, 0, 2.28), .05, 8, tint="silver")
-        box(m, "steel", (-.6, -.2, 1.85), (-.2, .2, 2.3), .03, tint=GREY)
-        rod(m, "steel", (1.45, 0, 2.45), (1.38, 0, 1.25), .012, 4), marine.pulley(m, 1.38, 0, 1.3, .09)
+def boat(m, x, y, z, side, cover=False, long=5.6):
+    """An orange boat in her cradle, clear of the rail, and behind her the crane that swings her out over the side."""
+    for v in (-long * .3, long * .26):
+        for a in (-.95, .95):
+            form.beam(m, "steel", (x + a, y + v, z), (x + a * .5, y + v, z + .75), .08, .08, tint=WHITE, vary=0)
+        box(m, "steel", (x - 1.05, y + v - .07, z), (x + 1.05, y + v + .07, z + .1), .01, hide="b", tint=WHITE)
+        box(m, "steel", (x - .6, y + v - .07, z + .66), (x + .6, y + v + .07, z + .78), .01, tint=WHITE), box(m, "rubber", (x - .55, y + v - .06, z + .78), (x + .55, y + v + .06, z + .86), .01, hide="b")
+    things.rib(m, x, y, z + .84, 0, long, "#dc5a22", "#3a4146", "#2b2f33", True, "CENTINELA" if not cover else "", "#c65a24" if cover else None)
+    with m.at(side * 4.15, y - long * .5 - 1.15, z, 90):
+        lathe(m, "steel", [(.3, 0), (.3, .05), (.2, .1), (.19, 2.5), (.25, 2.55), (.25, 2.75), (0, 2.8)], seg=14, tint=BUFF)
+        form.beam(m, "steel", (-.45, 0, 2.6), (3.4, 0, 3.35), .2, .28, bevel=.02, tint=BUFF, vary=0)
+        rod(m, "chrome", (.14, 0, 1.3), (1.5, 0, 2.9), .055, 8, tint="silver")
+        box(m, "steel", (-.8, -.24, 2.35), (-.3, .24, 2.95), .03, tint=GREY)
+        rod(m, "steel", (3.3, 0, 3.3), (3.24, 0, 2.3), .012, 4), marine.pulley(m, 3.24, 0, 2.35, .1)
 
 
 def door(m, x, z=.18, tint=WHITE, open_=False, h=1.72, w=.78):

@@ -19,7 +19,7 @@ HOUSE = form.Shell([(2.2, 2.3, 2.16, AFT, 7.0, 4.6), (2.95, 2.28, 2.12, AFT, 6.1
 
 
 def yacht(m):
-    h = form.launch(m, "yacht", 25.5, 6.2, .75, WHITE, "#2a2d33", RED, age=.35, free=2.56, up=.95, low=.08, rake=4., wall=(.27, .36), camber=.03, cols=54, flare=1.,
+    h = form.launch(m, "yacht", 25.5, 6.2, .75, WHITE, "#2a2d33", RED, age=.35, free=2.56, up=.5, draught=1.8, low=.08, rake=4., wall=(.27, .36), camber=.03, cols=54, flare=1.,
                     dead=(16, 48), rub=(.05, .07, .09), cap=(.22, .05), boot=(.14, .24, .25))
     sides(m, h), platform(m, h), cockpit(m)
     saloon(m), foredeck(m, h)

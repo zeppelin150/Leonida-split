@@ -117,10 +117,11 @@ def foremast(m, x, y, z, high, tint="white", lamps=True):
         marine.light(m)
 
 
-def funnel(m, c, y, deck, casing, half, top, badge):
-    """The engine casing and the funnel on it. casing and top are heights over the deck, half is half the casing's width; badge(m) draws on a side, in its wall's frame."""
-    bits.block(m, bits.square(-half, y - 5, half, y + 5), deck, casing, c.house, c.decks_up)
-    for a, b, sides in (((half, y - 5), (half, y + 5), 1), ((-half, y + 5), (-half, y - 5), 1), ((-half, y - 5), (half, y - 5), 0)):
+def funnel(m, c, y, deck, casing, half, top, badge, reach=5.):
+    """The engine casing and the funnel on it. casing and top are heights over the deck, half is half the casing's width, reach half its length; badge(m) draws on a side, in its
+    wall's frame."""
+    bits.block(m, bits.square(-half, y - reach, half, y + reach), deck, casing, c.house, c.decks_up)
+    for a, b, sides in (((half, y - reach), (half, y + reach), 1), ((-half, y + reach), (-half, y - reach), 1), ((-half, y - reach), (half, y - reach), 0)):
         long = abs(a[0] - b[0]) + abs(a[1] - b[1])
         with m.along(a, b, deck):
             for k in range(1, int(casing / 3)):
@@ -132,7 +133,7 @@ def funnel(m, c, y, deck, casing, half, top, badge):
             bits.door(m, long * .5, 0, c.house, lit=not sides, leaf=c.trim)
             _plumbing(m, long, casing, c.house)
     up = deck + casing + .08
-    bits.rail(m, [(-half + .1, y - 4.9, up), (half - .1, y - 4.9, up), (half - .1, y + 4.9, up), (-half + .1, y + 4.9, up)], tint=c.house, closed=True)
+    bits.rail(m, [(x, v, up) for x, v in bits.square(.1 - half, y - reach + .1, half - .1, y + reach - .1)], tint=c.house, closed=True)
     _stack(m, c, y, up, deck + top, badge)
 
 

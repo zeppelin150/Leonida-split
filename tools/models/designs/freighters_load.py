@@ -1,7 +1,7 @@
 """What one remembers of each ship: on Concha Soledad a stack that a storm threw over and the beach balls that came out of it, and how her crew spends its Sundays."""
 import numpy as np
 
-from parts import beach, furniture_light, games, hulls, marine, wear
+from parts import beach, furniture_light, games, hulls, marine, marine_more, wear
 from parts.yard import container
 from shop import letters
 from shop.mesh import Model
@@ -117,7 +117,7 @@ def yacht(m, x, y, z):
         marine.house(m, up, d + 1.86, 1.25, {0: 0, 3: .8}, {1: [(.35, .95, .05, .95, 3)], 5: [(.35, .95, .05, .95, 3)], 3: [(.3, 1.1, .05, .95, 1)]}, tint="#f1efe8")
         marine.slab(m, "gelcoat", up * (1.15, 1.1), d + 3.2, .1, .03, tint="#f1efe8")
         with m.at(0, -2.2, d + 3.2):
-            marine.arch(m, 2.6, 1., rake=.6)
+            marine_more.arch(m, 2.6, 1., rake=.6)
         marine.railing(m, [(s * (h.rail(v)[0] - .15), v, h.rail(v)[1]) for s, vs in ((1, (2, 5, 8, 10.4)), (-1, (10.4, 8, 5, 2))) for v in vs], .7, 1, 1.6)
     for v in (-8, -3, 2, 7):                                     # the cradle, and the straps over her deck
         half = h.out(v, .9) + .15

@@ -2,7 +2,7 @@
 
 Everything the game doesn't have and we do: the houses, shops, boats, forts and landmarks of Cayo Hueso and Islas del Sol. They are written as code and built with Blender running without a window, the same way every time. `orders.csv` lists them with the size of each lot and how many copies stand on the islands; `extras.csv` has the loose pieces that events use, such as the hacienda's blue doors and the bank's windows.
 
-How a model is made, and what it has to live up to, is in [HANDBOOK.md](HANDBOOK.md).
+How a model is made, and what it has to live up to, is in [HANDBOOK.md](HANDBOOK.md). Boats and ships have rules of their own, with true sizes and two scripts that check them: [building-boats](../../.claude/skills/building-boats/SKILL.md).
 
 ## Building them
 

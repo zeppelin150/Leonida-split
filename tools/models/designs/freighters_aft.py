@@ -29,16 +29,16 @@ def sides(m, h, c):
     hulls.drains(m, h, 13, -108, 96)
     hulls.scraped(m, h, -95, 70, 3.4, 1.6, 9)
     hulls.scraped(m, h, -95, 70, 7.6, .9, 5)
-    hulls.side_rail(m, h, -119.4, 98, "white", gaps=((28.5, 40, 1),))
-    load.torn_rail(m, h, 28.5, 40)
+    hulls.side_rail(m, h, -119.4, 98, "white", gaps=((32.3, 43.8, 1),))
+    load.torn_rail(m, h, 32.3, 43.8)
     hulls.stern_rail(m, h)
     hulls.shell(m, h, 98., 1.25, .3, 3., c.paint, "#c9c4b6", "white")
 
 
 def cargo(m, h, c):
-    tops = (6, 6, 5, 6, 6, 5, 6, 5, 4, 5, 5, 4)
+    tops = (6, 6, 5, 6, 5, 4, 5, 5, 4, 4, 4, 3)          # lower and lower towards the bow: the bridge has to see the sea two ship's lengths ahead
     steps = {0: [(0, .1, 1)], 2: [(.3, .6, 1)], 3: [(.9, 1, 1)], 4: [(0, .35, 1)], 5: [(.5, .8, 2), (0, .1, 1)], 7: [(.15, .5, 1)], 8: [(0, .2, 1)], 9: [(0, .3, 1), (.7, 1, 1)], 11: [(.4, .6, 1)]}
-    bays = stow.line(h, -79.8, 12, tops, steps, 1.42)
+    bays = stow.line(h, -79.8, 12, tops, steps, 1.9)          # 14.1 m from one bay to the next, as on every ship of her kind
     bays[8].high[-3:] = 0
     stow.run_of(m, h, bays, c, ("HOLD 6", "HOLD 1"))
     load.fallen(m, bays[8])
@@ -52,7 +52,7 @@ def cargo(m, h, c):
 def spill(m, h, bays):
     """Where the beach balls have rolled to: the boxes before and behind, the hatch, the walkway, and as far as the bridge wing."""
     at, top = bays[8], lambda bay, tiers: bay.z + tiers * stow.HIGH + .01
-    load.balls(m, [(at.x(7), at.y0 + 7, top(at, 4), 15, 2.2, 4.5), (at.x(4), at.y0 + 8, top(at, 4), 9, 3, 4), (bays[9].x(9), bays[9].y0 + 3, top(bays[9], 4), 10, 2.3, 2.6),
+    load.balls(m, [(at.x(7), at.y0 + 7, top(at, 4), 15, 2.2, 4.5), (at.x(4), at.y0 + 8, top(at, 4), 9, 3, 4), (bays[9].x(9), bays[9].y0 + 3, top(bays[9], 3), 10, 2.3, 2.6),
                    (bays[7].x(9), bays[7].y1 - 3, top(bays[7], 5), 7, 2, 2.4), (14.3, at.y0 + 4, h.deck(30, 14.3), 8, .5, 9), (bays[2].x(8), -48, top(bays[2], 5), 3, 2, 3)])
 
 
@@ -60,7 +60,7 @@ def after(m, h, c):
     """House, bridge, boats and funnel, and the mooring deck under her stern flag."""
     z, half, y0, y1 = h.deck(-90), c.house_half, -96., -83.
     house.storeys(m, c, y0, y1, half, z, 0, 3, lambda side, k: _lights(side, 2 * half, y1 - y0, k))
-    house.storeys(m, c, y0 + 1.2, y1, half - 1.7, z, 3, 8, lambda side, k: _lights(side, 2 * half - 3.4, y1 - y0 - 1.2, k))
+    house.storeys(m, c, y0 + 1.2, y1, half - 1.7, z, 3, 6, lambda side, k: _lights(side, 2 * half - 3.4, y1 - y0 - 1.2, k))
     for s in (-1, 1):
         for k in (3, 5):
             a, b = sorted((s * (half - 1.7), s * (half + .6)))
@@ -71,8 +71,8 @@ def after(m, h, c):
             bits.door(m, 2.2, z, c.house, lit=True, leaf=c.trim), bits.door(m, 10.5, z + 3, c.house)
         house.ledge(m, *sorted((s * half, s * 15.9))[:1], y0 + .6, sorted((s * half, s * 15.9))[1], y0 + 10.4, z + 3., c.decks_up, "fk" + ("r" if s > 0 else "l"), c.house)
     house.zigzag(m, c, 3.5, y0, z, 3)
-    house.zigzag(m, c, -3.5, y0 + 1.2, z + 9, 5)
-    top = z + 24
+    house.zigzag(m, c, -3.5, y0 + 1.2, z + 9, 3)
+    top = z + 18
     house.bridge(m, c, y1 - 5.5, y1 + .6, 9.6, top, 15.9, stays=3.4, closed=False)
     roof = top + 2.9 + .22
     house.monkey(m, c, -9.3, y1 - 5.2, 9.3, y1 + .4, roof)
@@ -88,7 +88,7 @@ def after(m, h, c):
 def _lights(side, wide, deep, k):
     """Where the windows are: many to the front and the sides, few aft, where the stairs climb."""
     if side == "front":
-        return np.linspace(1.6, wide - 1.6, 9) if k > 4 else ()
+        return np.linspace(1.6, wide - 1.6, 9) if k > 3 else ()
     if side == "aft":
         return (1.8, 4.2, wide - 4.2, wide - 1.8)
     return np.linspace(1.5, deep - 1.5, 5)

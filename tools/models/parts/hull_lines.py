@@ -9,6 +9,8 @@ from shop.mesh import Model, net_normals, unit
 shop.stuffs.add("strakes", "strakes", 1.3)                                    # old painted planking, a strake every .16 m
 shop.stuffs.add("plates", "plates", 6.)                                       # a ship's side: welds, dents, a little rust
 shop.stuffs.add("shipplates", "plates", 14., rough=1.25, bump=.5)             # the same for a long ship, where six metres would come forty times and every dent mirror the sky like a coin
+shop.stuffs.add("antifoul", "antifoul", 2.5, dirt=.6)                          # bottom paint, matt, with a film of slime
+shop.stuffs.add("shipfoul", "antifoul", 9., dirt=.6)                           # the same on a ship
 
 # long wide          metres over all; the heights below belong to this size and grow with the width
 # free up aft low    how high the rail is, how much it climbs to the bow and to the stern, and where it is lowest (0 stern, 1 bow)
@@ -24,6 +26,8 @@ shop.stuffs.add("shipplates", "plates", 14., rough=1.25, bump=.5)             # 
 # cap rub skeg       width and height of the rail's cap; the rubbing strake: how far out, how high, how far down; depth of the keel under her
 # ribbed scuppers    metres between the frames inside the rail; how many scuppers a side
 # tide               how far above the sea the scum along her side reaches, .1 where nothing is said: a ship that has lain long in harbour wears .5
+# foul               what her bottom is painted with, if not antifoul
+# gone lined         convex outlines (y, z) cut out of her sides, as of an open passage; (height, y): her sides are plated on the inside above and aft of that
 # snug               True: what is laid on her side follows the flat plates she is drawn with; her true lines lie up to 4 cm before them or behind on a long ship
 FORMS = {
     "lobster": dict(long=11.5, wide=3.8, free=.98, up=1.12, aft=.05, low=.2, draught=.6, rocker=.12, run=.5, lift=.1, bottom=.86, dead=(12, 34), climb=.3, soft=.7,
@@ -78,7 +82,7 @@ def _numbers(form, long, wide):
     given = FORMS[form]
     by = (wide or given["wide"]) / given["wide"]
     size = {k: tuple(x * by for x in v) if isinstance(v, tuple) else v * by for k, v in given.items() if k in GROWS}
-    return {"well": None, "corner": .03 * by, "bulge": 0, "ahead": 0., "tide": .1, **given, **size, "form": form, "long": long or given["long"], "wide": wide or given["wide"], "by": by}
+    return {"well": None, "gone": (), "lined": None, "corner": .03 * by, "bulge": 0, "ahead": 0., "tide": .1, **given, **size, "form": form, "long": long or given["long"], "wide": wide or given["wide"], "by": by, "foul": "shipfoul" if given.get("snug") else "antifoul"}
 
 
 class Hull:

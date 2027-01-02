@@ -5,13 +5,13 @@ has them. The rest are ours to make.
 """
 
 SHIPS = {
-    "container_aft": ((32, 240, 52), "boat", ["cayo_container_ship_aft_01"]),
-    "container_fwd": ((40, 300, 62), "boat", ["cayo_container_ship_fwd_01"]),
-    "feeder_fwd": ((20, 118, 30), "boat", ["cayo_feeder_ship_fwd_01"]),
+    "container_aft": ((32.2, 240, 44), "boat", ["cayo_container_ship_aft_01"]),
+    "container_fwd": ((48.2, 300, 50), "boat", ["cayo_container_ship_fwd_01"]),
+    "feeder_fwd": ((20.6, 107, 24), "boat", ["cayo_feeder_ship_fwd_01"]),
     "cargo_m": ((22, 142, 34), "boat", ["po_02c_cargo_ship_hull_01"]),
     "coaster": ((11.5, 68, 20), "boat", ["prefab_am_cargo_ship_s_bow_01"]),
     "salvage_barge": ((8, 21, 9), "boat", ["flatdeck"]),
-    "lobster_boat": ((3.8, 11.5, 5), "boat", ["cayo_lobster_boat_01"]),
+    "lobster_boat": ((4.1, 11.9, 5.3), "boat", ["cayo_lobster_boat_01"]),
     "narco_boat": ((2.8, 12.5, 2.4), "boat", ["speeder700gt"]),
     "narco_sub": ((2.6, 16, 2.4), "boat", ["cayo_narco_sub_01"]),
     "wreck_narco_sub": ((6, 17, 3), "wreck", ["cayo_wreck_narco_sub_01"]),

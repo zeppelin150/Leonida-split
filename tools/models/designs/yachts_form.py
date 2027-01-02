@@ -203,6 +203,7 @@ def _pane(s, q, way, proud, room, lo, hi, tone, tint, number):
     page, left = ("atlas_halls", 1) if u0 >= 1 else ("atlas_rooms", 0)
     share = np.clip((p[:, 0] * way - lo[0]) / (hi[0] - lo[0]), 0, 1)
     uv = np.column_stack([u0 - left + (u1 - u0) * share, v0 + (v1 - v0) * (p[:, 1] - lo[1]) / (hi[1] - lo[1])])
+    tone = tone * .5                                              # by day a yacht's glass is a dark mirror, and one only guesses at the room
     s.put(page, face, t, n, uv, tint=(tone * .92, tone * .97, tone), fade=number)
 
 

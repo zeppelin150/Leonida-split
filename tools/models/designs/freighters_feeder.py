@@ -1,4 +1,6 @@
-"""Dona Caridad, the islands' own little box ship: her house right up in the bow, two cranes of her own, and on her hatches whatever people wait for: cars, a bus, water tanks, mattresses."""
+"""Dona Caridad, the islands' own little box ship: her house right up in the bow, two cranes of her own, and on her hatches whatever people wait for: cars, a bus, water tanks, mattresses.
+
+She is as large as the Tropic Express, which sails from Florida to the Bahamas: 107 m by 20.6, and five bays of 40 foot boxes lengthwise. Another bay would take a ship of 120 m."""
 import numpy as np
 
 from parts import cars, cloth, rooftop, site
@@ -23,24 +25,24 @@ def ship(m, c):
 
 
 def sides(m, h, c):
-    hulls.owner(m, h, "ISLEÑA DE CARGA", -19.5, 2.1, 3.9, "#efe6cc", space=.16)
+    hulls.owner(m, h, "ISLEÑA DE CARGA", -18.5, 1.9, 2.9, "#efe6cc", space=.16)
     hulls.marks(m, h, c)
-    for y, z, long, high, left, tint in ((12, 3.4, 9, 1.8, False, "#a8503f"), (-38, 3.6, 7, 1.6, True, "#8c3d33"), (11, 3.1, 5, 1.5, True, "#b0604c"), (-44, 3., 6, 2, False, "#8a5a4a")):
+    for y, z, long, high, left, tint in ((11, 2.9, 8, 1.6, False, "#a8503f"), (-34.5, 3., 6, 1.4, True, "#8c3d33"), (10, 2.6, 5, 1.3, True, "#b0604c"), (-40, 2.5, 5, 1.7, False, "#8a5a4a")):
         hulls.patch(m, h, y, z, long, high, tint, left)
-    hulls.drains(m, h, 9, -52, 44)
-    hulls.scraped(m, h, -45, 15, 3.3, 1.6, 12, "#4f403d")
+    hulls.drains(m, h, 9, -47, 39)
+    hulls.scraped(m, h, -41, 14, 2.7, 1.3, 12, "#4f403d")
     fenders(m, h)
-    hulls.side_rail(m, h, -58.5, 46)
+    hulls.side_rail(m, h, -53., 41)
     hulls.stern_rail(m, h)
-    hulls.shell(m, h, 46., 1.15, .3, 2., c.paint, "#c4b88f", "white")
-    hulls.stays(m, h, 46., 1.1, .3, "#c4b88f")
+    hulls.shell(m, h, 41., 1.15, .3, 2., c.paint, "#c4b88f", "white")
+    hulls.stays(m, h, 41., 1.1, .3, "#c4b88f")
 
 
 def fenders(m, h):
     """Lorry tyres on chains along both sides, for the quays of the small islands that have nothing of the kind. No two hang at the same height, and none before the names."""
     for s in (-1, 1):
-        for y in (-56, -47.5, -44, -35.5, -3.2, 3, 15, 20.5, 37.5, 41.5):
-            y, z = y + m.rnd(-.9, .9), m.rnd(1.9, 3.3)
+        for y in (-50.5, -43, -39.5, -32, -3.2, 3, 14, 19, 33.5, 37.5):
+            y, z = y + m.rnd(-.9, .9), m.rnd(1.7, 2.9)
             if m.chance(.12):
                 continue
             x, top = h.out(y, z) + .17, h.rail(y)
@@ -50,18 +52,18 @@ def fenders(m, h):
 
 
 def cargo(m, h, c):
-    first = [stow.Bay(h, y, t, 7, s) for y, t, s in ((-42, 0, ()), (-28.35, 3, [(0, .3, 1)]))]
-    mid = [stow.Bay(h, y, t, 7, s) for y, t, s in ((-12.55, 4, [(.7, 1, 1)]), (1.1, 2, ()))]
-    last = [stow.Bay(h, 16.9, 4, 7, [(0, .15, 1), (.55, .7, 1)])]
+    first = [stow.Bay(h, y, t, 7, s) for y, t, s in ((-40., 0, ()), (-26.35, 3, [(0, .3, 1)]))]
+    mid = [stow.Bay(h, y, t, 7, s) for y, t, s in ((-10.55, 4, [(.7, 1, 1)]), (3.1, 2, ()))]
+    last = [stow.Bay(h, 18.9, 4, 7, [(0, .15, 1), (.55, .7, 1)])]
     for bays, holds in ((first, ("BODEGA 4", "BODEGA 3")), (mid, ("BODEGA 3", "BODEGA 2")), (last, ("BODEGA 1", "BODEGA 1"))):
         stow.run_of(m, h, bays, c, holds)
         stow.boxes(m, bays, FIRMS, .5, .3, cold=((1, 0, 1),) if bays is first else ())
         stow.rods(m, bays)
-    for k, (y, way, reach) in enumerate(((-14.35, 180, 27), (15.1, 180, 25))):
+    for k, (y, way, reach) in enumerate(((-12.35, 180, 25), (17.1, 180, 25))):
         deck.crane(m, -7.4, y, h.deck(y, 7.4), 12.7, reach, way, "#d9a53a", str(k + 1))
     used_cars(m, first[0], first[1])
     top(m, mid[1])
-    deck.pipes(m, h, -42, 29, first[0].half - 2.2, tint="#9c5a3e")
+    deck.pipes(m, h, -40, 31, first[0].half - 2.2, tint="#9c5a3e")
 
 
 CARS = (("saloon", "#7f9aa3"), ("wagon", "#8a4b38"), ("pickup", "#c9b98e"), ("saloon", "#dcd8cb"), ("van", "#c8c3b4"), ("coupe", "#9c4230"), ("saloon", "#3f7c6b"), ("pickup", "#4f6f8f"), ("wagon", "#b9a04a"),
@@ -170,59 +172,58 @@ def _panes(m, half, a, b):
 
 def front(m, h, c):
     """House, bridge and boat, close behind the bow, with the owner's trust in God in large letters under the bridge windows."""
-    z, half, y0, y1 = h.deck(39), c.house_half, 34.2, 44.2
-    house.storeys(m, c, y0, y1, half, z, 0, 5, lambda side, k: _lights(side, 2 * half, y1 - y0, k))
-    top = z + 15.
+    z, half, y0, y1 = h.deck(36), c.house_half, 34.8, 43.3
+    house.storeys(m, c, y0, y1, half, z, 0, 2, lambda side, k: _lights(side, 2 * half, y1 - y0, k))
+    top = z + 6.
     with m.along((half, y1), (-half, y1), top):
         letters.flat(m, "paint", [("#1f6b66", letters.moved(letters.lay("DIOS CUIDA LA CARGA", "slab", .82, fine=.04), half, -1.35))], -.014)
     with m.along((-half, y0), (half, y0), z):
-        hulls.emblem(m, "mermaid", 4.6, 3.1, 9.4, -.014)
-    house.zigzag(m, c, 2.9, y0, z, 5, 3.4)
+        hulls.emblem(m, "mermaid", 2.5, 3.1, 4.5, -.014)
+    house.zigzag(m, c, 2.9, y0, z, 2, 3.4)
     house.bridge(m, c, y1 - 5.5, y1 + .6, half + .4, top + .1, half + .4)
     for s in (-1, 1):
         house.sidelight(m, s, s * (half + .4), y1 - 2, top + .15)
         with m.along((half, y0), (half, y1), z) if s > 0 else m.along((-half, y1), (-half, y0), z):
-            bits.door(m, 1.5 if s > 0 else 8.5, 0, c.house, lit=True, leaf=c.trim)
-    house.lifeboat(m, half + 1.45, y0 + 4.9, z + 4., 1, 6.2)
-    house.ledge(m, half, y0 + .9, half + 1.9, y0 + 8.9, z + 2.9, c.decks_up, "rfk", c.house)
-    house.ledge(m, -half - 1.7, y0 + 1, -half, y0 + 8, z + 3., c.decks_up, "lfk", c.house)
+            bits.door(m, 1.5 if s > 0 else 7., 0, c.house, lit=True, leaf=c.trim)
+    house.lifeboat(m, half + 1.45, y0 + 4.7, z + 1.2, 1, 5.)          # low beside the house, or whoever steers would look into her hood
+    house.ledge(m, -half - 1.7, y0 + .8, -half, y0 + 7.6, z + 3., c.decks_up, "lfk", c.house)
     house.rafts(m, -half - .9, y0 + 3, z + 3., -1, 3)
     roof = top + .1 + 2.9 + .22
     house.monkey(m, c, -half + .2, y1 - 5.2, half - .2, y1 + .4, roof)
     house.clutter(m, -half + .7, y0 + 1, half - .7, y0 + 3.6, top + .1, c.house)
-    house.tower(m, c, 0, y1 - 3, roof, 6.6, ("#2f7f7a", "#e8c64a", "#2f7f7a"), 2.2)
+    house.tower(m, c, 0, y1 - 3, roof, 7.6, ("#2f7f7a", "#e8c64a", "#2f7f7a"), 2.2)
     bow(m, h)
 
 
 def _lights(side, wide, deep, k):
     if side == "front":
-        return np.linspace(1.4, wide - 1.4, 5) if k in (1, 2, 3) else ()
+        return np.linspace(1.4, wide - 1.4, 5) if k == 0 else ()
     if side == "aft":
-        return (1.3,) if k != 3 else ()
+        return (1.3,)
     return np.linspace(1.3, deep - 1.3, 3 if k == 1 else 4)
 
 
 def bow(m, h):
     """One windlass in the middle, its two chains, bollards, and a small mast."""
-    z = h.deck(50)
+    z = h.deck(45)
     for s in (-1, 1):
-        with m.at(s * 1.75, 49.2, z, size=.7):
+        with m.at(s * 1.75, 46.6, z, size=.7):
             deck.windlass(m, 0, 0, 0, (.9, 3.6), "#2f7f7a")
-        for y in (47.2, 51.2):
+        for y in (44.4, 48.6):
             x = h.rail(y)[0]
             deck.bitts(m, s * (x - 1.2), y, h.deck(y, x), 90, r=.17)
-    deck.coil(m, 0, 46.3, z, .5)
-    deck.foremast(m, 0, 54.6, h.deck(54.6), 7.5, "white", lamps=False)
+    deck.coil(m, 0, 44.3, z, .5)
+    deck.foremast(m, 0, 49.9, h.deck(49.9), 8.5, "white", lamps=False)
 
 
 def after(m, h, c):
-    z = h.deck(-50)
-    deck.funnel(m, c, -50, z, 7.15, 6, 13.4, lambda m, x, high: hulls.emblem(m, "pelican", 2.2, x, high * .28, -.02, disc="#efe6cc"))
-    deck.sterndeck(m, h, c, -57, "#2f7f7a")
-    cloth.washing(m, (-4.7, -53.9, z + 9.2), (-4.7, -46.1, z + 9.2), .2, ("shirt", "sheet", "trousers", "shirt", "towel", "shorts", "case"), posts=False)
-    bits.sticks(m, "steel", [(-4.7, y, z + 7.2) for y in (-54, -46)], [(-4.7, y, z + 9.3) for y in (-54, -46)], .05, "#8d8a82", 4)
-    with m.at(4.4, -51.5, z + 7.23, turn=90):
+    z = h.deck(-45)
+    deck.funnel(m, c, -44.4, z, 7.15, 6, 11.4, lambda m, x, high: hulls.emblem(m, "pelican", 2.2, x, high * .46, -.02, disc="#efe6cc"), 3.6)
+    deck.sterndeck(m, h, c, -50.9, "#2f7f7a")
+    cloth.washing(m, (-4.7, -47.4, z + 9.2), (-4.7, -41.5, z + 9.2), .2, ("shirt", "sheet", "trousers", "towel", "shorts"), posts=False)
+    bits.sticks(m, "steel", [(-4.7, y, z + 7.2) for y in (-47.5, -41.4)], [(-4.7, y, z + 9.3) for y in (-47.5, -41.4)], .05, "#8d8a82", 4)
+    with m.at(4.4, -46.2, z + 7.23, turn=90):
         rooftop.packaged(m, 2., 1.2, 1.1, c.house, None)
-    for y in (-46.6, -48.2):
+    for y in (-41.8, -43.4):
         bits.mushroom(m, 4.6, y, z + 7.23, .3, 1., c.house)
-    house.ensign(m, 0, -58.4, z, 3.8, ("#2f7f7a", "#e8c64a", "#2f7f7a"))
+    house.ensign(m, 0, -52.9, z, 3.8, ("#2f7f7a", "#e8c64a", "#2f7f7a"))

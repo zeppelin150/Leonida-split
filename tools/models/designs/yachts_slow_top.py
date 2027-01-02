@@ -98,14 +98,14 @@ def funnel(m):
 
 
 def rig(m):
-    """A short mast, a boom that also lifts the dinghy, and the red sail set to keep her from rolling."""
+    """A pole mast half as high as she is long, three wires to either rail, a boom that also lifts the dinghy, and the red sail set to keep her from rolling."""
     x, y = MAST
-    lathe(m, "gloss", [(.12, 0), (.12, .1), (.085, .14), (.075, 2.6), (.05, 4.3), (.08, 4.32), (.08, 4.38), (0, 4.45)], x, y, FLY, 10, tint=WOOD)
-    form.light(m, x, y + .14, FLY + 3.5, "white")
+    lathe(m, "gloss", [(.15, 0), (.15, .1), (.11, .14), (.1, 4.2), (.06, 8.5), (.09, 8.52), (.09, 8.58), (0, 8.66)], x, y, FLY, 12, tint=WOOD)
+    form.light(m, x, y + .14, FLY + 5.2, "white"), form.beam(m, "gloss", (-.8, y, FLY + 6.2), (.8, y, FLY + 6.2), .06, .07, tint=WOOD, vary=0)
     a, b = np.array([x, y - .1, FLY + 1.45]), np.array([x, -9.3, FLY + 1.95])
     rod(m, "gloss", a, b, .05, 8, taper=.75, tint=WOOD)
     k, v = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 1, 9))
-    foot, head = a + (b - a) * k[..., None] * .93 + (0, 0, .1), np.array([x, y - .12, FLY + 4.1])
+    foot, head = a + (b - a) * k[..., None] * .93 + (0, 0, .1), np.array([x, y - .14, FLY + 7.9])
     p = foot * (1 - v[..., None]) + head * v[..., None]
     p[..., 0] += .34 * np.sin(k * np.pi) ** .8 * np.sin(np.clip(v * 1.1, 0, 1) * np.pi) ** .7 * (1 - v * .3)
     for row in range(8):                                          # cloths sewn together, one of them newer
@@ -116,10 +116,11 @@ def rig(m):
         q = p[int(z * 8), 0]
         fittings.loop(m, "gloss", [(x + .11 * np.cos(t), y + .11 * np.sin(t), q[2]) for t in np.linspace(0, 2 * np.pi, 9)], .01, 4, tint=WOOD)
     for s in (-1, 1):
-        for f in (0., -1.):
-            marine.line(m, (x, y, FLY + 4.1), (s * 2.46, y + .5 + f, FLY + .05), .008, stuff="steel", tint="silver")
-    marine.line(m, (x, y, FLY + 4.2), (0, 3.3, FLY + 2.05), .007, stuff="steel", tint="silver")
-    marine.line(m, (x, y, FLY + 4.3), b, .007, stuff="steel", tint="silver")
+        for f, high in ((.55, 6.2), (0., 8.4), (-.55, 6.2)):
+            marine.line(m, (x if high > 7 else s * .78, y, FLY + high), (s * 2.46, y + f, FLY + .05), .008, stuff="steel", tint="silver")
+        marine.line(m, (s * .78, y, FLY + 6.2), (x, y, FLY + 8.4), .008, stuff="steel", tint="silver")
+    marine.line(m, (x, y, FLY + 8.4), (0, 3.3, FLY + 2.05), .007, stuff="steel", tint="silver")
+    marine.line(m, (x, y, FLY + 8.45), b, .007, stuff="steel", tint="silver")
     marine.line(m, b - (0, .1, .05), (.9, -9.55, FLY + .85), .01), marine.pulley(m, *(b - (0, .15, 0)), .07)
     marine.mast(m, 0, -.9, FLY + 1.98, 1.2, .025, .6, lamp=False)
 

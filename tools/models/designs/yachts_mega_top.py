@@ -10,10 +10,10 @@ from . import yachts_form as form
 from . import yachts_mega_things as own
 from . import yachts_things as things
 
-TWO, THREE, ROOF = 5.9, 8.6, 11.3
+TWO, THREE, ROOF = 5.2, 7.8, 10.3
 NAVY, GOLD, PAD, WHITE = "#22355a", "#c9a45a", "#d9cdb4", form.WHITE
 BACK = -9.6
-HOUSE = form.Shell([(5.85, 3.05, 2.95, BACK, 6.6, 5.6), (7.0, 3.0, 2.85, BACK, 5.9, 5.2), (8.44, 2.9, 2.6, BACK, 4.4, 4.4)], 7, 8, 12, 2.5)
+HOUSE = form.Shell([(5.15, 3.05, 2.95, BACK, 6.6, 5.6), (6.27, 3.0, 2.85, BACK, 5.9, 5.2), (7.64, 2.9, 2.6, BACK, 4.4, 4.4)], 7, 8, 12, 2.5)
 
 
 def upper(m):
@@ -50,20 +50,20 @@ def guests(m):
 def bridge(m):
     """Cabins aft, the bridge forward behind one band of black glass, a brow over it; a wing on either side to look down from."""
     HOUSE.draw(m)
-    z0, z1 = 6.55, 8.12
+    z0, z1 = 5.8, 7.34
     for (a, b), room in zip(((-9.2, -5.4), (-5.1, -1.3)), ("suite", "dining")):
         cuts = np.linspace(a, b, 3)
         with form.lamps_on(m, .7 if room == "suite" else .8):
             form.glaze(m, HOUSE, [[(u + .05, z0), (v - .05, z0), (v - .3, z1), (u - .2, z1)] for u, v in zip(cuts, cuts[1:])], room=room, tone=.66, corner=.06, wide=.028)
-    form.glaze(m, HOUSE, [[(-.95, 7.1), (1.6, 7.1), (1.25, z1), (-1.15, z1)]], corner=.08, wide=.028)
-    pane = lambda a, b: [(a, 7.12), (b, 7.12), (b * .9, z1), (a * .9, z1)]
+    form.glaze(m, HOUSE, [[(-.95, 6.35), (1.6, 6.35), (1.25, z1), (-1.15, z1)]], corner=.08, wide=.028)
+    pane = lambda a, b: [(a, 6.37), (b, 6.37), (b * .9, z1), (a * .9, z1)]
     form.glaze(m, HOUSE, [pane(a, a + 1.34) for a in (-4.15, -2.75, -1.35, .05, 1.45, 2.85)][1:5], front=True, corner=.07, wide=.025, proud=.014, cut=.3)
     with form.lamps_on(m, .8), m.along((-3.05, BACK), (3.05, BACK), TWO):
         for k, (a, b) in enumerate(((.75, 2.0), (2.0, 3.05), (3.05, 4.1), (4.1, 5.35))):
             form.window(m, a + .052 * (k == 2), .05, b, 2.16, "club", (k / 4, (k + 1) / 4), .85, "#c9ccca", -.04 - .04 * (k in (1, 2)), .05)
     for s, kind in ((1, "green"), (-1, "red")):
         form.light(m, s * 3.35, 4.1, THREE - .01, kind)
-    form.streaks(m, HOUSE, [(-5.2, 6.5, .2, .5), (-1.1, 6.5, .2, .5)], .2)
+    form.streaks(m, HOUSE, [(-5.2, 5.76, .2, .4), (-1.1, 5.76, .2, .4)], .2)
 
 
 def terrace(m):
@@ -126,14 +126,14 @@ def blade(m):
     for s in (-1, 1):
         form.strut(m, (s * 2.95, 1.6, THREE + .6), (s * 2.6, .5, ROOF + .02), .07, .2, WHITE)
         m.quads("led", [[(s * 2.45 - .03, -9., ROOF - .024), (s * 2.45 - .03, 1.2, ROOF - .024), (s * 2.45 + .03, 1.2, ROOF - .024), (s * 2.45 + .03, -9., ROOF - .024)]], tint="#ffcf96")
-        marine.dome(m, s * 1.75, -5.7, ROOF + .2, .62)
+        marine.dome(m, s * 1.75, -5.7, ROOF + .2, .68)
         marine.whip(m, s * 2.3, -8.6, ROOF + .18, 3.2, 8)
     with m.at(0, -3.9, ROOF + .18):
-        marine.pod(m, "gelcoat", [(0, .3, 1.15, 0, 3), (1.1, .2, .7, -.45, 3), (2.1, .13, .42, -.85, 3)], 16, tint=WHITE)
-        for z, wide, v in ((1.15, 2.6, -.5), (2.1, 3.3, -.85)):
+        marine.pod(m, "gelcoat", [(0, .32, 1.2, 0, 3), (1.7, .22, .78, -.55, 3), (3.3, .14, .46, -1.0, 3)], 16, tint=WHITE)
+        for z, wide, v in ((1.75, 2.8, -.57), (3.3, 3.5, -1.0)):
             marine.slab(m, "gelcoat", rounded(wide, .5, .15, 3, 0, v), z, .08, .03, tint=WHITE)
         for s in (-1, 1):
-            marine.dome(m, s * 1.3, -.85, 2.1, .3), form.light(m, s * .9, -.5, 1.15), marine.whip(m, s * 1.1, -.5, 1.15, 1.5, 3)
-        marine.radar(m, 0, .45, 1.0, 1.9, 35), marine.radar(m, 0, -.6, 2.1, 1.2, -20)
-        marine.mast(m, 0, -.95, 2.1, 1.35, .04, .8)
+            marine.dome(m, s * 1.3, -1.0, 3.3, .42), form.light(m, s * .9, -.57, 1.75), marine.whip(m, s * 1.2, -.57, 1.75, 2.4, 3)
+        marine.radar(m, 0, .45, 1.5, 1.8, 35), marine.radar(m, 0, -.75, 3.3, 1.25, -20)
+        marine.mast(m, 0, -1.1, 3.3, 1.35, .04, .8)
     box(m, "smoked", (-1.1, .1, ROOF + .235), (1.1, 1.7, ROOF + .262), .01, hide="b", tint=form.GLASS)

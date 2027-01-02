@@ -142,7 +142,7 @@ class Fleet:
 
 
 def dive_boats(fleet, sites):
-    crew = [person("crew", 0, .3, 2.6, 1.12), person("beach", 1, -.9, -1.5, 1.12), person("tourist", 2, .9, -2.4, 1.12), person("beach", 4, -.9, -3.6, 1.12), person("crew", 3, 0, -5.4, 1.12)]
+    crew = [person("crew", 0, .3, 2.6, .92), person("beach", 1, -.9, -1.5, .92), person("tourist", 2, .9, -2.4, .92), person("beach", 4, -.9, -3.6, .92), person("crew", 3, 0, -5.4, .92)]
     for n, (site, berth) in enumerate(zip(sites, keys_port.berths()["dive_boat"])):
         spot = (*site["at"], site["heading"])
         far = sea_lanes.length(fleet.out(berth, spot))
@@ -153,7 +153,7 @@ def dive_boats(fleet, sites):
 def fishing_boats(fleet):
     """Shrimpers leave before dawn, drag their nets over deep water and are tied up again by eight in the evening."""
     berths = keys_port.berths()
-    crew = [person("worker", 1, 1.6, -3.5, 1.35), person("worker", 4, -1.5, -5.5, 1.35, 90)]
+    crew = [person("worker", 1, 1.6, -3.5, .93), person("worker", 4, -1.5, -5.5, .93, 90)]
     for n, (berth, (a, c)) in enumerate(zip(berths["shrimp_boat"], GROUNDS)):
         out, leave = fleet.out(berth, a), 3.4 + n * .22
         there = leave + hours(out, RUN) + .1
@@ -169,7 +169,7 @@ def fishing_boats(fleet):
             way = fleet.out(berth, goal) if k == 0 else fleet.water.route(here, goal)
             legs.append(leg(at, way, 9 if k == 0 else 5))
             here, at = goal, at + hours(way, 9 if k == 0 else 5) + 1.0
-        fleet.add("lobster_boat", n, [*legs, *fleet.home(here, berth, at, 9)], "calm", [person("worker", n, .9, -1.0, 1.05, 90)], "Lobster boat")
+        fleet.add("lobster_boat", n, [*legs, *fleet.home(here, berth, at, 9)], "calm", [person("worker", n, .9, -1.0, .43, 90)], "Lobster boat")
 
 
 def dancers(n):

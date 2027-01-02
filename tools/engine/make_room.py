@@ -22,6 +22,7 @@ from scipy.sparse import csr_matrix  # noqa: E402
 from scipy.sparse.csgraph import dijkstra  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
+import crews  # noqa: E402
 import looks  # noqa: E402
 import press_ground  # noqa: E402
 import room_things  # noqa: E402
@@ -30,6 +31,9 @@ from shop.order import base  # noqa: E402
 from shop.places import MODELS, STANDINS  # noqa: E402
 
 FOLDERS = {"cayo_hueso_3": "island", "islas_del_sol": "sol"}
+BOATS = {"shrimp_boat": ["cayo_shrimp_boat_01"], "lobster_boat": ["cayo_lobster_boat_01"], "dive_boat": ["cayo_dive_boat_01"],
+         "party_boat": ["cayo_pontoon_party_01", "cayo_pontoon_party_02"], "yacht": ["cayo_yacht_01", "cayo_yacht_02"],
+         "mega_yacht": ["cayo_mega_yacht_01"]}          # the boats with somebody on deck, and which of ours they are by their numbers (see shop_swaps.gd)
 CLOSE, OFF, FREE = .17, .28, .32           # a body is in a wall when it is this near, in the floor when it is this deep; a new spot has this much room round it
 RINGS = (.35, .5, .7, .95, 1.25, 1.6, 2., 2.5)
 CELL, AROUND, BEFORE = .3, 4., 3          # a way round something is looked for on a grid of this width, this far to all sides, from this many half metres before it
@@ -336,7 +340,9 @@ def main():
         (out / f"{folder}_looks.json").write_text(json.dumps(town.looks, separators=(",", ":")))
         print(isle, "standing: %d in something, %d still are;" % spread(town, placed["life"]["people"]), rest(town, placed["life"]["people"]), "who sit or lie lifted or lowered;",
               "half metres of path: %d blocked, %d still are" % tuple(paths(town, placed["life"])), flush=True)
-        text = json.dumps(living_meshes.lists(placed["life"]), separators=(",", ":")).replace("/", "-")
+        lists = living_meshes.lists(placed["life"])
+        print("    crews of boats: %d stand elsewhere on deck, %d found no place" % crews.aboard(town, lists["fleet_boats"], BOATS), flush=True)
+        text = json.dumps(lists, separators=(",", ":")).replace("/", "-")
         (out / f"{folder}_life.json").write_text(text)
         things(town, folder, out)
         rounds(town, folder, out)

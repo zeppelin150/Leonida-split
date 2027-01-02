@@ -230,5 +230,5 @@ def run_of(m, h, bays, c, holds):
     for k, bay in enumerate(bays):
         hatch(m, h, bay, c.hatches, c.coaming, ends=[(way, words) for way, words, at in ((-1, holds[0], 0), (1, holds[1], n - 1)) if k == at], lit=k in (min(2, n - 1), 7 if n > 8 else -1))
     for one, two in zip(bays, bays[1:]):
-        if two.y0 - one.y1 < 1.6:
+        if two.y0 - one.y1 < 3.:
             bridge(m, h, (one.y1 + two.y0) / 2, min(one.half, two.half), one.z, c.bridges, c.lash_floors)

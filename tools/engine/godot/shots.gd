@@ -1,7 +1,7 @@
 extends RefCounted
 ## Test pictures. Run the project with `-- --shots`, then any of: names of places below, view_N, --hour=22, --weather=1,
 ## --event=N,M with --at=5,20,60/3,9 for the seconds into each (or event-wallets-0, a piece's name, for the moment it turns up),
-## --boat=event-shrimp_boat-0 to look at a boat wherever it is, or --look=east,north,up,east,north,up/... for a camera anywhere.
+## --boat=event-shrimp_boat-0 to look at a boat wherever it is (several with / between them, and :12 behind one to stand 12 m off), or --look=east,north,up,east,north,up/... for a camera anywhere.
 ## --ride with --at=25:2,60:0 for the seconds into the jet's flight from here and the view. --island=sol starts on the other
 ## island, and --clean leaves the words out. --real goes to the game's own map instead of an island, for its view_N.
 ## --models=FOLDER takes models from somewhere else. --mine=3 goes to the first three of them, --mine=NAME,NAME to those.
@@ -85,7 +85,8 @@ func _take() -> void:
 	elif orders.has("mine"):
 		await _mine(orders.mine)
 	elif orders.has("boat"):
-		await _boat(orders.boat)
+		for one in orders.boat.split("/"):
+			await _boat(one)
 	elif "--ride" in OS.get_cmdline_user_args():
 		await _ride(orders.get("at", "25:2,60:0,80:3").split(","))
 	else:
@@ -169,12 +170,13 @@ func _ride(marks: PackedStringArray) -> void:
 		await _snap("ride_%d_%s" % [ride.plane.from, mark.replace(":", "_")])
 
 
-func _boat(title: String) -> void:
+func _boat(words: String) -> void:
+	var title := words.get_slice(":", 0)
 	world._process(0.05)
 	for boat in world.here.fleet.boats:
 		if boat.title == title:
 			var at: Vector3 = boat.at
-			var gap := float(orders.get("gap", 60.0))
+			var gap := float(words.get_slice(":", 1)) if ":" in words else float(orders.get("gap", 60.0))
 			world.player.put(at + Vector3(gap, gap * 0.4, gap * 0.8), at + Vector3.UP * 2.0)
 			await _snap(title)
 			return

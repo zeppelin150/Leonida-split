@@ -54,7 +54,7 @@ def raft(m):
     p = np.stack([1.78 * v * np.cos(u), 1.78 * v * np.sin(u), lumps(1.78 * v * np.cos(u), 1.78 * v * np.sin(u))], -1)
     m.both("plastic", p[:, ::-1], thick=.02, tint="#565c60", under="#3c4043")
     canopy(m), rigging(m), kit(m)
-    for turn, words in ((-90, "AIR MANANA"), (54, "LIFE RAFT|46 PERSONS"), (162, "46 PERSONS")):
+    for turn, words in ((-90, "AIR MANANA"), (54, "LIFE RAFT|20 PERSONS"), (162, "20 PERSONS")):
         with m.at(0, 0, 0, turn=turn + 90), m.at(0, -1.745, 0):
             rows = lay(words.replace("MANANA", "MA\u00d1ANA"), "stencil", fit=(.92, .145), fine=.05)
             flat(m, "plastic", [("#26221e", moved(rows, 0, .325))], cuts=[[(x, 0), (x, 1)] for x in np.arange(-.5, .5, .09)] + [[(-1, z), (1, z)] for z in (.24, .28, .32, .36, .4)], over=onto(m, .004, 0, .2))

@@ -26,7 +26,7 @@ def spot(s, stuff, outline, y=PROUD, **look):
 
 
 def old_coat(m, h, tint, much=.5, down=(.07, .62), low=.3, ends=(.03, .93), stuff="wallpaint", y=PROUD):
-    """An earlier paint showing where the last one has worn away: long patches that run with the planks, most of them low down, where she is dragged up the beach.
+    """An earlier paint showing where the last one has worn away: patches as long as a hand or an arm that run with the planks, most of them low down, where she is dragged up the beach.
 
     down: from how far under the rail to how far."""
     a, b = (h.long * (e - .5) for e in ends)
@@ -38,7 +38,7 @@ def old_coat(m, h, tint, much=.5, down=(.07, .62), low=.3, ends=(.03, .93), stuf
         fade[:, [0, -1]], fade[[0, -1]] = .3, np.minimum(fade[[0, -1]], .42)
         net = np.stack(np.broadcast_arrays(x[None] * way, y, z[:, None]), -1)[:, ::way]
         slide = m.dice.uniform(0, 5, 2)
-        s.grid(stuff, net, uv=np.stack([net[..., 2] * 2.3, net[..., 0] * .8], -1) + slide, tint=tint, fade=np.clip(fade[:, ::way], 0, 1).ravel())
+        s.grid(stuff, net, uv=np.stack([net[..., 2] * 5.2, net[..., 0] * 2.3], -1) + slide, tint=tint, fade=np.clip(fade[:, ::way], 0, 1).ravel())
 
 
 def called(m, h, text, port="", ink="navy", font="slab", high=.13, at=.2, drop=.16, low=.16, split=()):

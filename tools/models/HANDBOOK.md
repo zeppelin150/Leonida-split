@@ -208,6 +208,8 @@ Many parts take `plain=True` or `light=True`: fewer triangles for the same outli
 
 ### Boats
 
+Read the [building-boats](../../.claude/skills/building-boats/SKILL.md) skill first: true sizes for every class with their sources, pilothouses, cargo, wear, and two scripts that measure a boat against its class.
+
 A boat floats at z = 0 with its bow towards +y. Give `ground=None` to `@model`, so it isn't dirtied as if it stood on earth. Floors in her stay above z = 0, or the sea shows inside. `hulls.hull` and `hulls_more.skiff` return the hull, and most other boat parts want it: it knows her outline at any height (`hulls.room`, `hulls.loop`), so cabins, seats and stripes follow her shape. `tide=` in `@model` paints the dark band on things that stand in the sea; boats don't need it.
 
 ### Frames

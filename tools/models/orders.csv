@@ -67,7 +67,7 @@ sol_wooden_skiff_05,skiff,1.7,6.4,1.0,14,
 sol_wooden_skiff_06,skiff,1.7,6.4,1.0,14,
 cayo_tiled_planter_01,planter,1.5,1.5,1.45,74,
 cayo_yacht_01,yacht,6.2,27,9,27,
-cayo_yacht_02,yacht,6.2,27,9,24,
+cayo_yacht_02,yacht,6.2,27,13.2,24,
 cayo_storage_units_01,storage_units,34,9,3.4,25,
 cayo_storage_units_02,storage_units,34,9,3.4,24,
 sol_washing_line_01,wash_line,6.4,2.0,2.1,16,
@@ -84,8 +84,8 @@ sol_pearl_diver_house_05,pearl_house,8.6,9.4,7.4,5,
 sol_pearl_diver_house_06,pearl_house,8.6,9.4,7.4,6,
 sol_pearl_diver_house_07,pearl_house,8.6,9.4,7.4,5,
 sol_pearl_diver_house_08,pearl_house,8.6,9.4,7.4,4,
-cayo_lobster_boat_01,lobster_boat,3.8,11.5,5,34,
-cayo_shrimp_boat_01,shrimp_boat,6,19,12,33,
+cayo_lobster_boat_01,lobster_boat,4.1,11.9,5.3,34,
+cayo_shrimp_boat_01,shrimp_boat,6.2,20.7,13.8,33,
 cayo_birdman_s_house,unique,16,14,11,1,Birdman's House
 cayo_blue_purgatory,unique,18,16,7,1,Blue Purgatory
 cayo_captain_terry_s,unique,13,20,6,1,Captain Terry's
@@ -135,8 +135,8 @@ sol_offshore_office_01,bank_block,20,18,16,6,
 sol_offshore_office_02,bank_block,20,18,16,6,
 sol_offshore_office_03,bank_block,20,18,16,6,
 sol_offshore_office_04,bank_block,20,18,16,6,
-cayo_pontoon_party_01,party_boat,3.2,9,3,8,
-cayo_pontoon_party_02,party_boat,3.2,9,3,12,
+cayo_pontoon_party_01,party_boat,3.05,9,3,8,
+cayo_pontoon_party_02,party_boat,3.05,9,3,12,
 cayo_ls_block_duplex_01,duplex,16,10,4.2,4,
 cayo_ls_block_duplex_02,duplex,16,10,4.2,3,
 cayo_ls_block_duplex_03,duplex,16,10,4.2,4,
@@ -172,7 +172,7 @@ sol_fort_stair_01,fort_stair,1.6,4.2,2.9,8,
 sol_white_flag_01,white_flag,1.6,0.3,4.6,8,
 cayo_mw_barracks_01,barracks,30,11,7,7,
 cayo_cruise_pier_01,cruise_pier,14,62,3,7,Muelle de Cruceros
-cayo_dive_boat_01,dive_boat,4,13,5.4,7,
+cayo_dive_boat_01,dive_boat,4.8,15.6,7.5,7,
 cayo_dive_buoy_01,dive_buoy,1.2,1.2,2.6,7,Dive site: Sandy Key reef
 sol_golf_green_01,golf_green,24,20,3,2,Hole 1
 sol_golf_green_02,golf_green,24,20,3,2,Hole 2
@@ -202,9 +202,9 @@ sol_toll_post_01,toll_post,8.6,4.2,2.9,1,Toll
 sol_toll_post_02,toll_post,8.6,4.2,2.9,1,Toll
 sol_toll_post_03,toll_post,8.6,4.2,2.9,1,Toll
 sol_toll_post_04,toll_post,8.6,4.2,2.9,1,Toll
-cayo_container_ship_aft_01,container_aft,32,240,52,3,
-cayo_container_ship_fwd_01,container_fwd,40,300,62,3,
-cayo_feeder_ship_fwd_01,feeder_fwd,20,118,30,3,
+cayo_container_ship_aft_01,container_aft,32.2,240,44,3,
+cayo_container_ship_fwd_01,container_fwd,48.2,300,50,3,
+cayo_feeder_ship_fwd_01,feeder_fwd,20.6,107,24,3,
 sol_field_tent_01,field_tent,5.4,8.4,3.0,3,
 cayo_food_truck_01,food_truck,6.6,2.6,3.2,3,
 cayo_hacienda_helipad_01,helipad,20,20,0.3,3,Helipad
@@ -257,7 +257,7 @@ cayo_mw_course_net_01,course_net,6,5,6,1,
 cayo_mw_course_pipes_01,course_pipes,5,5,1.2,1,
 cayo_mw_course_ropes_01,course_ropes,8,2,6,1,
 sol_cruise_hall_01,cruise_hall,66,24,15,1,Cruise hall
-cayo_coastguard_cutter_01,cutter,9.5,52,17,1,
+cayo_coastguard_cutter_01,cutter,10.4,64.2,23.2,1,
 cayo_dance_floor_01,dance_floor,16,16,5,1,
 cayo_dj_stage_01,dj_stage,11,6,5.5,1,Sunset party
 cayo_blue_hole_02,el_ojo,100,280,76,1,El Ojo

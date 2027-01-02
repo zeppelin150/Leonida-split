@@ -136,7 +136,7 @@ def lights(m):
         fittings.loop(m, "rubber", [*(q + out * .014)], .014, 5, tint="#23252a")
     for side in (-1, 1):
         x = lambda z: side * (.565 - (z - .5) * .215 + .004)
-        for y0, y1, lo, hi in ((-3.28, -2.5, .53, .76), (-2.36, -1.62, .52, .79)):
+        for y0, y1, lo, hi in ((-3.1, -2.74, .53, .76), (-2.1, -1.76, .52, .77)):
             q = [(x(lo), y0, lo), (x(lo), y1, lo), (x(hi), y1 - .08, hi), (x(hi), y0 + .03, hi)]
             pane(*(q if side > 0 else q[::-1]), (side, 0, .2))
     f = lambda z: -1.236 - (z - .5) * .66
@@ -156,17 +156,17 @@ def drum_door(m, x, y, z):
 
 def air(m):
     """Drain pipe and elbows: two for the men, one for the diesel, wrapped where it gets hot. And a camera in a jam jar, because she sees so little."""
-    for x, y, top, r, tint in ((-.3, -4.16, 1.5, .062, "#3b4a50"), (.3, -4.16, 1.46, .062, "#566a70"), (0, -5.44, 1.12, .07, "#3b3f40")):
+    for x, y, top, r, tint in ((-.3, -4.16, 1.1, .062, "#3b4a50"), (.3, -4.16, 1.06, .062, "#566a70"), (0, -5.44, .9, .07, "#3b3f40")):
         z = deck_at(y, x) - .02
         tube(m, "plastic", fittings.bend([(x, y, z), (x, y, top), (x, y - .3, top), (x, y - .33, top - .17)], .1, 5), r, 10, tint=tint)
         lathe(m, SKIN, [(r + .09, -.01), (r + .05, .035), (r + .008, .07), (r - .008, .072)], x, y, z + .02, 12, tint="#a79d72")
         for h in (.45, .8):
             lathe(m, "plastic", [(r - .008, 0), (r + .012, .01), (r + .012, .07), (r - .008, .08)], x, y, z + h * (top - z), 10, tint="#8d8f88")
     lathe(m, "zinc", [(.064, -.002), (.085, 0), (.092, .08), (.084, .16), (.094, .24), (.086, .33), (.064, .333)], 0, -5.44, .42, 12)
-    beam(m, "paint", (-.3, -4.16, .95), (.3, -4.16, .95), .07, .045, tint="#7d7a5a")
+    beam(m, "paint", (-.3, -4.16, .7), (.3, -4.16, .7), .07, .045, tint="#7d7a5a")
     for x in (-.3, .3):
-        fittings.loop(m, "rope", [(x + .075 * math.cos(a), -4.16 + .08 * math.sin(a), .95) for a in np.linspace(0, math.tau, 9)[:-1]], .012, 5)
-    for k, (x, y, high) in enumerate(((.18, -3.86, 1.34), (-.12, -3.9, 1.5))):
+        fittings.loop(m, "rope", [(x + .075 * math.cos(a), -4.16 + .08 * math.sin(a), .7) for a in np.linspace(0, math.tau, 9)[:-1]], .012, 5)
+    for k, (x, y, high) in enumerate(((.18, -3.86, 1.14), (-.12, -3.9, 1.22))):
         rod(m, "plastic", (x, y, .18), (x, y, high), .016, 7, tint="#c9c6b8")
         if k:
             lathe(m, SKIN, [(.02, 0), (.065, .015), (.07, .05), (.04, .09), (0, .1)], x, y, high, 12, tint="#dcd8ca")

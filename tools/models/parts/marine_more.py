@@ -10,7 +10,7 @@ from shop.outline import circle, grow, oblong, rounded
 from shop.solids import beam, box, lathe, plate, rod, tube
 
 from .fittings import loop
-from .marine import helm, house, light, line, pipe, pod, pulley, radar, slab, soft_corners, trim, whip, windscreen
+from .marine import bent, dome, helm, house, light, line, pipe, pod, pulley, radar, slab, soft_corners, trim, whip, windscreen
 from .rowboats import dinghy  # noqa: F401 (it is called as marine_more. too)
 
 
@@ -139,16 +139,25 @@ def hank(m, x=0., z=1., y=0., long=.55, turns=5, thick=.012, tint=None):
     lathe(m, "rope", [(0, -.05), (.05, -.05), (.06, 0), (.05, .05), (0, .05)], x, y - .05, z - long * .3, seg=7, tint=tint)
 
 
+TYRE = [(.58, -.3), (.6, -.42), (.78, -.5), (.93, -.43), (.99, -.3), (1., -.17), (.965, -.16), (.965, -.11), (1., -.1), (1., .1), (.965, .11), (.965, .16), (1., .17), (.99, .3), (.93, .43), (.78, .5),
+        (.6, .42), (.58, .3), (.86, .3), (.9, 0), (.86, -.3), (.58, -.3)]          # across its tread and round its inside: shares of its radius and its width
+
+
+def _tyre(m, x, y, z, r, plain):
+    """An old tyre flat against the wall behind it, r thick; gives back its radius."""
+    side, seg, tint = ([(.58, -.48), (1., -.34), (1., .34), (.58, .48), (.58, -.48)], 12, None) if plain else (TYRE, 26, "#57544f")
+    with m.at(x, y - r * .55, z, tip=90):
+        lathe(m, "rubber", np.array(side) * (r * 2.2, r), seg=seg, limit=50, tint=tint)
+    return r * 2.2
+
+
 def fender(m, top=(0, 0, 1.), low=.25, kind="sausage", r=.11, long=.55, tint="white", band="navy", plain=False, out=0.):
-    """A fender hung by a rope from top, its middle at height low and out further than top. 200 triangles, a tyre 260; plain 140, a tyre 100: a pier carries it by the dozen.
+    """A fender hung by a rope from top, its middle at height low and out further than top. 200 triangles, a tyre 1,100; plain 140, a tyre 100: a pier carries it by the dozen.
     Kinds: sausage, ball, tyre (flat to the wall behind it, out is -y)."""
     x, y = top[0], top[1] - out
     half, seg = long / 2 if kind == "sausage" else r, 8 if plain else 12
     if kind == "tyre":
-        half = r * 2.2
-        side = [(.58, -.48), (1., -.34), (1., .34), (.58, .48), (.58, -.48)] if plain else [(.58, -.5), (.95, -.42), (1., -.25), (1., .25), (.95, .42), (.58, .5), (.62, .3), (.62, -.3), (.58, -.5)]
-        with m.at(x, y - r * .55, low, tip=90):
-            lathe(m, "rubber", np.array(side) * (half, r), seg=12 if plain else 16, limit=50)
+        half = _tyre(m, x, y, low, r, plain)
     else:
         a = np.radians([-90, -60, -30, 0, 0, 30, 60, 90] if kind == "sausage" else [-90, -60, -30, 0, 30, 60, 90])
         up = np.repeat([-1, 1], 4) * (half - r) if kind == "sausage" else 0
@@ -394,6 +403,20 @@ def pad(m, outline=None, z=.12, thick=.12, tint="white", seams=.5, piping=None, 
             for v in np.arange(q[:, 1].min() + seams, q[:, 1].max() - seams * .4, seams):
                 x0, x1 = _across(q, v)
                 trim(m, "canvas", [(-.011, 0), (0, .007), (.011, 0)], [(x0 + .05, v, z + .002), ((x0 + x1) / 2, v, z + .008), (x1 - .05, v, z + .002)], tint=piping or tint, caps=False)
+
+
+def arch(m, wide=3.6, high=1.5, y=0., z=0., rake=.9, deep=.55, tint="white", gear=True):
+    """A radar arch leaning aft, with its dome, radar, aerials and lights. 840 triangles, 280 without the gear."""
+    with m.at(0, y, z):
+        w, back = wide / 2, lambda h: -rake * h / high
+        path = bent([(w, 0, 0), (w * .9, back(high), high), (-w * .9, back(high), high), (-w, 0, 0)], .55, 5)
+        trim(m, "gelcoat", rounded(.13, deep, .06, 2), path, up=(0, 1, 0), sharp=70, tint=tint)
+        if gear:
+            radar(m, 0, back(high), high + .06)
+            dome(m, w * .55, back(high), high + .06, .27)
+            for s in (-1, 1):
+                whip(m, s * w * .84, back(high) - .1, high + .02, 2.6, s * 3, 12)
+            light(m, -w * .5, back(high), high + .06)
 
 
 def hardtop(m, wide=1.9, long=2.3, high=2.1, y=0., z=0., foot=(1.5, 1.3), tint="white", pipes="silver", soft=False, holders=4, gear=True):

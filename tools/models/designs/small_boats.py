@@ -27,12 +27,12 @@ def skiff(m, n):
     DRAWS[n - 1](m)
 
 
-@model("cayo_lobster_boat_01", ground=None)
+@model("cayo_lobster_boat_01", ground=None, dirt=.65)
 def lobster_boat(m, n):
     lobster.lobster(m)
 
 
-@model("cayo_shrimp_boat_01", ground=None)
+@model("cayo_shrimp_boat_01", ground=None, dirt=.7)
 def shrimp_boat(m, n):
     shrimp.shrimper(m)
 

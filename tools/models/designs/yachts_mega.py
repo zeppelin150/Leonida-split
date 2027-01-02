@@ -15,14 +15,14 @@ from . import yachts_mega_things as own
 from . import yachts_mega_top as top
 from . import yachts_things as things
 
-DECK, TWO = 2.6, 5.9
+DECK, TWO = 2.6, 5.2                                     # 2.6 m from deck to deck, as on real ones; at 3.3 she looked like a model of a smaller yacht
 NAVY, GOLD, PAD, WHITE = "#22355a", "#c9a45a", "#d9cdb4", form.WHITE
 AFT = -12.6
-HOUSE = form.Shell([(2.4, 3.75, 3.6, AFT, 10.9, 7.6), (3.6, 3.72, 3.56, AFT, 10.2, 7.3), (5.74, 3.62, 3.4, AFT, 7.9, 6.4)], 8, 9, 13, 2.6)
+HOUSE = form.Shell([(2.4, 3.75, 3.6, AFT, 10.9, 7.6), (3.4, 3.72, 3.56, AFT, 10.2, 7.3), (5.04, 3.62, 3.4, AFT, 7.9, 6.4)], 8, 9, 13, 2.6)
 
 
 def yacht(m):
-    h = form.launch(m, "yacht", 47.2, 9.5, .4, NAVY, "#6d2a24", WHITE, age=.15, free=3., up=1.75, aft=0., low=.12, draught=1.3, rake=6.2, tip=-.9, wall=(.38, .62), camber=.03,
+    h = form.launch(m, "yacht", 47.2, 9.5, .4, NAVY, "#6d2a24", WHITE, age=.15, free=3., up=1.75, aft=0., low=.12, draught=2.4, rocker=.9, rake=6.2, tip=-.9, wall=(.38, .62), camber=.03,
                     thick=.16, flare=1., rub=(.07, .1, .12), cap=(.3, .06), boot=(.16, .34, .3), trim="gloss", wood=form.WOOD, nose=.09, tuck=.3)
     sides(m, h), platform(m, h), after(m, h), house(m), foredeck(m, h)
     top.upper(m)
@@ -93,21 +93,21 @@ def after(m, h):
 
 def house(m):
     saloon(m), doors(m)
-    form.streaks(m, HOUSE, [(y, 3.22, .2, .5) for y in (-7.0, -2.2, 3.1)], .18)
+    form.streaks(m, HOUSE, [(y, 3.02, .2, .4) for y in (-7.0, -2.2, 3.1)], .18)
     for s in (-1, 1):
-        form.handrail(m, [(s * (HOUSE.half(y, 3.1) + .08), y, 3.1) for y in np.linspace(-12.2, 5., 9)], .018, 1.9, off=(-s * .08, 0, 0))
+        form.handrail(m, [(s * (HOUSE.half(y, 2.98) + .08), y, 2.98) for y in np.linspace(-12.2, 5., 9)], .018, 1.9, off=(-s * .08, 0, 0))
 
 
 def saloon(m):
     """The main saloon: glass from knee to ceiling between white ribs, a different room behind each; the owner's own windows look over the pool."""
     HOUSE.draw(m)
-    z0, z1 = 3.28, 5.42
+    z0, z1 = 3.05, 4.8
     lean = lambda y: y - .32
     for (a, b), room in zip(((-12.2, -7.2), (-6.9, -2.4), (-2.1, 3.0)), ("living", "dining", "club")):
         cuts = np.linspace(a, b, 3)
         with form.lamps_on(m, .8):
             form.glaze(m, HOUSE, [[(u + .05, z0), (v - .05, z0), (lean(v) - .05, z1), (lean(u) + .05, z1)] for u, v in zip(cuts, cuts[1:])], room=room, tone=.72, corner=.06, wide=.03)
-    wide = lambda a, b: [(a, 3.95), (b, 3.95), (b * .93, 5.35), (a * .93, 5.35)]
+    wide = lambda a, b: [(a, 3.6), (b, 3.6), (b * .93, 4.74), (a * .93, 4.74)]
     form.glaze(m, HOUSE, [wide(a, a + 1.8) for a in (-4.75, -2.85, -.95)] + [wide(a, a + 1.8) for a in (1., 2.95)], front=True, room="suite", tone=.6, corner=.08, wide=.035, proud=.016, cut=.35)
 
 
@@ -115,8 +115,8 @@ def doors(m):
     """Glass doors over the width of the house, two of them on rails, with handles of gilt."""
     with form.lamps_on(m, .8), m.along((-3.75, AFT), (3.75, AFT), DECK):
         for k, (a, b) in enumerate(((.55, 1.95), (1.95, 3.75), (3.75, 5.55), (5.55, 6.95))):
-            form.window(m, a + .052 * (k == 2), .05, b, 2.5, "living", (k / 4, (k + 1) / 4), .8, "#c9ccca", -.05 - .05 * (k in (1, 2)), .05)
-        box(m, "gelcoat", (.35, -.16, 2.53), (7.15, 0, 2.72), .03, hide="f", tint=NAVY)
+            form.window(m, a + .052 * (k == 2), .05, b, 2.14, "living", (k / 4, (k + 1) / 4), .8, "#c9ccca", -.05 - .05 * (k in (1, 2)), .05)
+        box(m, "gelcoat", (.35, -.16, 2.17), (7.15, 0, 2.36), .03, hide="f", tint=NAVY)
         for x in (3.68, 3.82):
             box(m, "brass", (x - .015, -.16, .7), (x + .015, -.13, 1.7), .005, tint=GOLD)
 
