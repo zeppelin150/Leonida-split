@@ -107,6 +107,21 @@ def span(convex, y):
     return (min(hit), max(hit)) if hit else None
 
 
+def around(spots):
+    """The tightest outline round a lot of points that is nowhere hollow, counter-clockwise: a belt over its pulleys."""
+    spots = np.unique(spots, axis=0)
+    left = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    def half(some):
+        out = []
+        for p in some:
+            while len(out) > 1 and left(out[-2], out[-1], p) <= 1e-9:
+                out.pop()
+            out.append(p)
+        return out[:-1]
+    return np.array(half(spots) + half(spots[::-1]))
+
+
 def creased(outline, closed=True, limit=40.):
     """An outline ready for sweeping: points, their normals, distance run, and the gaps not to fill.
 

@@ -96,6 +96,72 @@
     "mast_top": 13.7
    }
   },
+  "sport_62": {
+   "ours": [
+    "cayo_sport_62_01"
+   ],
+   "what": "Italian flybridge yacht, 62 ft",
+   "recommended": {
+    "loa": 20.2,
+    "beam": 5.16,
+    "draught": 1.75,
+    "freeboard_bow": 2.75,
+    "freeboard_mid": 2.65,
+    "freeboard_stern": 2.5,
+    "mast_top": 8.2
+   },
+   "by_eye": {
+    "house": [
+     0.29,
+     0.74
+    ],
+    "house_top": 6.8
+   }
+  },
+  "hybrid_42": {
+   "ours": [
+    "cayo_hybrid_42_01"
+   ],
+   "what": "Hybrid cruiser with a solar roof, 42 ft",
+   "recommended": {
+    "loa": 12.8,
+    "beam": 4.15,
+    "draught": 0.8,
+    "freeboard_bow": 1.65,
+    "freeboard_mid": 1.5,
+    "freeboard_stern": 1.4,
+    "mast_top": 3.9
+   },
+   "by_eye": {
+    "house": [
+     0.33,
+     0.74
+    ],
+    "house_top": 3.05
+   }
+  },
+  "hybrid_56": {
+   "ours": [
+    "cayo_hybrid_56_01"
+   ],
+   "what": "Hybrid cruiser with a solar roof and a flybridge, 56 ft",
+   "recommended": {
+    "loa": 17.1,
+    "beam": 4.9,
+    "draught": 1.25,
+    "freeboard_bow": 2.35,
+    "freeboard_mid": 2.05,
+    "freeboard_stern": 1.8,
+    "mast_top": 6.9
+   },
+   "by_eye": {
+    "house": [
+     0.31,
+     0.745
+    ],
+    "house_top": 5.95
+   }
+  },
   "yacht_fast": {
    "ours": [
     "cayo_yacht_01"

@@ -18,6 +18,8 @@
     python3 tools/models/forge.py parts palm                # every part that speaks of palms
     python3 tools/models/forge.py pack 'sol_villa_*' --to FOLDER            # zips to unpack beside the walkthrough, with only what is new
 
+A design with parts that move (m.part) gives two files: <model>.glb, the whole of it at rest, and <model>_live.glb, where each of them stands by itself.
+
 Files go to build/models, or wherever --out says: point it at the models folder beside CayoHueso.exe and press F5 there.
 Blender 4.4 or newer is found by itself. Set BLENDER to its path if it isn't.
 """
@@ -69,7 +71,7 @@ def has_bpy():
 
 
 def build(args):
-    from shop import glb
+    from shop import glb, live
     from shop.check import check
     from shop.finish import finish
     from shop.mesh import Model
@@ -86,6 +88,10 @@ def build(args):
         glb.save(m, args.out / f"{name}.glb")
         line, wrong = check(args.out / f"{name}.glb")
         print(f"{line}  {time.time() - began:.1f} s", flush=True)
+        if m.moving:
+            line, faults = live.build(name, draw, number, how, order, args.out / f"{name}_live.glb")
+            print(line, flush=True)
+            wrong += faults
         for w in wrong:
             print("    !", w, flush=True)
         bad += bool(wrong)

@@ -16,3 +16,7 @@ cayo_fishing_board_02,surfboard,0.75,3.0,0.12,1,"Fishing board, before the shark
 cayo_wallet_pile_01,wallets,0.8,0.8,0.2,1,A heap of stolen wallets
 cayo_window_glass_01,shards,3.4,3,0.1,1,Broken window glass
 cayo_yacht_burnt_01,yacht_burnt,6.2,27,9,1,The white yacht after the fire
+cayo_helm_bench_01,bench,4.1,9.2,2.6,0,A raft to try helm, door and engines on
+cayo_sport_62_01,sport_62,5.2,20.2,9.1,0,The 62 ft flybridge yacht that the player can own
+cayo_hybrid_42_01,hybrid,4.2,12.8,4.1,1,"Hybrid cruiser of 42 ft, for the player"
+cayo_hybrid_56_01,hybrid,5.0,17.1,7.1,1,"Hybrid cruiser of 56 ft with a flybridge, for the player"

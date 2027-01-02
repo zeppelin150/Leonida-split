@@ -168,3 +168,7 @@ Free ones, by class. They are linked, not kept here: open the page, look, and ke
 - **07 house in daylight**: [Spiegel Grove-04](https://www.flickr.com/photos/55684161@N00/4403286867/), Todd Murray (Elkman, CC BY-SA 2.0
 - **08 mast and bridge**: [Duane, upper structure](https://floridakeys.noaa.gov/shipwrecktrail/duane.html), Matthew Lawrence / NOAA, Public domain
 - **09 vandenberg before**: [Vandenberg (MM00033751x) under tow off Key West](https://www.flickr.com/photos/keyslibraries/28718861760/), Florida Keys History Center, Monroe County Public Library, CC BY 2.0
+
+## Italian flybridge yacht, 62 ft, and hybrid cruisers, 42 and 56 ft
+
+No free ones yet. Look at the builders' own pages instead: [62 ft](https://www.cranchi.com/yacht/sessantadue-62/), [42 ft](https://www.greenlinehybrid.com/en/yacht/greenline-42), [50 ft with a flybridge](https://www.greenlinehybrid.com/en/yacht/greenline-50-fly), [58 ft with a flybridge](https://www.greenlinehybrid.com/en/yacht/gl-58-fly). All rights reserved there: nothing of it goes into the game.

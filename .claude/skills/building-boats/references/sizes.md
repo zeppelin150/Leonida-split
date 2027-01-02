@@ -9,6 +9,9 @@ One line for each class: what to build. All heights are metres over the sea. The
 | [Florida Keys lobster and crab boat, 38 ft](classes/lobster_boat.md) | `cayo_lobster_boat_01` | 11.5 | 3.9 | 0.9 | 1.65 / 0.97 / 0.85 | 24% to 54% | 2.85 | 5.5 |
 | [Keys dive charter boat, 46 ft](classes/dive_boat.md) | `cayo_dive_boat_01` | 14 | 4.88 | 0.95 | 1.95 / 1.28 / 1.17 | 16% to 47% | 3 | 7 |
 | [Gulf shrimper, double-rigged, 68 ft](classes/shrimp_boat.md) | `cayo_shrimp_boat_01` | 20.7 | 6.1 | 2.1 | 3.2 / 1.7 / 1.9 | 17% to 49% | 4.6 | 13.7 |
+| [Hybrid cruiser with a solar roof, 42 ft](classes/hybrid_cruiser.md) | `cayo_hybrid_42_01` | 12.8 | 4.15 | 0.8 | 1.65 / 1.5 / 1.4 | 33% to 74% | 3.05 | 3.9 |
+| [Hybrid cruiser with a solar roof and a flybridge, 56 ft](classes/hybrid_cruiser.md) | `cayo_hybrid_56_01` | 17.1 | 4.9 | 1.25 | 2.35 / 2.05 / 1.8 | 31% to 75% | 5.95 | 6.9 |
+| [Italian flybridge yacht, 62 ft](classes/sport_62.md) | `cayo_sport_62_01` | 20.2 | 5.16 | 1.75 | 2.75 / 2.65 / 2.5 | 29% to 74% | 6.8 | 8.2 |
 | [Fast flybridge motor yacht, 88 ft](classes/yacht_fast.md) | `cayo_yacht_01` | 27 | 6.2 | 2 | 2.9 / 2.7 / 2.5 | 28% to 81% | 6.5 | 8.5 |
 | [Old wooden motor yacht of two storeys, 88 ft, with a steadying sail](classes/yacht_classic.md) | `cayo_yacht_02` | 27 | 6 | 2.7 | 4.1 / 2.6 / 2.7 | 31% to 73% | 7 | 13.5 |
 | [Three-deck motor yacht, 157 ft](classes/mega_yacht.md) | `cayo_mega_yacht_01` | 48 | 9.5 | 2.65 | 4.6 / 3.1 / 2.9 | 21% to 81% | 10 | 15 |
@@ -26,6 +29,8 @@ One line for each class: what to build. All heights are metres over the sea. The
 - **Skiff**: the motor is the highest thing on her, unless she has a canopy or carries lamps.
 - **Pontoon**: nearly every one is 2.59 m wide, because that is what may go on the road. Ours has the widest made, for the seven people who dance on her.
 - **Shrimper**: the folded outriggers are higher than the mast.
+- **62 ft yacht and 56 ft hybrid**: the house top is the top of the hard top, as on the fast yacht.
+- **Hybrids**: no real one has exactly these lengths; the numbers lie between neighbours, see their page.
 - **Old motor yacht**: of two storeys, like a converted trawler. The wooden ones of the 1920s have one storey and a rail only 1.7 m high amidships; their sizes are on the same page.
 - **Cutter**: the smallest real one with a flight deck. Without it, draw a 46.8 m Sentinel. Nothing real lies in between.
 - **Container ships**: drawn light, so their hulls stand higher out of the water than the published draught suggests. See [containers.md](containers.md) before changing a length.

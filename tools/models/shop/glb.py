@@ -18,7 +18,7 @@ WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 class Writer:
     def __init__(self, name):
         self.blob, self.views, self.accessors = [], [], []
-        self.size = 0
+        self.size, self.paints = 0, {}
         self.doc = dict(asset=dict(version="2.0", generator="Leonida Split model shop"), scene=0, scenes=[dict(nodes=[0])],
                         nodes=[dict(name=name, mesh=0, extras=dict(made="shop"))], meshes=[dict(name=name, primitives=[])],
                         materials=[], textures=[], images=[], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)])
@@ -57,6 +57,20 @@ class Writer:
             uris.append(file)
         return uris.index(file)
 
+    def node(self, name, at, on, notes):
+        """Begins a thing that stands by itself, at a place of its own on another one; what is added from now on belongs to it."""
+        self.doc["nodes"].append(dict(name=name, mesh=len(self.doc["meshes"]), translation=at, extras=notes))
+        self.doc["meshes"].append(dict(name=name, primitives=[]))
+        self.doc["nodes"][on].setdefault("children", []).append(len(self.doc["nodes"]) - 1)
+        return len(self.doc["nodes"]) - 1
+
+    def painted(self, name, tint):
+        """The number of a stuff's material. Several nodes share one, unless it shines in a colour of its own."""
+        key = name, tuple(tint) if look(name)["glow"] == "tint" else None
+        if key not in self.paints:
+            self.paints[key] = self.material(name, tint)
+        return self.paints[key]
+
     def material(self, name, tint):
         s = look(name)
         pbr = dict(metallicFactor=s["metal"], roughnessFactor=s["rough"])
@@ -90,7 +104,7 @@ class Writer:
                        TEXCOORD_0=self.store(uv, FLOAT, "VEC2", 34962), COLOR_0=self.store(c, BYTE, "VEC4", 34962))
         small = len(p) < 65535
         index = self.store(t.reshape(-1), SHORT if small else LONG, "SCALAR", 34963)
-        self.doc["meshes"][0]["primitives"].append(dict(attributes=look_at, indices=index, material=self.material(name, c[0, :3] / 255)))
+        self.doc["meshes"][-1]["primitives"].append(dict(attributes=look_at, indices=index, material=self.painted(name, c[0, :3] / 255)))
 
     def write(self, path):
         self.doc.update(bufferViews=self.views, accessors=self.accessors, buffers=[dict(byteLength=self.size)])
@@ -151,8 +165,17 @@ def load(path):
         shown = m["pbrMetallicRoughness"].get("baseColorTexture")
         m["pic"] = shown and os.path.basename(doc["images"][doc["textures"][shown["index"]]["source"]]["uri"]).rpartition("_")[0]
     parts = []
-    for part in doc["meshes"][0]["primitives"]:
-        p, n, uv, c = (take(part["attributes"][k]) for k in ("POSITION", "NORMAL", "TEXCOORD_0", "COLOR_0"))
-        p, n = (v[:, (0, 2, 1)] * (1, -1, 1) for v in (p, n))
-        parts.append((doc["materials"][part["material"]], p, n, uv, c / 255, take(part["indices"]).reshape(-1, 3).astype(np.int64)))
+    for mesh, at in _stand(doc, doc["scenes"][0]["nodes"], np.zeros(3)):
+        for part in doc["meshes"][mesh]["primitives"]:
+            p, n, uv, c = (take(part["attributes"][k]) for k in ("POSITION", "NORMAL", "TEXCOORD_0", "COLOR_0"))
+            p, n = (v[:, (0, 2, 1)] * (1, -1, 1) for v in (p + at if at.any() else p, n))
+            parts.append((doc["materials"][part["material"]], p, n, uv, c / 255, take(part["indices"]).reshape(-1, 3).astype(np.int64)))
     return doc, parts
+
+
+def _stand(doc, nodes, at):
+    """Every mesh of a file and where it stands. Nothing in our files is turned."""
+    for one in (doc["nodes"][k] for k in nodes):
+        here = at + one.get("translation", (0, 0, 0))
+        yield one["mesh"], here
+        yield from _stand(doc, one.get("children", ()), here)

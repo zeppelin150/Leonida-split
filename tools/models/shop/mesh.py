@@ -10,6 +10,7 @@ from contextlib import contextmanager
 import numpy as np
 
 from .colour import on, tint as to_tint
+from .moving import Moving
 
 
 def unit(v):
@@ -55,7 +56,7 @@ class Pile:
         return self.p[0], self.n[0], self.uv[0], self.c[0], self.t[0]
 
 
-class Model:
+class Model(Moving):
     def __init__(self, name, seed=None):
         self.name = name
         self.dice = np.random.default_rng(zlib.crc32(name.encode()) if seed is None else seed)
@@ -64,6 +65,7 @@ class Model:
         self.still = False          # True while pieces shall share one picture, so that the bricks of one run on in the next
         self.turned, self.moved = np.eye(3), np.zeros(3)
         self._known = None, None, False
+        self._stand_still()
 
     def slide(self, count=2):
         """Where a piece begins in its picture: somewhere else each time, or it would show the same spots as its neighbour."""
@@ -135,8 +137,10 @@ class Model:
         back, mirrored = self._frame()
         if mirrored:
             t = t[:, ::-1]
-        way = unit(n @ back)
-        self.piles.setdefault(stuff, Pile()).add(p @ self.turned.T + self.moved, way, uv, self._paint(len(p), on(stuff, tint), vary, fade), t)
+        way, pile = unit(n @ back), self.piles.setdefault(stuff, Pile())
+        if self._part:
+            self._part.spans.append((stuff, pile.count, pile.count + len(p)))
+        pile.add(p @ self.turned.T + self.moved, way, uv, self._paint(len(p), on(stuff, tint), vary, fade), t)
 
     def _frame(self):
         """The way back out of the frame at hand, and whether it swaps left and right. Worked out once for each frame, not for each piece."""

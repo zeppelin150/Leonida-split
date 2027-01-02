@@ -56,12 +56,16 @@ The three yachts have a saloon and a helm one can enter. `tools/models/designs/y
 
 - The game takes the collision from the mesh. The player is 1.8 m tall and .7 m wide: doors .95 by 1.95 m, 2.0 m under the ceiling, ways of .8 m, steps of .22 m at most.
 - `walkable.py FILE.glb X,Y,Z X,Y,Z solid` says whether one can walk from one spot to the other, and where one gets stuck. Try it from the stern to every room.
+- The collision keeps one triangle for every .22 m it can see from above. A tread narrower than that may drop out of it, so draw each tread as one whole board, and try every stair again with `solid` after any change near it. Trim on stairs is best made of `canvas`, which nobody bumps into.
 - Look by day and by night, from the dock and from inside. A room that reads well in a preview can be a black hole in the engine.
+- Headroom counts over every tread of a ladder, too: 1.8 m free under the edge of the hatch.
 - What lies below decks stays behind a shut door until somebody needs it.
 
 ## Boats the player will own
 
-The owner wants the player to own, drive, repair and operate boats, in the clean modern style of the Cranchi 62 and the Greenline 40. The helms so far are only to look at. For a boat that is to be driven, wheel, throttles, switches, hatches and screens have to be parts of their own with their own names and pivots, drawn finely enough to be seen from the seat, and each screen a flat face of its own that the game can draw on.
+The owner wants the player to own, drive, repair and operate boats, in the clean modern style of the Cranchi 62 and the Greenline 40. A design says which of its pieces move with `m.part(...)` and tells the walkthrough the rest with `m.rig(...)`; `forge.py build` then also writes `NAME_live.glb`. [docs/gta6/live-boats.md](../../../docs/gta6/live-boats.md) has the agreement.
+
+`parts/helms_more.station()` is a whole helm, `parts/engines.diesel()` an engine, `parts/engine_room.py` what stands round it, `parts/openings.py` hatches, doors and a bathing platform. `designs/cayo_bench.py` uses all of them in a hundred lines.
 
 ## Close to a photograph
 

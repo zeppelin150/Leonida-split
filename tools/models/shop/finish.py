@@ -23,7 +23,7 @@ def shade(m, rays=24, ground=0.):
     if not solid:
         return {}
     first = np.cumsum([0] + [len(w[0]) for w in solid.values()])
-    tree = Rays(np.concatenate([w[0] for w in solid.values()]), np.concatenate([w[4] + f for w, f in zip(solid.values(), first)]))
+    tree = Rays(np.concatenate([w[0] for w in solid.values()]), np.concatenate([m.shading(k, w[4]) + f for (k, w), f in zip(solid.items(), first)]))
     ways, out = ray_ways(rays), {}
     for name, pile in m.piles.items():
         p, n, _, _, t = pile.whole()

@@ -67,7 +67,9 @@ The first boats were drawn to fill the lots the islands had laid out for them, a
 
 The yachts, skiffs, pontoons, the submarine and the raft kept their length and changed in their decks, sides, houses and masts. Each of the three yachts has a saloon and a helm one can walk into. Hulls wear new pictures: gelcoat that mirrors unevenly, flat antifouling, ship's plating with its ribs showing.
 
-How to build a boat, the sizes of all sixteen classes with their sources, the sum for how many containers fit on a ship, and two scripts that measure a model against its class are in the skill `.claude/skills/building-boats/`. Two wrecks still have their first shape, the concrete ship and the broken freighter; their class pages say what to change.
+Three boats came on top, for the player to own: a flybridge yacht of 62 ft in the Italian manner, and two hybrid cruisers of 42 and 56 ft with solar panels on the roof, 20.2, 12.8 and 17.1 m long over all. They have a helm whose wheel, throttles, switches and screens all work, an engine room one can service, and a cabin. Each comes as two files, one whole and one with every moving part by itself; [live-boats.md](live-boats.md) says how that works.
+
+How to build a boat, the sizes of all nineteen classes with their sources, the sum for how many containers fit on a ship, and the scripts that measure a model against its class are in the skill `.claude/skills/building-boats/`. Two wrecks still have their first shape, the concrete ship and the broken freighter; their class pages say what to change.
 
 ## For GTA VI and Unreal
 

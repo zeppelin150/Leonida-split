@@ -212,6 +212,10 @@ Read the [building-boats](../../.claude/skills/building-boats/SKILL.md) skill fi
 
 A boat floats at z = 0 with its bow towards +y. Give `ground=None` to `@model`, so it isn't dirtied as if it stood on earth. Floors in her stay above z = 0, or the sea shows inside. `hulls.hull` and `hulls_more.skiff` return the hull, and most other boat parts want it: it knows her outline at any height (`hulls.room`, `hulls.loop`), so cabins, seats and stripes follow her shape. `tide=` in `@model` paints the dark band on things that stand in the sea; boats don't need it.
 
+### Parts that move
+
+`with m.part("wheel_1", at=(x, y, z), role="wheel", kind="turn", axis=(0, 0, -1), to=(-540, 540), label="Wheel"):` round whatever is drawn makes it a part of its own in a second file, `<model>_live.glb`, for the boat the player owns; `m.rig(...)` tells the walkthrough what else it has to know. Everything inside is drawn about the pivot. `m.live` is True while that file is drawn, and parts take more care then. The plain file has it all at rest. See `docs/gta6/live-boats.md`, and `designs/cayo_bench.py` for an example.
+
 ### Frames
 
 - `with m.at(x, y, z, turn=, tip=, lean=, size=, mirror=)`: everything drawn inside is moved there. Degrees: turn about z, tip about x, lean about y. They nest.
