@@ -1,6 +1,6 @@
 # Broken steel freighter on the sea floor: build her as the Eagle
 
-> Remarks about "ours" describe our first version of this boat, before it was rebuilt from this page. Photos are named by their number: links and licences are in [photos.md](../photos.md). None of them is kept in this repository.
+> Remarks about "ours" describe the model as it is: it has not been rebuilt from this page yet. Photos are named by their number: links and licences are in [photos.md](../photos.md). None of them is kept in this repository.
 
 **Verdict.** The Keys have exactly this wreck: the freighter **Eagle** (1962, ex Raila Dan), sunk in 1985 and broken in two by Hurricane Georges in 1998. She was **81.8 m long, 12.25 m wide**. Ours (72 x 13 x 14) is 10 m too short and a little too wide. She cannot stand in for the **Vandenberg**: that ship is 159.4 x 21.8 m and 30.5 m high, more than twice our length. Call ours a freighter, or build the Vandenberg at her own size.
 

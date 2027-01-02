@@ -2,7 +2,7 @@
 
 > Remarks about "ours" describe our first version of this boat, before it was rebuilt from this page. Photos are named by their number: links and licences are in [photos.md](../photos.md). None of them is kept in this repository.
 
-**Build Tropic Express: 106.7 m long, 20.6 m wide, 4.2 m deep in the water, mast top 25 m over the sea, five 40 ft bays.** She is a real ship, she sails from Florida to the islands (the photo shows her off San Juan), and she has the house at the bow, two cranes and exactly the five bays the owner asked for. Ours (118 x 20, 30 high) is 11 m too long for five bays. At 118 m she would carry six.
+**Build Tropic Express: 106.7 m long, 20.6 m wide, 4.2 m deep in the water, mast top 25 m over the sea, five 40 ft bays.** She is a real ship, she sails from Florida to the islands (the photo shows her off San Juan), and she has the house at the bow, two cranes and five bays, as many as a medium ship in our ports should hold. Ours (118 x 20, 30 high) is 11 m too long for five bays. At 118 m she would carry six.
 
 ## Sizes
 
@@ -73,4 +73,4 @@ Mid grey hull, paint dull, red boot top of which 0.4 to 1 m shows, white house, 
 - Bays touching each other. Leave 0.9 m between boxes, and 1 m before the house.
 - A single funnel behind the bridge. Her engines are aft, and so are the funnels.
 
-Photos: `01` her; `02` an older ship of the same line from above (Tropic Palm, 100.7 m); `03`, `04` five boxes in a row with the house aft; `05` a larger one with the house aft and two cranes. No free bow view could be had today. Wikimedia Commons has three, free (CC0), to fetch another day: "Tropic Tide at Palm Beach Inlet 1.jpg", "Tropic Tide at Palm Beach Inlet 2.jpg", "Tropic Express going through Palm Beach Inlet.jpg". To look at only: the [line's own page](https://www.tropical.com/about/vessels/).
+Photos: `01` her; `02` an older ship of the same line from above (Tropic Palm, 100.7 m); `03`, `04` five boxes in a row with the house aft; `05` a larger one with the house aft and two cranes. There is no free bow view among them. Wikimedia Commons has three (CC0): "Tropic Tide at Palm Beach Inlet 1.jpg", "Tropic Tide at Palm Beach Inlet 2.jpg", "Tropic Express going through Palm Beach Inlet.jpg". To look at only: the [line's own page](https://www.tropical.com/about/vessels/).

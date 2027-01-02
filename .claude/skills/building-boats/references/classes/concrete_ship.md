@@ -1,6 +1,6 @@
 # Concrete ship: the wreck of the SS Sapona off Bimini
 
-> Remarks about "ours" describe our first version of this boat, before it was rebuilt from this page. Photos are named by their number: links and licences are in [photos.md](../photos.md). None of them is kept in this repository.
+> Remarks about "ours" describe the model as it is: it has not been rebuilt from this page yet. Photos are named by their number: links and licences are in [photos.md](../photos.md). None of them is kept in this repository.
 
 **Verdict.** Our length is right (the ship was **85.9 m**), our width 15 is 1 m too much (**14.0 m**), and our 14 m is the height from the keel, not from the water: only **9.7 m** of bow and **3.8 m** of side show. The shape is wrong: she is not a row of broken walls. She is a **rib cage**: dozens of bare concrete posts carrying one long, unbroken deck. And only the front 52 m still stands; the stern lies 20 m behind, under water.
 
