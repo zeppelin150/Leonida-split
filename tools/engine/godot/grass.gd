@@ -22,6 +22,7 @@ func fill(noise: Texture2D, folder: String) -> void:
 				"heights": ImageTexture.create_from_image(tall), "cover": ImageTexture.create_from_image(cover)})
 	for ring in RINGS:
 		_ring(ring, noise)
+	move(Vector3.ZERO)          # so that it knows its ground from the start, or a patch of it follows whoever comes to the island over the sea
 
 
 func _ring(ring: Array, noise: Texture2D) -> void:
