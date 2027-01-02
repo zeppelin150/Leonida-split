@@ -71,11 +71,11 @@ Dive boats and shrimpers leave from the new port on Fleming Key, outside the bre
 
 **Cargo ships** pass offshore on a five-day cycle: seventeen sailings in four lanes, some with the bridge at the stern and some with it forward. The nearest lane is 2.9 km south of the island. The northern one turns south between the Marqués atoll and Islas del Sol, at least a kilometre from both, and passes 600 m south of Leonida's own Keys; past the airport there all four keep at least 1.2 km offshore. The hulls are ours and simple:
 
-| Hull | Size we assume | Model |
+| Hull | Size | Model |
 |---|---|---|
-| Container ship, bridge aft | 240 × 32 m | ours to make |
-| Container ship, bridge forward | 300 × 40 m | ours to make |
-| Feeder, bridge forward | 118 × 20 m | ours to make |
+| Container ship, bridge aft | 240 × 32.2 m | `cayo_container_ship_aft_01` |
+| Container ship, bridge forward | 300 × 48.2 m | `cayo_container_ship_fwd_01` |
+| Feeder, bridge forward, five 40 ft bays | 107 × 20.6 m | `cayo_feeder_ship_fwd_01` |
 | Bulk ship | 142 × 22 m | Vice City's port has one, `po_02c_cargo_ship_hull_01` |
 | Coaster | 68 × 11.5 m | `prefab_am_cargo_ship_s_bow_01` and its other pieces |
 

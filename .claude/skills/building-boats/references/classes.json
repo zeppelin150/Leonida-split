@@ -1,0 +1,319 @@
+{
+ "classes": {
+  "skiff": {
+   "ours": [
+    "sol_wooden_skiff_01",
+    "sol_wooden_skiff_02",
+    "sol_wooden_skiff_03",
+    "sol_wooden_skiff_04",
+    "sol_wooden_skiff_05",
+    "sol_wooden_skiff_06"
+   ],
+   "what": "Wooden Caribbean fishing skiff with an outboard, 21 ft",
+   "recommended": {
+    "loa": 6.4,
+    "beam": 1.85,
+    "draught": 0.17,
+    "freeboard_bow": 0.85,
+    "freeboard_mid": 0.52,
+    "freeboard_stern": 0.52,
+    "mast_top": 1.2
+   }
+  },
+  "pontoon": {
+   "ours": [
+    "cayo_pontoon_party_01",
+    "cayo_pontoon_party_02"
+   ],
+   "what": "Party pontoon, 30 ft; most are 2.59 m wide, the widest made, this one, 3.05",
+   "recommended": {
+    "loa": 9.5,
+    "beam": 3.05,
+    "draught": 0.36,
+    "mast_top": 2.6
+   }
+  },
+  "lobster_boat": {
+   "ours": [
+    "cayo_lobster_boat_01"
+   ],
+   "what": "Florida Keys lobster and crab boat, 38 ft",
+   "recommended": {
+    "loa": 11.5,
+    "beam": 3.9,
+    "draught": 0.9,
+    "freeboard_bow": 1.65,
+    "freeboard_mid": 0.97,
+    "freeboard_stern": 0.85,
+    "house": [
+     0.24,
+     0.54
+    ],
+    "house_beam": 3.0,
+    "house_top": 2.85,
+    "mast_top": 5.5
+   }
+  },
+  "dive_boat": {
+   "ours": [
+    "cayo_dive_boat_01"
+   ],
+   "what": "Keys dive charter boat, 46 ft",
+   "recommended": {
+    "loa": 14.0,
+    "beam": 4.88,
+    "draught": 0.95,
+    "freeboard_bow": 1.95,
+    "freeboard_mid": 1.28,
+    "freeboard_stern": 1.17,
+    "house": [
+     0.16,
+     0.47
+    ],
+    "house_beam": 3.7,
+    "house_top": 3.0,
+    "mast_top": 7.0
+   }
+  },
+  "shrimp_boat": {
+   "ours": [
+    "cayo_shrimp_boat_01"
+   ],
+   "what": "Gulf shrimper, double-rigged, 68 ft; the outriggers are her highest point",
+   "recommended": {
+    "loa": 20.7,
+    "beam": 6.1,
+    "draught": 2.1,
+    "freeboard_bow": 3.2,
+    "freeboard_mid": 1.7,
+    "freeboard_stern": 1.9,
+    "house": [
+     0.17,
+     0.49
+    ],
+    "house_beam": 3.3,
+    "house_top": 4.6,
+    "mast_top": 13.7
+   }
+  },
+  "yacht_fast": {
+   "ours": [
+    "cayo_yacht_01"
+   ],
+   "what": "Fast flybridge motor yacht, 88 ft",
+   "recommended": {
+    "loa": 27.0,
+    "beam": 6.2,
+    "draught": 2.0,
+    "freeboard_bow": 2.9,
+    "freeboard_mid": 2.7,
+    "freeboard_stern": 2.5,
+    "mast_top": 8.5
+   },
+   "by_eye": {
+    "house": [
+     0.28,
+     0.81
+    ],
+    "house_top": 6.5
+   }
+  },
+  "yacht_classic": {
+   "ours": [
+    "cayo_yacht_02"
+   ],
+   "what": "Old wooden motor yacht of two storeys, 88 ft, with a steadying sail",
+   "recommended": {
+    "loa": 27.0,
+    "beam": 6.0,
+    "draught": 2.7,
+    "freeboard_bow": 4.1,
+    "freeboard_mid": 2.6,
+    "freeboard_stern": 2.7,
+    "mast_top": 13.5
+   },
+   "by_eye": {
+    "house": [
+     0.31,
+     0.73
+    ],
+    "house_top": 7.0
+   }
+  },
+  "mega_yacht": {
+   "ours": [
+    "cayo_mega_yacht_01"
+   ],
+   "what": "Three-deck motor yacht, 157 ft; 2.55 m from deck to deck",
+   "recommended": {
+    "loa": 48.0,
+    "beam": 9.5,
+    "draught": 2.65,
+    "freeboard_bow": 4.6,
+    "freeboard_mid": 3.1,
+    "freeboard_stern": 2.9,
+    "mast_top": 15.0
+   },
+   "by_eye": {
+    "house": [
+     0.21,
+     0.81
+    ],
+    "house_top": 10.0
+   }
+  },
+  "cutter": {
+   "ours": [
+    "cayo_coastguard_cutter_01"
+   ],
+   "what": "Coast guard cutter with a flight deck, 210 ft Reliance class",
+   "recommended": {
+    "loa": 64.2,
+    "beam": 10.4,
+    "draught": 3.2,
+    "freeboard_bow": 6.8,
+    "freeboard_mid": 5.1,
+    "freeboard_stern": 5.1,
+    "house": [
+     0.25,
+     0.58
+    ],
+    "house_beam": 9.9,
+    "house_top": 12.35,
+    "mast_top": 23.0
+   }
+  },
+  "feeder": {
+   "ours": [
+    "cayo_feeder_ship_fwd_01"
+   ],
+   "what": "Small Caribbean container ship with her house at the bow and two cranes: five 40 ft bays",
+   "house_m": 14,
+   "recommended": {
+    "loa": 107,
+    "beam": 20.6,
+    "draught": 4.2,
+    "freeboard_bow": 7.4,
+    "freeboard_mid": 4.7,
+    "freeboard_stern": 4.7,
+    "mast_top": 24.7
+   },
+   "by_eye": {
+    "house": [
+     0.09,
+     0.17
+    ],
+    "house_top": 14.8
+   }
+  },
+  "container_aft": {
+   "ours": [
+    "cayo_container_ship_aft_01"
+   ],
+   "what": "Panamax container ship of the 1990s, house aft; 13 rows, 15 bays at 245 m with four of them behind the house",
+   "house_m": 31,
+   "recommended": {
+    "loa": 245,
+    "beam": 32.2,
+    "draught": 5.6,
+    "freeboard_bow": 10.5,
+    "freeboard_mid": 8.8,
+    "freeboard_stern": 8.8,
+    "mast_top": 43.4
+   },
+   "by_eye": {
+    "house": [
+     0.71,
+     0.76
+    ],
+    "house_top": 31.0
+   },
+   "house_why": "Ours has her house and the engine casing one behind the other over the stern, as on the Hebe of 220 m. With bays behind the house, which is usual at this length, they take 15.5 m and 15 bays fit."
+  },
+  "container_fwd": {
+   "ours": [
+    "cayo_container_ship_fwd_01"
+   ],
+   "what": "Twin-island container ship, bridge a third from the bow, funnel far aft; 19 rows, 18 bays at most",
+   "house_m": 20,
+   "recommended": {
+    "loa": 300,
+    "beam": 48.2,
+    "draught": 5.6,
+    "freeboard_bow": 13.5,
+    "freeboard_mid": 11.5,
+    "freeboard_stern": 11.2,
+    "mast_top": 47
+   },
+   "by_eye": {
+    "house": [
+     0.35,
+     0.39
+    ],
+    "house_top": 40.0
+   }
+  },
+  "narco_sub": {
+   "ours": [
+    "cayo_narco_sub_01"
+   ],
+   "what": "Smugglers' low-profile vessel, loaded: only her roof and pipes stand out of the sea",
+   "recommended": {
+    "loa": 16.0,
+    "beam": 2.6,
+    "draught": 1.25,
+    "mast_top": 1.15
+   }
+  },
+  "liferaft": {
+   "ours": [
+    "cayo_life_raft_01"
+   ],
+   "what": "Aircraft life raft for 20 persons with its canopy up; one for 46 is 5.2 m across",
+   "recommended": {
+    "loa": 3.6,
+    "beam": 3.6,
+    "draught": 0.05,
+    "mast_top": 1.45
+   }
+  },
+  "concrete_ship": {
+   "ours": [
+    "sol_concrete_ship_01"
+   ],
+   "what": "Wreck of a concrete freighter of 1919, aground; only her front 52 m still stand",
+   "recommended": {
+    "loa": 85.9,
+    "beam": 14.0,
+    "draught": 5.0,
+    "mast_top": 9.7
+   }
+  },
+  "freighter_wreck": {
+   "ours": [
+    "cayo_wreck_freighter_01"
+   ],
+   "what": "Steel freighter broken in two on the sea floor; heights from the sand",
+   "recommended": {
+    "loa": 81.8,
+    "beam": 12.25,
+    "draught": 0,
+    "mast_top": 21.9
+   }
+  }
+ },
+ "rules": {
+  "yacht rail": [
+   0.4,
+   1.1
+  ],
+  "ship rail": [
+   0.9,
+   1.2
+  ],
+  "steel door": [
+   1.6,
+   2.0
+  ]
+ }
+}

@@ -51,6 +51,24 @@ Every file was looked at from the street, those with lamps by night as well, and
 
 `tools/engine/street.py` makes a small program of its own that shows some of them side by side, for a look without the islands.
 
+## Boats at true size
+
+The first boats were drawn to fill the lots the islands had laid out for them, and they looked like toys: sides up to a man's shoulders, pilothouses too small for the hull, ships as tall over the water as real ones are over their keel. In January 2027 every class was compared with real vessels whose sizes are published, and the boats were drawn again from those numbers. Lengths and beams in metres, heights from the sea:
+
+| Boat | Before (beam × length, height) | Now | Measured on |
+|---|---|---|---|
+| Lobster boat | 3.8 × 11.5, 5 | 4.1 × 11.9, 5.3 | Keys trap boats of 38 to 43 ft |
+| Shrimper | 6 × 19, 12 | 6.2 × 20.7, 13.8 | DESCO 68 and five more shrimpers of 60 to 75 ft |
+| Dive boat | 4 × 13, 5.4 | 4.8 × 14, 7.5 | Newton 46 and her sisters |
+| Coast guard cutter | 9.5 × 52, 17 | 10.4 × 64.2, 23 | the 210 ft Reliance class, from the measured drawings HAER DC-71 |
+| Feeder | 20 × 118, 30 | 20.6 × 107, 24 | Tropic Express: five 40 ft bays |
+| Container ship, bridge aft | 32 × 240, 52 | 32.2 × 240, 42 | Norfolk Express, Zim Kingston |
+| Container ship, bridge forward | 40 × 300, 62 | 48.2 × 300, 50 | COSCO Shipping Danube |
+
+The yachts, skiffs, pontoons, the submarine and the raft kept their length and changed in their decks, sides, houses and masts. Hulls wear new pictures: gelcoat that mirrors unevenly, flat antifouling, ship's plating with its ribs showing.
+
+How to build a boat, the sizes of all sixteen classes with their sources, the sum for how many containers fit on a ship, and two scripts that measure a model against its class are in the skill `.claude/skills/building-boats/`. Two wrecks still have their first shape, the concrete ship and the broken freighter; their class pages say what to change.
+
 ## For GTA VI and Unreal
 
 Nothing here depends on Godot. The files are ordinary glTF with base colour, normal and roughness maps, tangents, and paint and dirt in the vertex colours, which is close to what RAGE and Unreal both want. What a PC build of the game will still need is a converter into its own format, collision with surface names, and our `far` versions written out as separate `_lod` models.
