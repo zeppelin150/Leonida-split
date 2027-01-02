@@ -197,7 +197,7 @@ func _turn() -> void:
 		boat.turn_on("autopilot", false)
 
 
-## Runs her up a beach: from deep water straight at the nearest shore.
+## Runs her at the nearest shore from deep water. A beach takes her keel, and a mole or a steep bank her bow.
 func _ashore() -> void:
 	var home: Vector3 = world.islands[0].position + Vector3(boats.berths[boat.key].east, 0, -30.0)
 	for n in 36:
@@ -208,7 +208,7 @@ func _ashore() -> void:
 				boat.set_levers(0.35)
 				step(30.0)
 				var deep: float = -boats.depth.ground(boat.motion.at)
-				check(boat.motion.aground, "aground with %.1f m under her middle, draught %.2f; %s" % [deep, boat.motion.draught, boat.news])
+				check(boat.motion.aground or boat.motion.knots() < 0.5 and "hit" in boat.news, "the shore stops her with %.1f m under her middle, draught %.2f; %s" % [deep, boat.motion.draught, boat.news])
 				var stuck: Vector3 = boat.motion.at
 				boat.set_levers(-0.9)
 				step(12.0)
